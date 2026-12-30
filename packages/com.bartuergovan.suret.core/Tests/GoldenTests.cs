@@ -7,6 +7,7 @@ namespace Suret.Tests
     /// <summary>The web game answered these questions first. The C# rules must give the same answers.</summary>
     public class GoldenTests
     {
+        private readonly Rules _rules = Golden.ReadRules();
         // Both sides use 64-bit floats, but may add in another order. One part in a billion is far below anything a player can feel.
         private const double Tolerance = 1e-9;
 
@@ -30,7 +31,7 @@ namespace Suret.Tests
             foreach (var expected in Golden.Read<StatsCase>("stats.json"))
             {
                 var name = "case " + number++ + " (" + expected.Hero + ")";
-                var loadout = expected.Build(Golden.Rules);
+                var loadout = expected.Build(_rules);
                 foreach (var key in expected.Mods.Keys.Union(loadout.Mods.All.Keys))
                     Same(expected.Mods.TryGetValue(key, out var value) ? value : 0, loadout.Mods[key], name + " mod " + key);
                 Assert.That(loadout.Elements, Is.EquivalentTo(expected.Elements), name + " elements");
@@ -49,7 +50,7 @@ namespace Suret.Tests
             foreach (var expected in Golden.Read<StatsCase>("stats.json"))
             {
                 var name = "case " + number++ + " (" + expected.Hero + ") ";
-                var stats = Stats.Of(expected.Build(Golden.Rules), expected.Condition);
+                var stats = Stats.Of(expected.Build(_rules), expected.Condition);
                 Same(expected.Stats.MaxHp, stats.MaxHp, name + "health");
                 Same(expected.Stats.Speed, stats.Speed, name + "speed");
                 Same(expected.Stats.Damage, stats.Damage, name + "damage");

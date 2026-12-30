@@ -31,6 +31,12 @@ namespace Suret.Core
         public double Damage { get; set; }
         public double Cooldown { get; set; }
         public double Range { get; set; }
+        /// <summary>How the blow travels. "sweep" hits everyone in an arc; the other ways are not ported yet.</summary>
+        public string How { get; set; } = "";
+        /// <summary>Width of a sweep in degrees.</summary>
+        public double Arc { get; set; }
+        /// <summary>How hard it throws foes back. 0 means the usual push.</summary>
+        public double Push { get; set; }
         public bool TwoHanded { get; set; }
         /// <summary>Spells and dual weapons carry an element of their own; the rest are null.</summary>
         public string? InnateElement { get; set; }
@@ -102,10 +108,66 @@ namespace Suret.Core
         public Dictionary<string, double> Mods { get; set; } = new Dictionary<string, double>();
     }
 
+    public sealed class FoeDef
+    {
+        public double Hp { get; set; }
+        public double Speed { get; set; }
+        public double Damage { get; set; }
+        public double Radius { get; set; }
+        public int Gold { get; set; }
+        /// <summary>Percent of a kind of damage it shrugs off. Below zero it takes more.</summary>
+        public Dictionary<string, double> Guard { get; set; } = new Dictionary<string, double>();
+    }
+
+    public sealed class Solid
+    {
+        public double X { get; set; }
+        public double Y { get; set; }
+        public double Radius { get; set; }
+    }
+
+    /// <summary>A house or a fence: a rectangle cut from the prop sheet, and the line on the ground it stands on.</summary>
+    public sealed class PropDef
+    {
+        public int SheetX { get; set; }
+        public int SheetY { get; set; }
+        public int Width { get; set; }
+        public int Height { get; set; }
+        public int X { get; set; }
+        public int Y { get; set; }
+        public int Ground { get; set; }
+    }
+
+    /// <summary>A door that goblins come out of, again and again.</summary>
+    public sealed class DenDef
+    {
+        public double X { get; set; }
+        public double Y { get; set; }
+        public int Count { get; set; }
+        public double Every { get; set; }
+    }
+
+    public sealed class ArenaDef
+    {
+        public LocalizedText Name { get; set; } = new LocalizedText();
+        public LocalizedText Tip { get; set; } = new LocalizedText();
+        public List<Solid> Solids { get; set; } = new List<Solid>();
+        public List<PropDef> Props { get; set; } = new List<PropDef>();
+        /// <summary>Left, top, right and bottom edge the hero cannot cross.</summary>
+        public List<double> Pad { get; set; } = new List<double>();
+        /// <summary>One bit for every 4x4 pixels, in base64. On the path the hero is faster, in water slower.</summary>
+        public string? Path { get; set; }
+        public string? Wet { get; set; }
+        public DenDef? Den { get; set; }
+    }
+
     public sealed class Rules
     {
         public Dictionary<string, HeroDef> Heroes { get; set; } = new Dictionary<string, HeroDef>();
         public Dictionary<string, WeaponDef> Weapons { get; set; } = new Dictionary<string, WeaponDef>();
+        public Dictionary<string, FoeDef> Foes { get; set; } = new Dictionary<string, FoeDef>();
+        /// <summary>Place name to its painted maps. A round picks one of them.</summary>
+        public Dictionary<string, List<ArenaDef>> Arenas { get; set; } = new Dictionary<string, List<ArenaDef>>();
         public List<RarityDef> Rarities { get; set; } = new List<RarityDef>();
         public List<UpgradeDef> Upgrades { get; set; } = new List<UpgradeDef>();
         public Dictionary<string, RuneDef> Runes { get; set; } = new Dictionary<string, RuneDef>();

@@ -7,7 +7,7 @@ const page = process.argv[2];
 if (!page) { console.error('usage: node tools/export_rules.js <index.html>'); process.exit(1); }
 const root = path.join(__dirname, '..', 'packages', 'com.bartuergovan.suret.core');
 const core = fs.readFileSync(page, 'utf8').split('/*CORE*/')[1].split('/*UI*/')[0];
-const names = 'HEROES,WEAPONS,RARITY,UPGRADES,RUNES,SLOTS,TWO,ITEMS,SETS,POW,WTAG,FAM,WORD,PATHS,innate,roadOf,treeOf,newGame,rebuild,stat,mine,rngFrom,styleOf';
+const names = 'HEROES,WEAPONS,RARITY,UPGRADES,RUNES,SLOTS,TWO,ITEMS,SETS,POW,WTAG,FAM,WORD,PATHS,innate,roadOf,treeOf,newGame,rebuild,stat,mine,rngFrom,styleOf,FOES,GUARD,SCAPE,step,mod,dist';
 const load = turkish => new Function(`const TR_=${turkish};${core};return{${names}}`)();
 const en = load(false), tr = load(true);
 const both = (a, b) => ({ en: a, tr: b });
@@ -16,7 +16,10 @@ const slotOf = s => s;
 
 const rules = {
   heroes: Object.fromEntries(heroIds.map(id => { const h = en.HEROES[id]; return [id, { name: both(h.name, tr.HEROES[id].name), hp: h.hp, speed: h.speed, skillCooldown: h.skillCd, armor: h.armor || 0, damageScale: en.POW[id], family: en.FAM[id], weapons: h.weapons }]; })),
-  weapons: Object.fromEntries(Object.entries(en.WEAPONS).filter(([k]) => heroIds.some(h => en.HEROES[h].weapons.includes(k))).map(([k, w]) => [k, { name: both(w.n, tr.WEAPONS[k].n), style: en.styleOf(k), damage: w.dmg, cooldown: w.cd, range: w.range, twoHanded: en.TWO.has(k), innateElement: en.innate(k) || null }])),
+  weapons: Object.fromEntries(Object.entries(en.WEAPONS).filter(([k]) => heroIds.some(h => en.HEROES[h].weapons.includes(k))).map(([k, w]) => [k, { name: both(w.n, tr.WEAPONS[k].n), style: en.styleOf(k), damage: w.dmg, cooldown: w.cd, range: w.range, how: w.how, arc: w.arc || 0, push: w.push || 0, twoHanded: en.TWO.has(k), innateElement: en.innate(k) || null }])),
+  // Only what the port already knows how to play. The rest of the crowd and the places come with their own steps.
+  foes: Object.fromEntries(['goblin'].map(k => { const f = en.FOES[k]; return [k, { hp: f.hp, speed: f.speed, damage: f.dmg, radius: f.r, gold: f.gold, guard: en.GUARD[k] }]; })),
+  arenas: { village: en.SCAPE.village.map((a, i) => ({ name: both(a.name, tr.SCAPE.village[i].name), tip: both(a.tip, tr.SCAPE.village[i].tip), solids: a.solids.map(([x, y, radius]) => ({ x, y, radius })), props: a.props.map(([sheetX, sheetY, width, height, x, y, ground]) => ({ sheetX, sheetY, width, height, x, y, ground })), pad: a.pad, path: a.path || null, wet: a.wet || null, den: a.den ? { x: a.den[0], y: a.den[1], count: a.den[3], every: a.den[4] } : null })) },
   rarities: en.RARITY.map((r, i) => ({ name: both(r.n, tr.RARITY[i].n), weaponPower: r.pow, itemPower: r.up, price: r.cost })),
   upgrades: en.UPGRADES.map((u, i) => ({ id: u.id, name: both(u.n, tr.UPGRADES[i].n), amount: u.v, price: u.c })),
   runes: Object.fromEntries(Object.entries(en.RUNES).map(([k, r]) => [k, { name: both(r.n, tr.RUNES[k].n), mods: r.m }])),
@@ -68,3 +71,35 @@ for (const id of heroIds) for (let n = 0; n < 60; n++) {
     mods: p.m, elements: p.els, roads: p.roads, lead: p.lead, sets: p.sets, stats: { maxHp: s.maxHp, speed: s.speed, damage: s.dmg, cooldown: s.cd, area: s.area, critical: s.crit, skillCooldown: s.skillCd, magnet: s.magnet } });
 }
 write(path.join(root, 'Tests/Golden/stats.json'), cases); console.log(cases.length, 'cases');
+
+// ---- golden fights: the whole first round, played by a simple bot. What it pressed is written down too, so the C# fight gets the same hands.
+const STEP = 1 / 60, fights = [], round = v => Math.round(v * 1e9) / 1e9;
+const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+for (let seed = 1; seed <= 24; seed++) {
+  const G = en.newGame(['knight'], 1, {}), p = G.players[0], weapon = en.HEROES.knight.weapons[0], hand = en.rngFrom(seed * 977);
+  G.rng = en.rngFrom(seed);                                         // the port draws no boss and no talk before the fight
+  // Usual goblins die in one blow, which would hide a wrong damage number. In the second half they are four times as tough.
+  const tough = seed > 12 ? 3 : 0; p.m.foeHp = tough;
+  const way = ['calm', 'mouse', 'brave', 'still'][seed % 4], inputs = [], frames = [];
+  let input = { x: 0, y: 0 };
+  for (let i = 0; G.phase === 'fight'; i++) {
+    if (i % 7 === 0) {
+      const near = G.foes.filter(e => en.dist(e, p) < 120), e = near.slice().sort((a, b) => en.dist(a, p) - en.dist(b, p))[0];
+      let x = 0, y = 0;
+      if (way === 'brave' && e) { x = e.x - p.x; y = e.y - p.y; }
+      else if (way !== 'still') { for (const q of near) { const d = en.dist(q, p) || 1; x += (p.x - q.x) / d / d; y += (p.y - q.y) / d / d; } x += (320 - p.x) * .0004; y += (180 - p.y) * .0004; }
+      if (G.chest && way !== 'still' && near.length < 5) { x = G.chest.x - p.x; y = G.chest.y - p.y; }
+      const l = Math.hypot(x, y); if (l > .01) { x = round(x / l); y = round(y / l); } else x = y = 0;
+      input = { x, y };
+      if (way !== 'calm') input.aim = round(wrap((e ? Math.atan2(e.y - p.y, e.x - p.x) : i * .01) + (hand() - .5) * .8));
+      if (hand() < .06 || near.filter(q => en.dist(q, p) < 40).length > 4) input.skill = true;
+      if (hand() < .08) input.dash = true;
+    }
+    inputs.push(i % 7 ? null : { x: input.x, y: input.y, aim: input.aim === undefined ? null : input.aim, skill: !!input.skill, dash: !!input.dash });
+    en.step(G, [{ ...input }], STEP); input.skill = input.dash = false;
+    if (i % 60 === 59 || G.phase !== 'fight') frames.push({ step: i + 1, x: p.x, y: p.y, hp: p.hp, face: p.face, vigil: p.vigil || 0, gold: G.gold, kills: G.kills, foes: G.foes.length, foeX: G.foes.reduce((n, e) => n + e.x, 0), foeHp: G.foes.reduce((n, e) => n + e.hp, 0), coins: G.coins.length });
+  }
+  fights.push({ seed, way, weapon, tough, variant: G.way.v, inputs: inputs.filter(Boolean), frames, won: G.phase === 'shop' });
+}
+write(path.join(root, 'Tests/Golden/fights.json'), fights);
+console.log(fights.map(f => `${f.seed}:${f.way} harita${f.variant} ${f.won ? 'won' : 'lost'} ${f.frames.at(-1).kills}`).join(' | '));

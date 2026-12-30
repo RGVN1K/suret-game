@@ -7,13 +7,14 @@ namespace Suret.Tests
     /// <summary>Rules a designer would say out loud, each written down as one small test.</summary>
     public class LoadoutTests
     {
-        private static Loadout Knight() => new Loadout(Golden.Rules, "knight");
+        private readonly Rules _rules = Golden.ReadRules();
+        private Loadout Knight() => new Loadout(_rules, "knight");
 
         [Test]
         public void A_hero_starts_with_the_first_weapon_on_the_list()
         {
-            foreach (var hero in Golden.Rules.Heroes)
-                Assert.That(new Loadout(Golden.Rules, hero.Key).WeaponId, Is.EqualTo(hero.Value.Weapons[0]));
+            foreach (var hero in _rules.Heroes)
+                Assert.That(new Loadout(_rules, hero.Key).WeaponId, Is.EqualTo(hero.Value.Weapons[0]));
         }
 
         [Test]
@@ -48,7 +49,7 @@ namespace Suret.Tests
         [Test]
         public void An_item_with_a_fixed_rarity_is_not_scaled()
         {
-            var item = Golden.Rules.Items.First(i => i.FixedRarity == 3 && i.Hero == null && i.Family == null && i.Set == null);
+            var item = _rules.Items.First(i => i.FixedRarity == 3 && i.Hero == null && i.Family == null && i.Set == null);
             var knight = Knight();
             knight.Gear[item.Slot] = new GearPiece(item.Id, 3);
             knight.Rebuild();
@@ -60,7 +61,7 @@ namespace Suret.Tests
         {
             var knight = Knight();
             foreach (var slot in new[] { "head", "chest", "legs", "feet", "neck" })
-                knight.Gear[slot] = new GearPiece(Golden.Rules.Items.First(i => i.Slot == slot && i.CanBeWornBy("knight", knight.Hero)).Id, 0, "fire");
+                knight.Gear[slot] = new GearPiece(_rules.Items.First(i => i.Slot == slot && i.CanBeWornBy("knight", knight.Hero)).Id, 0, "fire");
             knight.Rebuild();
             Assert.That(knight.Elements["fire"], Is.EqualTo(3));
         }
@@ -72,11 +73,11 @@ namespace Suret.Tests
             var two = Knight();
             one.TreeRanks["p0k"] = 1;                                                      // "Shield bash" from the tree
             two.TreeRanks["p0k"] = 1;
-            foreach (var piece in Golden.Rules.Items.Where(i => i.Set == "knight").Take(4))  // and again from four Lion pieces
+            foreach (var piece in _rules.Items.Where(i => i.Set == "knight").Take(4))  // and again from four Lion pieces
                 two.Gear[piece.Slot] = new GearPiece(piece.Id, 0);
             one.Rebuild();
             two.Rebuild();
-            var fromItems = two.Gear.Values.Sum(g => Golden.Rules.Item(g.Id).Mods.TryGetValue("dmg", out var v) ? v : 0);
+            var fromItems = two.Gear.Values.Sum(g => _rules.Item(g.Id).Mods.TryGetValue("dmg", out var v) ? v : 0);
             Assert.That(two.Mods["blockBlast"], Is.EqualTo(2));
             Assert.That(two.Mods["dmg"] - fromItems - one.Mods["dmg"], Is.EqualTo(.12).Within(1e-9));
         }
@@ -84,25 +85,25 @@ namespace Suret.Tests
 
     public class RulesTests
     {
+        private readonly Rules _rules = Golden.ReadRules();
         [Test]
         public void The_tables_point_only_to_things_that_exist()
         {
-            var rules = Golden.Rules;
-            Assert.That(rules.Heroes.Count, Is.EqualTo(12));
-            foreach (var hero in rules.Heroes)
+            Assert.That(_rules.Heroes.Count, Is.EqualTo(12));
+            foreach (var hero in _rules.Heroes)
             {
-                Assert.That(hero.Value.Weapons, Is.Not.Empty.And.All.Matches<string>(w => rules.Weapons.ContainsKey(w)), hero.Key);
-                Assert.That(rules.Trees.ContainsKey(hero.Key) && rules.Sets.ContainsKey(hero.Key), hero.Key);
-                var ids = rules.Trees[hero.Key].Select(n => n.Id).ToList();
-                foreach (var node in rules.Trees[hero.Key])
+                Assert.That(hero.Value.Weapons, Is.Not.Empty.And.All.Matches<string>(w => _rules.Weapons.ContainsKey(w)), hero.Key);
+                Assert.That(_rules.Trees.ContainsKey(hero.Key) && _rules.Sets.ContainsKey(hero.Key), hero.Key);
+                var ids = _rules.Trees[hero.Key].Select(n => n.Id).ToList();
+                foreach (var node in _rules.Trees[hero.Key])
                     Assert.That(node.Needs.Concat(node.Excludes == null ? new string[0] : new[] { node.Excludes }), Is.SubsetOf(ids), hero.Key + " " + node.Id);
             }
-            var slots = rules.Slots.Select(s => s.TrimEnd('1', '2')).ToList();
-            foreach (var item in rules.Items)
+            var slots = _rules.Slots.Select(s => s.TrimEnd('1', '2')).ToList();
+            foreach (var item in _rules.Items)
             {
                 Assert.That(slots, Does.Contain(item.Slot), item.Id);
-                Assert.That(item.Hero == null || rules.Heroes.ContainsKey(item.Hero), item.Id);
-                Assert.That(item.Set == null || rules.Sets.ContainsKey(item.Set), item.Id);
+                Assert.That(item.Hero == null || _rules.Heroes.ContainsKey(item.Hero), item.Id);
+                Assert.That(item.Set == null || _rules.Sets.ContainsKey(item.Set), item.Id);
                 Assert.That(item.Name.En, Is.Not.Empty, item.Id);
                 Assert.That(item.Name.Tr, Is.Not.Empty, item.Id);
             }
@@ -111,9 +112,9 @@ namespace Suret.Tests
         [Test]
         public void Every_hero_has_something_to_wear_in_every_slot()
         {
-            foreach (var hero in Golden.Rules.Heroes)
-                foreach (var slot in Golden.Rules.Slots.Where(s => s != "main"))   // the main hand holds the weapon
-                    Assert.That(Golden.Rules.Items.Any(i => i.Slot == slot.TrimEnd('1', '2') && i.CanBeWornBy(hero.Key, hero.Value)), hero.Key + " " + slot);
+            foreach (var hero in _rules.Heroes)
+                foreach (var slot in _rules.Slots.Where(s => s != "main"))   // the main hand holds the weapon
+                    Assert.That(_rules.Items.Any(i => i.Slot == slot.TrimEnd('1', '2') && i.CanBeWornBy(hero.Key, hero.Value)), hero.Key + " " + slot);
         }
     }
 }
