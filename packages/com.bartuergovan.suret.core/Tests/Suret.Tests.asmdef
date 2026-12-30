@@ -1,0 +1,10 @@
+{
+  "name": "Suret.Tests",
+  "rootNamespace": "Suret.Tests",
+  "references": ["Suret.Core", "Suret.Data", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+  "includePlatforms": ["Editor"],
+  "overrideReferences": true,
+  "precompiledReferences": ["Newtonsoft.Json.dll", "nunit.framework.dll"],
+  "defineConstraints": ["UNITY_INCLUDE_TESTS"],
+  "autoReferenced": false
+}

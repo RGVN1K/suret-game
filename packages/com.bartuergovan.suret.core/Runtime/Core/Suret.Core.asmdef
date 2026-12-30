@@ -1,0 +1,7 @@
+{
+  "name": "Suret.Core",
+  "rootNamespace": "Suret.Core",
+  "references": [],
+  "noEngineReferences": true,
+  "autoReferenced": true
+}

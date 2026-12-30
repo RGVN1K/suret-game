@@ -1,0 +1,9 @@
+{
+  "name": "Suret.Data",
+  "rootNamespace": "Suret.Data",
+  "references": ["Suret.Core"],
+  "overrideReferences": true,
+  "precompiledReferences": ["Newtonsoft.Json.dll"],
+  "noEngineReferences": true,
+  "autoReferenced": true
+}

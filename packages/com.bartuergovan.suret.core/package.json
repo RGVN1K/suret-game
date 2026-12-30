@@ -1,0 +1,10 @@
+{
+  "name": "com.bartuergovan.suret.core",
+  "displayName": "Suret Rules",
+  "version": "0.1.0",
+  "unity": "6000.0",
+  "description": "The rules of Suret in plain C#. No scene, no sprite, no frame: only numbers in and numbers out.",
+  "author": { "name": "Bartu Ergovan", "url": "https://github.com/RGVN1K" },
+  "license": "MIT",
+  "dependencies": { "com.unity.nuget.newtonsoft-json": "3.2.1" }
+}
