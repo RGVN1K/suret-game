@@ -33,7 +33,7 @@ namespace Suret.Game
             public SpriteRenderer Body, Mark;
             public Look Look;
             public Vector2 Before;
-            public float BornAt, HitAt, Offset;
+            public float BornAt, HitAt, Clock;
             public int LastFrame;
         }
 
@@ -44,6 +44,7 @@ namespace Suret.Game
         private readonly List<FoeBody> _gone = new List<FoeBody>();
         private Sprite _totem, _crown, _plate, _seal;
         private int _born;
+        private float _drawnAt;
 
         private static Clip Frames(int first, int count, float speed) => new Clip { First = first, Count = count, Speed = speed };
 
@@ -92,9 +93,12 @@ namespace Suret.Game
 
         public void Draw(Fight fight, float between, float time)
         {
+            var passed = Mathf.Max(0, time - _drawnAt);
+            _drawnAt = time;
             foreach (var foe in fight.Foes)
             {
                 if (!_alive.TryGetValue(foe, out var view)) _alive.Add(foe, view = Take(foe, time));
+                view.Clock += passed * (foe.SlowFor > 0 || fight.Arena.Wades(foe) ? .6f : 1);   // slow legs show that it is slowed
                 DrawOne(foe, view, fight.Hero, between, time);
             }
             FallDown(time);
@@ -118,7 +122,7 @@ namespace Suret.Game
                 body.transform.localScale = white ? Vector3.one * 1.08f : Vector3.one;
                 return;
             }
-            view.LastFrame = Pick(foe, view.Look, hero, time + view.Offset);
+            view.LastFrame = Pick(foe, view.Look, hero, view.Clock);
             // The second row of the wolf holds nothing but the eyes.
             body.sprite = view.Look.Sheet.Frame(foe.Ghost && !white ? 1 : 0, view.LastFrame, white);
             body.flipX = foe.RushFor > 0 && foe.Kind != "goblin" ? body.flipX : hero.X < foe.X;
@@ -208,7 +212,7 @@ namespace Suret.Game
             view.Before = new Vector2((float)foe.X, (float)foe.Y);
             view.BornAt = time;
             view.HitAt = -9;
-            view.Offset = _born++ * .37f % 3;   // so the crowd does not march in step
+            view.Clock = _born++ * .37f % 3;   // so the crowd does not march in step
             return view;
         }
 

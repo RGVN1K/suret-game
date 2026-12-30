@@ -36,6 +36,8 @@ namespace Suret.Game
         private HeroView _hero;
         private FoesView _foes;
         private EffectsView _effects;
+        private WaterView _water;
+        private Texture2D _cursor;
         private Screen _screen = Screen.Start;
         private float _behind, _clock, _waited;
         private bool _paused;
@@ -52,6 +54,7 @@ namespace Suret.Game
             _input = new PlayerInput();
             _camera = new CameraRig(Camera.main);
             _ui = new Ui();
+            _cursor = Shapes.Cursor();
             _hud = new Hud(_ui);
             _page = Ui.NewPage("Screens", 1);
             var events = new GameObject("Events", typeof(EventSystem));
@@ -87,11 +90,13 @@ namespace Suret.Game
             _hero = View<HeroView>("Hero");
             _foes = View<FoesView>("Foes");
             _effects = View<EffectsView>("Effects");
+            _water = View<WaterView>("Water");
             _arena.Show(_fight);
             _ground.Show(_fight);
             _hero.Show(_fight.Hero, _climb.Loadout.WeaponId);
             _foes.Show();
             _effects.Show();
+            _water.Show(_fight);
             _hud.Begin(_fight);
         }
 
@@ -142,6 +147,7 @@ namespace Suret.Game
         private void Open(Screen screen)
         {
             _screen = screen;
+            SetCursor(screen == Screen.Fight);
             _waited = 0;
         }
 
@@ -149,8 +155,11 @@ namespace Suret.Game
         {
             _arena.Draw(_fight.Hero, _clock);
             _ground.Draw(_fight, _clock);
+            var aims = _screen == Screen.Fight && !_paused && !_botPlays;
+            _hero.PointAt(aims ? (float?)PlayerInput.AimOf(_fight.Hero, _camera) : null);
             _hero.Draw(_fight.Hero, _fight.Now.MaxHp, Between, _clock);
             _foes.Draw(_fight, Between, _clock);
+            _water.Draw(_fight, _clock);
             _effects.Draw(_clock);
             _hud.Draw(_fight, _clock);
             _camera.Update(_screen == Screen.Fight && !_paused ? _effects.Shake : 0);
@@ -240,9 +249,13 @@ namespace Suret.Game
             }
         }
 
+        /// <summary>In a fight the cursor must be found at a glance. In the menus the usual arrow is better.</summary>
+        private void SetCursor(bool fighting) => Cursor.SetCursor(fighting ? _cursor : null, fighting ? new Vector2(_cursor.width, _cursor.height) / 2 : Vector2.zero, CursorMode.Auto);
+
         private void Pause(bool paused)
         {
             _paused = paused;
+            SetCursor(!paused);
             if (paused) _hud.ShowPanel("Paused", "Press P to go on");
             else _hud.HidePanel();
         }

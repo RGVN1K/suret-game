@@ -40,12 +40,16 @@ namespace Suret.Game
                 input.X = Pressed(keys.dKey, keys.rightArrowKey) - Pressed(keys.aKey, keys.leftArrowKey);
                 input.Y = Pressed(keys.sKey, keys.downArrowKey) - Pressed(keys.wKey, keys.upArrowKey);
             }
-            if (Mouse.current != null)
-            {
-                var point = camera.WorldUnder(Mouse.current.position.ReadValue());
-                input.Aim = Math.Atan2(Stage.ToRulesY(point.y) - hero.Y, Stage.ToRulesX(point.x) - hero.X);
-            }
+            input.Aim = AimOf(hero, camera);
             return input;
+        }
+
+        /// <summary>Where the mouse is, seen from the hero.</summary>
+        public static double? AimOf(HeroBody hero, CameraRig camera)
+        {
+            if (Mouse.current == null) return null;
+            var point = camera.WorldUnder(Mouse.current.position.ReadValue());
+            return Math.Atan2(Stage.ToRulesY(point.y) - hero.Y, Stage.ToRulesX(point.x) - hero.X);
         }
 
         private static int Pressed(UnityEngine.InputSystem.Controls.KeyControl one, UnityEngine.InputSystem.Controls.KeyControl other) =>

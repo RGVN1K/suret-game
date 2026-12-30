@@ -20,6 +20,8 @@ namespace Suret.Game
         private SpriteRenderer _post;
         private readonly SpriteRenderer[] _ghosts = new SpriteRenderer[GhostCount];
         private SpriteRenderer _barBack, _bar, _shellBar, _shield;
+        private readonly SpriteRenderer[] _arrows = new SpriteRenderer[2];
+        private float? _aim;
         private Vector2 _before;
         private Vector2 _drawnAt;
         private float _stride;
@@ -39,6 +41,8 @@ namespace Suret.Game
             var box = Shapes.Box();
             _barBack = NewBar(box, new Color32(18, 13, 13, 255));
             _barBack.sortingOrder--;
+            var arrowhead = Shapes.Arrowhead();
+            for (var i = 0; i < _arrows.Length; i++) _arrows[i] = Stage.NewSprite("Aim", transform, Stage.Numbers + 1, arrowhead);
             _bar = NewBar(box, new Color32(110, 200, 90, 255));
             _shellBar = NewBar(box, new Color32(170, 225, 255, 255));
             _shield = NewBar(box, new Color32(200, 220, 240, 255));
@@ -79,7 +83,25 @@ namespace Suret.Game
             DrawGhosts(hero, feet, time);
             DrawWatch(hero);
             DrawBars(hero, fullHealth, place);
+            DrawAim(hero, place);
         }
+
+        /// <summary>Two arrowheads that point where the next blow goes. They lie over everything, so no crowd can hide them.</summary>
+        private void DrawAim(HeroBody hero, Vector2 place)
+        {
+            for (var i = 0; i < _arrows.Length; i++)
+            {
+                var arrow = _arrows[i];
+                arrow.enabled = !hero.Dead && _aim.HasValue;
+                if (!arrow.enabled) continue;
+                var reach = 36 + i * 7;
+                arrow.transform.localPosition = Stage.At(place.x + Mathf.Cos(_aim.Value) * reach, place.y - 4 + Mathf.Sin(_aim.Value) * reach * .92f);
+                arrow.transform.localRotation = Stage.Turn(_aim.Value);
+            }
+        }
+
+        /// <param name="angle">Where the mouse is, seen from the hero. Null: nobody aims.</param>
+        public void PointAt(float? angle) => _aim = angle;
 
         /// <summary>Health over his head, so the eyes can stay on the fight. The small square is the shield: it shows when it is ready.</summary>
         private void DrawBars(HeroBody hero, double fullHealth, Vector2 place)

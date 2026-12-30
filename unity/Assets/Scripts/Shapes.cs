@@ -48,6 +48,42 @@ namespace Suret.Game
         public static Sprite Diamond() => FromRows("...#...", "..###..", ".#####.", "#######", ".#####.", "..###..", "...#...");
         public static Sprite Skull() => FromRows(".#######.", "#########", "#..###..#", "#..###..#", "####.####", ".#######.", "..#.#.#..");
 
+        /// <summary>An arrowhead pointing right, with a dark edge so it can be seen on any ground.</summary>
+        public static Sprite Arrowhead()
+        {
+            const int size = 15;
+            var pixels = new Color32[size * size];
+            for (var y = 0; y < size; y++)
+                for (var x = 0; x < size; x++)
+                {
+                    var off = Mathf.Abs(x + Mathf.Abs(y - size / 2) - 10);
+                    if (Mathf.Abs(y - size / 2) < 7 && off < 4) pixels[y * size + x] = off < 2 && Mathf.Abs(y - size / 2) < 6 ? new Color32(255, 255, 255, 255) : new Color32(16, 8, 16, 255);
+                }
+            return Sprite.Create(Picture(size, size, pixels), new Rect(0, 0, size, size), new Vector2(.5f, .5f), 1, 0, SpriteMeshType.FullRect);
+        }
+
+        /// <summary>The mouse cursor of a fight: a white ring with four ticks, a dark edge around all of it and a bright dot in the middle.</summary>
+        public static Texture2D Cursor()
+        {
+            const int size = 48;
+            const float middle = (size - 1) / 2f;
+            var picture = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, alphaIsTransparency = true };
+            for (var y = 0; y < size; y++)
+                for (var x = 0; x < size; x++)
+                {
+                    float across = Mathf.Abs(x - middle), up = Mathf.Abs(y - middle), reach = Mathf.Sqrt(across * across + up * up);
+                    var tick = Mathf.Min(Mathf.Max(across, 12 - up, up - 21), Mathf.Max(up, 12 - across, across - 21));
+                    var line = Mathf.Min(Mathf.Abs(reach - 13), Mathf.Max(0, tick));
+                    var color = new Color(1, 1, 1, 0);
+                    if (reach < 3) color = new Color(0, .94f, 1);
+                    else if (line < 1.8f) color = Color.white;
+                    else if (line < 4 || reach < 5) color = new Color(.06f, .03f, .06f);
+                    picture.SetPixel(x, y, color);
+                }
+            picture.Apply();
+            return picture;
+        }
+
         private static float Reach(int x, int y, float flat) => Mathf.Sqrt(x * x + y * y / (flat * flat));
 
         private static Sprite Draw(int width, int height, Func<int, int, float> alphaAt)
