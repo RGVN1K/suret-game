@@ -2,7 +2,23 @@
 
 An arena roguelite with twelve heroes, each called up the same mountain by a voice of their own. The game was first built for the browser. This repository is its move to Unity.
 
-**Status: early.** The rules that turn a hero, a weapon and up to eleven worn items into fighting numbers are done and tested. There is nothing to play here yet.
+![The knight holds the village square](docs/round-one.png)
+
+**Status: early.** The first round is playable: the knight, three maps of a burning village and thirty seconds of goblins. The other eleven heroes, the shop, the climb and the bosses still exist only in the web version.
+
+## Play it
+
+Open the `unity` folder with Unity 6.7 LTS and choose **Suret > Play** from the menu. **Suret > Watch the bot** lets a simple bot play instead.
+
+| Key | Does |
+|---|---|
+| WASD or arrows | Walk |
+| Mouse | Aim. The knight swings by himself |
+| Space | A short step aside |
+| Q or right click | Charge |
+| P | Pause |
+
+The knight grows stronger while he holds his ground inside the blue circle, and loses it all when he walks out. Charging out keeps half.
 
 ## The idea behind the port
 
@@ -14,16 +30,19 @@ That makes one useful thing possible. The web version already answers every ques
 2. The C# rules get the same 720 questions.
 3. The tests pass only if every number agrees to one part in a billion.
 
+Fights are checked the same way. A bot played 24 whole rounds in the web game and every key it pressed was written down. The C# fight gets the same keys, and after 1800 steps the hero, the crowd, the coins and the health must be where they were in the browser, to one part in a million.
+
 | Part | What it does |
 |---|---|
 | `Runtime/Core/Rng.cs` | The only source of chance. Same seed, same game. |
 | `Runtime/Core/Loadout.cs` | Weapon, items, sets, skill tree and rune, added up into one list of powers |
 | `Runtime/Core/Condition.cs` | What changes during a fight: health, anger, debt |
 | `Runtime/Core/Stats.cs` | The final numbers: damage, speed, cooldown |
+| `Runtime/Core/Fight/` | One round, sixty steps a second: hero, blows, foes, coins, chest |
 | `Runtime/Data/RulesJson.cs` | Reads the tables |
 | `Tests/` | The web game's answers, and small tests for single rules |
 
-All of these are under `packages/com.bartuergovan.suret.core`.
+All of these are under `packages/com.bartuergovan.suret.core`. The Unity side is in `unity/Assets/Scripts` and only draws: `FightRunner` feeds the rules and passes on what happened, the `View` classes show it.
 
 ## Run the tests
 
@@ -35,7 +54,7 @@ dotnet test dotnet/Suret.Tests
 
 In Unity the same tests appear under Window > General > Test Runner > EditMode.
 
-The golden tests were themselves tested: every number in the rules was changed one at a time, 122 in all, to see whether a test notices. Gaps found that way were closed by adding better questions. Two changes still go unseen and are harmless: a safety floor for health that no real hero can reach, and the length of an array. It also turned up two powers the web game had formulas for but never gave to anyone. They were left out.
+The golden tests were themselves tested: every number in the loadout and stat rules was changed one at a time, 122 in all, to see whether a test notices. Gaps found that way were closed by adding better questions. Two changes still go unseen and are harmless: a safety floor for health that no real hero can reach, and the length of an array. It also turned up two powers the web game had formulas for but never gave to anyone. They were left out.
 
 ## Design choices
 
@@ -47,8 +66,10 @@ The golden tests were themselves tested: every number in the rules was changed o
 ## Known limits
 
 - The hidden thirteenth hero is not ported yet.
-- Fights, foes and the shop still exist only in the web version.
+- In a fight, only the sword is checked against the web game. Items count toward the numbers, but special powers ("your steps leave fire") do nothing yet.
+- No sound yet.
+- Changing a script while the game is playing in the editor stops that round. Press Stop and Play again.
 
 ## Credits and licence
 
-Game idea and design by Bartu Ergovan. Code and drawings were made together with Claude. The code is MIT. The pictures, story and tables are not, see [LICENSE-CONTENT.md](LICENSE-CONTENT.md).
+Game idea and design by Bartu Ergovan. Code and drawings were made together with Claude. The code is MIT. The pictures, story and tables are not, see [LICENSE-CONTENT.md](LICENSE-CONTENT.md). The font is [Jersey 20](https://github.com/scfried/soft-type-jersey) by The Soft Type Project Authors, under the SIL Open Font License.
