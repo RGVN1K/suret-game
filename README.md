@@ -2,9 +2,13 @@
 
 An arena roguelite with twelve heroes, each called up the same mountain by a voice of their own. The game was first built for the browser. This repository is its move to Unity.
 
-![The knight holds the village square](docs/round-one.png)
+![Round four in the ruined temple](docs/fight.png)
 
-**Status: early.** The first round is playable: the knight, three maps of a burning village and thirty seconds of goblins. The other eleven heroes, the shop, the climb and the bosses still exist only in the web version.
+**Status: early.** The knight can climb the first four stops: five weapons, eight kinds of foes, six places with three maps each, the shop, the blacksmith, the choice of road with its tasks, and nine strangers who may be standing on it. The boss at the pass, everything above it and the other eleven heroes still exist only in the web version.
+
+| Between two rounds | Then the next road |
+|---|---|
+| ![The shop](docs/shop.png) | ![Two roads](docs/roads.png) |
 
 ## Play it
 
@@ -15,7 +19,7 @@ Open the `unity` folder with Unity 6.7 LTS and choose **Suret > Play** from the 
 | WASD or arrows | Walk |
 | Mouse | Aim. The knight swings by himself |
 | Space | A short step aside |
-| Q or right click | Charge |
+| Left click, right click or Q | Charge |
 | P | Pause |
 
 The knight grows stronger while he holds his ground inside the blue circle, and loses it all when he walks out. Charging out keeps half.
@@ -30,7 +34,7 @@ That makes one useful thing possible. The web version already answers every ques
 2. The C# rules get the same 720 questions.
 3. The tests pass only if every number agrees to one part in a billion.
 
-Fights are checked the same way. A bot played 24 whole rounds in the web game and every key it pressed was written down. The C# fight gets the same keys, and after 1800 steps the hero, the crowd, the coins and the health must be where they were in the browser, to one part in a million.
+Whole climbs are checked the same way. A bot climbed 60 times in the web game, up to four rounds each, and every key it pressed and every card it bought was written down. The C# climb gets the same hands. The hero, the crowd, the health and the coins must be where they were in the browser to one part in a million, and every shop must offer the same cards at the same price. The strangers on the road are asked too: every answer to every one of them, twelve throws of the dice each, down to the words they say.
 
 | Part | What it does |
 |---|---|
@@ -38,11 +42,12 @@ Fights are checked the same way. A bot played 24 whole rounds in the web game an
 | `Runtime/Core/Loadout.cs` | Weapon, items, sets, skill tree and rune, added up into one list of powers |
 | `Runtime/Core/Condition.cs` | What changes during a fight: health, anger, debt |
 | `Runtime/Core/Stats.cs` | The final numbers: damage, speed, cooldown |
-| `Runtime/Core/Fight/` | One round, sixty steps a second: hero, blows, foes, coins, chest |
+| `Runtime/Core/Climb*.cs` | What lasts longer than a round: gold, the shop, the roads, the strangers |
+| `Runtime/Core/Fight/` | One round, sixty steps a second: hero, blows, elements, foes, tasks, coins |
 | `Runtime/Data/RulesJson.cs` | Reads the tables |
 | `Tests/` | The web game's answers, and small tests for single rules |
 
-All of these are under `packages/com.bartuergovan.suret.core`. The Unity side is in `unity/Assets/Scripts` and only draws: `FightRunner` feeds the rules and passes on what happened, the `View` classes show it.
+All of these are under `packages/com.bartuergovan.suret.core`. The Unity side is in `unity/Assets/Scripts` and only draws: `FightRunner` feeds the rules and passes on what happened, the `View` classes show it. `ShopScreen` and `RoadScreen` draw themselves again after every click, so nothing on them can be out of date.
 
 ## Run the tests
 
@@ -54,7 +59,7 @@ dotnet test dotnet/Suret.Tests
 
 In Unity the same tests appear under Window > General > Test Runner > EditMode.
 
-The golden tests were themselves tested: every number in the loadout and stat rules was changed one at a time, 122 in all, to see whether a test notices. Gaps found that way were closed by adding better questions. Two changes still go unseen and are harmless: a safety floor for health that no real hero can reach, and the length of an array. It also turned up two powers the web game had formulas for but never gave to anyone. They were left out.
+The golden tests were themselves tested. For the first round every number in the loadout and stat rules was changed one at a time, 122 in all, to see whether a test notices. Gaps found that way were closed by adding better questions. Two changes still go unseen and are harmless: a safety floor for health that no real hero can reach, and the length of an array. It also turned up two powers the web game had formulas for but never gave to anyone. They were left out.
 
 ## Design choices
 
@@ -66,10 +71,13 @@ The golden tests were themselves tested: every number in the loadout and stat ru
 ## Known limits
 
 - The hidden thirteenth hero is not ported yet.
-- In a fight, only the sword is checked against the web game. Items count toward the numbers, but special powers ("your steps leave fire") do nothing yet.
+- The climb ends at the fifth stop, where the first boss should be.
+- Everything the knight can wear works. Special powers that only other heroes can wear ("your steps leave fire") do nothing yet.
+- Souls are counted, but there is no skill tree to spend them on.
+- The hero is always drawn in the same armor, whatever he wears.
 - No sound yet.
 - Changing a script while the game is playing in the editor stops that round. Press Stop and Play again.
 
 ## Credits and licence
 
-Game idea and design by Bartu Ergovan. Code and drawings were made together with Claude. The code is MIT. The pictures, story and tables are not, see [LICENSE-CONTENT.md](LICENSE-CONTENT.md). The font is [Jersey 20](https://github.com/scfried/soft-type-jersey) by The Soft Type Project Authors, under the SIL Open Font License.
+Game idea and design by Bartu Ergovan. Code and drawings were made together with Claude. The code is MIT. The pictures, story and tables are not, see [LICENSE-CONTENT.md](LICENSE-CONTENT.md). The fonts are [Jersey 20](https://github.com/scfried/soft-type-jersey) by The Soft Type Project Authors and [Atkinson Hyperlegible](https://brailleinstitute.org/freefont) by the Braille Institute, both under the SIL Open Font License.
