@@ -1,67 +1,95 @@
 using Suret.Core;
 using Suret.Data;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 
 namespace Suret.Game
 {
     /// <summary>
     /// The bridge between Unity and the rules. It feeds the rules at a steady sixty steps a second,
-    /// whatever the screen does, and shows what they answer. No rule of the game lives here.
+    /// whatever the screen does, shows what they answer, and decides which screen is open. No rule of the game lives here.
     /// </summary>
     public sealed class FightRunner : MonoBehaviour
     {
         // After a long hitch the game slows down for a moment instead of trying to catch up and freezing again.
         private const int MostStepsInAFrame = 5;
+        private const float BotReads = 3;
 
-        [SerializeField, Tooltip("Same number, same round. 0 picks a new one every time.")]
+        [SerializeField, Tooltip("Same number and same choices, same climb. 0 picks a new one every time.")]
         private int _seed;
 
+        private enum Screen { Start, Fight, Shop, Road, End }
+
         private Rules _rules;
+        private Climb _climb;
         private Fight _fight;
         private PlayerInput _input;
         private CameraRig _camera;
+        private Ui _ui;
+        private Hud _hud;
+        private RectTransform _page;
+        private RoadScreen _roads;
         private Transform _world;
         private ArenaView _arena;
+        private GroundView _ground;
         private HeroView _hero;
         private FoesView _foes;
         private EffectsView _effects;
-        private Hud _hud;
-        private float _behind;
-        private float _clock;
+        private Screen _screen = Screen.Start;
+        private float _behind, _clock, _waited;
         private bool _paused;
-        private bool _started;
         private bool _botPlays;
-        private float _overFor;
+
+        public bool BotPlays => _botPlays;
+
+        /// <summary>Starts without waiting for a key and climbs again and again. Used from the Suret menu of the editor.</summary>
+        public void LetTheBotPlay() => _botPlays = true;
 
         private void Start()
         {
             _rules = RulesJson.Read(Resources.Load<TextAsset>("suret-rules").text);
             _input = new PlayerInput();
             _camera = new CameraRig(Camera.main);
-            _hud = new GameObject("Hud").AddComponent<Hud>();
-            _hud.Show();
-            Begin();
-            _hud.ShowPanel("Hold the village", "WASD walk     Mouse aim     Space step     Q or right click charge\nThe knight swings by himself. Press Enter");
+            _ui = new Ui();
+            _hud = new Hud(_ui);
+            _page = Ui.NewPage("Screens", 1);
+            var events = new GameObject("Events", typeof(EventSystem));
+            events.AddComponent<InputSystemUIInputModule>().AssignDefaultActions();
+
+            NewClimb();
+            _hud.ShowPanel("Suret", "WASD walk     Mouse aim     Space step     Left click or Q charge\nThe knight swings by himself.\n\nPress Enter");
         }
 
-        /// <summary>Starts without waiting for a key and plays round after round. Used from the Suret menu of the editor.</summary>
-        public void LetTheBotPlay() => _botPlays = true;
-
-        private void Begin()
+        private void NewClimb()
         {
-            _fight = new Fight(_rules, new Loadout(_rules, "knight"), _seed != 0 ? _seed : Random.Range(1, int.MaxValue));
+            _climb = new Climb(_rules, new Loadout(_rules, "knight"), _seed != 0 ? _seed : Random.Range(1, int.MaxValue));
+            BeginFight();
+        }
+
+        private void BeginFight()
+        {
+            Ui.Clear(_page);
+            _fight = _climb.StartFight();
             _behind = 0;
             _paused = false;
             _input.Forget();
 
-            if (_world != null) Destroy(_world.gameObject);
+            if (_world != null)
+            {
+                _world.gameObject.SetActive(false);   // destroying waits for the end of the frame, hiding does not
+                Destroy(_world.gameObject);
+                Resources.UnloadUnusedAssets();   // the pictures the last round drew for itself
+            }
             _world = new GameObject("World").transform;
             _arena = View<ArenaView>("Arena");
+            _ground = View<GroundView>("Ground");
             _hero = View<HeroView>("Hero");
             _foes = View<FoesView>("Foes");
             _effects = View<EffectsView>("Effects");
             _arena.Show(_fight);
-            _hero.Show(_fight.Hero);
+            _ground.Show(_fight);
+            _hero.Show(_fight.Hero, _climb.Loadout.WeaponId);
             _foes.Show();
             _effects.Show();
             _hud.Begin(_fight);
@@ -74,39 +102,58 @@ namespace Suret.Game
             return view;
         }
 
-        public bool BotPlays => _botPlays;
-
         private void Update() => Advance(Time.deltaTime);
 
         /// <summary>Moves the game on by this many seconds. Unity calls it every frame; the picture tool calls it when no frame comes.</summary>
         public void Advance(float seconds)
         {
             _input.Read();
-            var over = _fight.Phase != FightPhase.Fighting;
-            if (over) _overFor += seconds;
-            var goesOn = _input.AgainPressed || _botPlays && (!_started || _overFor > 3);
-            if (goesOn && (over || !_started))
+            _waited += seconds;
+            var goesOn = _input.AgainPressed || _botPlays && (_screen == Screen.Start || _waited > BotReads);
+            switch (_screen)
             {
-                if (over) Begin();
-                _overFor = 0;
-                _started = true;
-                _hud.HidePanel();
-                _input.Forget();
+                case Screen.Start when goesOn:
+                    _hud.HidePanel();
+                    _input.Forget();
+                    Open(Screen.Fight);
+                    break;
+                case Screen.End when goesOn:
+                    NewClimb();
+                    Open(Screen.Fight);
+                    break;
+                case Screen.Shop when _botPlays && goesOn:
+                    Bot.Shop(_climb);
+                    OpenRoads();
+                    break;
+                case Screen.Road when _botPlays && goesOn:
+                    _waited = 0;
+                    _roads.PressFirst();
+                    break;
+                case Screen.Fight:
+                    if (_input.PausePressed) Pause(!_paused);
+                    if (_paused) break;
+                    _clock += seconds;
+                    RunTheRules(seconds);
+                    break;
             }
-            else if (_input.PausePressed && _started && !over) Pause(!_paused);
+            DrawTheArena();
+        }
 
-            var runs = _started && !_paused;
-            if (runs)
-            {
-                _clock += seconds;
-                RunTheRules(seconds);
-            }
+        private void Open(Screen screen)
+        {
+            _screen = screen;
+            _waited = 0;
+        }
+
+        private void DrawTheArena()
+        {
             _arena.Draw(_fight.Hero, _clock);
-            _hero.Draw(_fight.Hero, Between, _clock);
+            _ground.Draw(_fight, _clock);
+            _hero.Draw(_fight.Hero, _fight.Now.MaxHp, Between, _clock);
             _foes.Draw(_fight, Between, _clock);
-            _effects.Draw(_fight, _clock);
+            _effects.Draw(_clock);
             _hud.Draw(_fight, _clock);
-            _camera.Update(runs ? _effects.Shake : 0);
+            _camera.Update(_screen == Screen.Fight && !_paused ? _effects.Shake : 0);
         }
 
         /// <summary>How far the picture is between the last two steps, 0 to 1.</summary>
@@ -114,7 +161,6 @@ namespace Suret.Game
 
         private void RunTheRules(float seconds)
         {
-            if (_fight.Phase != FightPhase.Fighting) return;
             _behind = Mathf.Min(_behind + seconds, MostStepsInAFrame * (float)Fight.StepTime);
             while (_behind >= Fight.StepTime && _fight.Phase == FightPhase.Fighting)
             {
@@ -126,8 +172,40 @@ namespace Suret.Game
                 if (_fight.Hero.Casts != casts) _hero.SwingNow(_fight.Hero.Casts, _clock);
                 foreach (var happening in _fight.Happenings) Tell(happening);
             }
-            if (_fight.Phase == FightPhase.Won) _hud.ShowPanel("The village still stands", Tally() + "\nPress Enter to play again");
-            else if (_fight.Phase == FightPhase.Lost) _hud.ShowPanel("The knight has fallen", Tally() + "\nPress Enter to try again");
+            if (_fight.Phase == FightPhase.Won) OpenShop();
+            else if (_fight.Phase == FightPhase.Lost) End("The knight has fallen", "In round " + _climb.Round + ", " + _rules.Places[_climb.Road.Place].Name.En.ToLowerInvariant() + ".");
+        }
+
+        private void OpenShop()
+        {
+            Open(Screen.Shop);
+            new ShopScreen(_ui, _page, _climb, _fight.Goal, OpenRoads).Draw();
+        }
+
+        private void OpenRoads()
+        {
+            Open(Screen.Road);
+            _roads = new RoadScreen(_ui, _page, _climb, OpenShop, Go);
+            _roads.Draw();
+        }
+
+        private void Go(RoadChoice road)
+        {
+            _climb.Go(road);
+            if (_climb.Phase == ClimbPhase.AtTheGate)
+            {
+                Ui.Clear(_page);
+                End("The gate of the pass", "Four stops behind you. The keeper of the pass is not here yet.");
+                return;
+            }
+            BeginFight();
+            Open(Screen.Fight);
+        }
+
+        private void End(string title, string story)
+        {
+            Open(Screen.End);
+            _hud.ShowPanel(title, story + "\n" + _climb.Kills + " foes     " + Mathf.FloorToInt((float)_climb.Gold) + " gold\n\nPress Enter to climb again");
         }
 
         private void Tell(Happening what)
@@ -137,11 +215,28 @@ namespace Suret.Game
             {
                 case HappeningKind.FoeHit: _foes.Flash(what.Foe, _clock); break;
                 case HappeningKind.FoeDied: _foes.Fall(what.Foe, _clock); break;
-                case HappeningKind.Surrounded: _hud.Say("A horde of goblins surrounds you", _clock); break;
+                case HappeningKind.AttackPlanned: _hud.Say(AttackText(what), _clock); break;
                 case HappeningKind.ChestAppeared: _hud.Say("A chest has appeared", _clock); break;
                 case HappeningKind.ChestGold: _hud.Say("There was gold in the chest", _clock); break;
                 case HappeningKind.ChestHealing: _hud.Say("There was healing in the chest", _clock); break;
                 case HappeningKind.ChestLightning: _hud.Say("There was lightning in the chest", _clock); break;
+                case HappeningKind.FireWentOut: _hud.Say("The holy fire went out", _clock); break;
+                case HappeningKind.GoalDone:
+                    var gift = _climb.Road.Gift;
+                    _hud.Say(_rules.Tasks[_fight.Goal.Task].Name.En + " done" + (gift == null ? "" : ": " + RoadScreen.GiftText(gift, _climb.Round)), _clock);
+                    break;
+            }
+        }
+
+        private static string AttackText(Happening what)
+        {
+            switch (what.Plan + " " + what.Blow)
+            {
+                case "ring goblin": return "A horde of goblins surrounds you";
+                case "flank wolf": return "Wolves are forming a ring";
+                case "side wolf": return "A pack of wolves";
+                case "side bomber": return "Firebombers are coming";
+                default: return "Archers have lined up";
             }
         }
 
@@ -151,7 +246,5 @@ namespace Suret.Game
             if (paused) _hud.ShowPanel("Paused", "Press P to go on");
             else _hud.HidePanel();
         }
-
-        private string Tally() => _fight.Kills + " goblins    " + Mathf.FloorToInt((float)_fight.Gold) + " gold";
     }
 }

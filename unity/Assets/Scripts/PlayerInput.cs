@@ -23,7 +23,7 @@ namespace Suret.Game
             var mouse = Mouse.current;
             if (keys == null) return;
             _dash |= keys.spaceKey.wasPressedThisFrame;
-            _skill |= keys.qKey.wasPressedThisFrame || mouse != null && mouse.rightButton.wasPressedThisFrame;
+            _skill |= keys.qKey.wasPressedThisFrame || mouse != null && (mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame);
             PausePressed = keys.pKey.wasPressedThisFrame || keys.escapeKey.wasPressedThisFrame;
             AgainPressed = keys.enterKey.wasPressedThisFrame || keys.rKey.wasPressedThisFrame;
         }

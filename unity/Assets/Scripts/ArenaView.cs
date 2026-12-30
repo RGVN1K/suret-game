@@ -4,17 +4,18 @@ using UnityEngine;
 
 namespace Suret.Game
 {
-    /// <summary>The painted village: ground, houses one can walk behind, the dark frame of trees, and embers in the air.</summary>
+    /// <summary>A painted place: ground, houses and trees one can walk behind, the dark frame around it, and what drifts through the air.</summary>
     public sealed class ArenaView : MonoBehaviour
     {
-        private const int EmberCount = 22;
 
         private readonly List<(PropDef Def, SpriteRenderer Renderer)> _props = new List<(PropDef, SpriteRenderer)>();
-        private readonly List<SpriteRenderer> _embers = new List<SpriteRenderer>();
+        private readonly List<SpriteRenderer> _leaves = new List<SpriteRenderer>();
+        private bool _rises;
 
         public void Show(Fight fight)
         {
-            var name = "Art/village" + fight.Variant + "_";
+            var road = fight.Climb.Road;
+            var name = "Art/" + road.Place + road.Variant + "_";
             Stage.NewSprite("Ground", transform, Stage.Ground, Whole(name + "ground"));
             Stage.NewSprite("Frame", transform, Stage.Overlay, Whole(name + "frame"));
 
@@ -29,13 +30,39 @@ namespace Suret.Game
             }
 
             var box = Shapes.Box();
-            for (var i = 0; i < EmberCount; i++)
+            var colors = fight.Arena.Def.LeafColors;
+            for (var i = 0; i < fight.Arena.Def.Leaves && colors.Count > 0; i++)
             {
-                var ember = Stage.NewSprite("Ember", transform, Stage.Overlay + 1, box);
-                ember.transform.localScale = Vector3.one * (1 + i % 2);
-                ember.color = i % 3 == 0 ? new Color32(255, 182, 72, 220) : new Color32(255, 122, 46, 200);
-                _embers.Add(ember);
+                var leaf = Stage.NewSprite("Leaf", transform, Stage.Overlay + 1, box);
+                leaf.transform.localScale = Vector3.one * (1 + i % 2);
+                ColorUtility.TryParseHtmlString(colors[i % colors.Count], out var color);
+                leaf.color = color;
+                _leaves.Add(leaf);
             }
+            _rises = road.Place == "village";   // embers go up, leaves come down
+            DrawBorder(box);
+        }
+
+        /// <summary>Hides whatever hangs over the edge of the arena, and draws a thin golden line around it.</summary>
+        private void DrawBorder(Sprite box)
+        {
+            const float far = 600, line = 1.3f;
+            void Bar(float x, float y, float width, float height, Color color, int order)
+            {
+                var bar = Stage.NewSprite("Border", transform, order, box);
+                bar.transform.localPosition = Stage.At(x + width / 2, y + height / 2);
+                bar.transform.localScale = new Vector3(width, height, 1);
+                bar.color = color;
+            }
+            Bar(-far, -far, Stage.Width + far * 2, far, Ui.Ink, Stage.Border);
+            Bar(-far, Stage.Height, Stage.Width + far * 2, far, Ui.Ink, Stage.Border);
+            Bar(-far, -far, far, Stage.Height + far * 2, Ui.Ink, Stage.Border);
+            Bar(Stage.Width, -far, far, Stage.Height + far * 2, Ui.Ink, Stage.Border);
+            var gold = new Color32(201, 162, 74, 255);
+            Bar(-line, -line, Stage.Width + line * 2, line, gold, Stage.Border + 1);
+            Bar(-line, Stage.Height, Stage.Width + line * 2, line, gold, Stage.Border + 1);
+            Bar(-line, 0, line, Stage.Height, gold, Stage.Border + 1);
+            Bar(Stage.Width, 0, line, Stage.Height, gold, Stage.Border + 1);
         }
 
         public void Draw(HeroBody hero, float time)
@@ -46,11 +73,12 @@ namespace Suret.Game
                 var behind = def.Width * def.Height > 700 && hero.Y < def.Ground - 8 && hero.Y + 6 > def.Y && hero.X > def.X + 3 && hero.X < def.X + def.Width - 3;
                 renderer.color = new Color(1, 1, 1, behind ? .42f : 1);
             }
-            for (var i = 0; i < _embers.Count; i++)
+            for (var i = 0; i < _leaves.Count; i++)
             {
                 var x = Mathf.Repeat(i * 137.5f + Mathf.Sin(time * .9f + i) * 14, Stage.Width);
-                var y = Stage.Height - Mathf.Repeat(i * 71.3f + time * (9 + i % 5 * 4), Stage.Height);
-                _embers[i].transform.localPosition = Stage.At(x, y);
+                var way = Mathf.Repeat(i * 71.3f + time * (9 + i % 5 * 4), Stage.Height);
+                var y = _rises ? Stage.Height - way : way;
+                _leaves[i].transform.localPosition = Stage.At(x, y);
             }
         }
 

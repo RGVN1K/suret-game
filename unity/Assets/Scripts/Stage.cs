@@ -11,7 +11,7 @@ namespace Suret.Game
         public const float Width = 640, Height = 360;
 
         // What is drawn over what. Bodies and houses sit in between and are sorted by where they touch the ground.
-        public const int Ground = -1000, OnGround = -500, Overlay = 1000, Effects = 2000, Numbers = 3000;
+        public const int Ground = -1000, OnGround = -500, Overlay = 1000, Effects = 2000, Numbers = 3000, Border = 5000;
 
         public static Vector3 At(double x, double y) => new Vector3((float)x - Width / 2, Height / 2 - (float)y, 0);
 

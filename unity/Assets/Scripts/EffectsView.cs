@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Suret.Game
 {
-    /// <summary>Everything that shows for a moment: swings, numbers, sparks, coins, the marks where goblins will appear.</summary>
+    /// <summary>Everything that shows for a moment: swings, numbers, blasts, bolts. What stays longer is in <see cref="GroundView"/>.</summary>
     public sealed class EffectsView : MonoBehaviour
     {
         private sealed class Flash
@@ -12,8 +12,8 @@ namespace Suret.Game
             public SpriteRenderer Renderer;
             public Color Color;
             public float At, Lasts, From, To;
-            /// <summary>Fixed height for a bolt of lightning. 0: it grows evenly.</summary>
-            public float Tall;
+            /// <summary>Length of a strip of lightning. 0: it is no strip and grows evenly.</summary>
+            public float Long;
         }
 
         private sealed class Number
@@ -29,11 +29,8 @@ namespace Suret.Game
         private readonly Stack<SpriteRenderer> _spareFlashes = new Stack<SpriteRenderer>();
         private readonly List<Number> _numbers = new List<Number>();
         private readonly Stack<TextMesh> _spareNumbers = new Stack<TextMesh>();
-        private readonly List<SpriteRenderer> _coins = new List<SpriteRenderer>();
-        private readonly List<SpriteRenderer> _marks = new List<SpriteRenderer>();
         private readonly Dictionary<int, Sprite> _swings = new Dictionary<int, Sprite>();
-        private SpriteRenderer _chest, _chestLid;
-        private Sprite _ring, _disc, _coin, _mark, _box;
+        private Sprite _ring, _disc, _box;
         private Font _font;
         private float _shake;
 
@@ -44,15 +41,7 @@ namespace Suret.Game
             _font = Resources.Load<Font>("Art/Jersey20");
             _ring = Shapes.Ring(40, 3);
             _disc = Shapes.Disc(40);
-            _coin = Shapes.Disc(2);
-            _mark = Shapes.Ring(9, 2, .6f);
             _box = Shapes.Box();
-            _chest = Stage.NewSprite("Chest", transform, 0, _box);
-            _chest.transform.localScale = new Vector3(18, 11, 1);
-            _chest.color = new Color32(122, 74, 36, 255);
-            _chestLid = Stage.NewSprite("Chest lid", transform, 0, _box);
-            _chestLid.transform.localScale = new Vector3(20, 4, 1);
-            _chestLid.color = new Color32(255, 201, 72, 255);
         }
 
         public void Tell(Happening what, Fight fight, float time)
@@ -60,39 +49,104 @@ namespace Suret.Game
             var gold = new Color32(255, 210, 94, 255);
             var blue = new Color32(143, 183, 216, 255);
             var red = new Color32(255, 90, 74, 255);
+            var green = new Color32(120, 220, 130, 255);
             switch (what.Kind)
             {
                 case HappeningKind.Swing: Swing(what, time); break;
                 case HappeningKind.FoeHit: Write(what, time); break;
                 case HappeningKind.Blocked:
                     Burst(_ring, what.X, what.Y, blue, .35f, .3f, .9f, time);
-                    _shake = Mathf.Max(_shake, .1f);
+                    ShakeFor(.1f);
                     break;
                 case HappeningKind.HeroHurt:
                     Burst(_ring, what.X, what.Y, red, .25f, .2f, .6f, time);
-                    _shake = Mathf.Max(_shake, .18f);
+                    ShakeFor(.18f);
                     break;
-                case HappeningKind.HeroDied: _shake = .5f; break;
+                case HappeningKind.HeroDied: ShakeFor(.5f); break;
                 case HappeningKind.WatchFull: Burst(_ring, what.X, what.Y, blue, .45f, .3f, 1.3f, time); break;
                 case HappeningKind.WatchLost: Burst(_ring, what.X, what.Y, blue, .4f, 1.2f, .3f, time); break;
                 case HappeningKind.DashStarted: Burst(_disc, what.X, what.Y + 12, new Color(.8f, .75f, .65f, .35f), .3f, .1f, .35f, time); break;
                 case HappeningKind.ChestGold: Burst(_ring, what.X, what.Y, gold, .4f, .2f, .9f, time); break;
-                case HappeningKind.ChestHealing: Burst(_ring, what.X, what.Y, new Color32(120, 220, 130, 255), .5f, .2f, 1.2f, time); break;
+                case HappeningKind.ChestHealing: Burst(_ring, what.X, what.Y, green, .5f, .2f, 1.2f, time); break;
                 case HappeningKind.ChestLightning:
-                    foreach (var foe in fight.Foes) Burst(_box, foe.X, foe.Y - 60, new Color32(200, 230, 255, 255), .25f, 3, 1, time, 120);
-                    _shake = .3f;
+                    foreach (var foe in fight.Foes) Bolt(foe.X + 20, -5, foe.X, foe.Y, ColorOf("thunder"), time);
+                    ShakeFor(.3f);
                     break;
+                case HappeningKind.Blast: Explode(what, time); break;
+                case HappeningKind.Bolt: Bolt(what.X, what.Y, what.ToX, what.ToY, what.Blow == null ? new Color32(214, 224, 232, 255) : ColorOf(what.Blow), time); break;
+                case HappeningKind.LineFired:
+                    var from = new Vector2((float)what.X, (float)what.Y);
+                    Strip(from, from + new Vector2(Mathf.Cos((float)what.Angle), Mathf.Sin((float)what.Angle)) * (float)what.Value, new Color32(255, 226, 180, 255), time);
+                    break;
+                case HappeningKind.RockLanded:
+                    Burst(_disc, what.X, what.Y, new Color32(150, 134, 116, 230), .3f, .3f, (float)what.Value / 40, time);
+                    ShakeFor(.2f);
+                    break;
+                case HappeningKind.Fed: Burst(_ring, what.X, what.Y, green, .5f, .1f, .5f, time); break;
+                case HappeningKind.StoneLit: Burst(_ring, what.X, what.Y, new Color32(150, 230, 240, 255), .5f, .2f, 1.75f, time); break;
+                case HappeningKind.GoalDone: Burst(_ring, what.X, what.Y, gold, .6f, .2f, 1.5f, time); break;
             }
         }
 
-        public void Draw(Fight fight, float time)
+        private void ShakeFor(float seconds) => _shake = Mathf.Max(_shake, seconds);
+
+        /// <summary>The color of an element, or of a way to strike. "spell:fire" is as red as "fire".</summary>
+        private static Color ColorOf(string blow)
+        {
+            switch (blow.Substring(blow.IndexOf(':') + 1))
+            {
+                case "fire":
+                case "bomb": return new Color32(255, 138, 61, 255);
+                case "ice": return new Color32(168, 230, 255, 255);
+                case "thunder": return new Color32(255, 226, 110, 255);
+                case "poison": return new Color32(155, 211, 74, 255);
+                case "bleed": return new Color32(229, 72, 77, 255);
+                case "water": return new Color32(74, 163, 224, 255);
+                case "earth":
+                case "crush": return new Color32(196, 160, 116, 255);
+                case "dark": return new Color32(160, 122, 214, 255);
+                case "light": return new Color32(255, 229, 138, 255);
+                default: return new Color32(236, 240, 246, 255);
+            }
+        }
+
+        private void Explode(Happening what, float time)
+        {
+            var color = ColorOf(what.Blow ?? "");
+            var size = (float)what.Value / 40;
+            Burst(_ring, what.X, what.Y, color, .3f, size * .4f, size, time);
+            color.a = .45f;
+            Burst(_disc, what.X, what.Y, color, .22f, size * .5f, size * .95f, time);
+            if (what.Blow == "bomb") ShakeFor(.2f);
+        }
+
+        /// <summary>A jagged line of three pieces, so it looks alive.</summary>
+        private void Bolt(double x, double y, double toX, double toY, Color color, float time)
+        {
+            var from = new Vector2((float)x, (float)y);
+            var to = new Vector2((float)toX, (float)toY);
+            var aside = Vector2.Perpendicular(to - from) * .07f;
+            var one = Vector2.Lerp(from, to, .35f) + aside;
+            var two = Vector2.Lerp(from, to, .7f) - aside;
+            Strip(from, one, color, time);
+            Strip(one, two, color, time);
+            Strip(two, to, color, time);
+        }
+
+        private void Strip(Vector2 from, Vector2 to, Color color, float time)
+        {
+            var middle = (from + to) / 2;
+            var flash = Burst(_box, middle.x, middle.y, color, .18f, 0, 0, time);
+            flash.Long = (to - from).magnitude;
+            flash.Renderer.transform.localRotation = Stage.Turn(Mathf.Atan2(to.y - from.y, to.x - from.x));
+            flash.Renderer.transform.localScale = new Vector3(flash.Long, 2.4f, 1);
+        }
+
+        public void Draw(float time)
         {
             _shake = Mathf.Max(0, _shake - Time.deltaTime);
             DrawFlashes(time);
             DrawNumbers(time);
-            DrawCoins(fight);
-            DrawMarks(fight, time);
-            DrawChest(fight, time);
         }
 
         private void Swing(Happening what, float time)
@@ -104,15 +158,15 @@ namespace Suret.Game
             flash.Renderer.transform.localRotation = Stage.Turn(what.Angle);
         }
 
-        private Flash Burst(Sprite sprite, double x, double y, Color color, float lasts, float from, float to, float time, float tall = 0)
+        private Flash Burst(Sprite sprite, double x, double y, Color color, float lasts, float from, float to, float time)
         {
             var renderer = _spareFlashes.Count > 0 ? _spareFlashes.Pop() : Stage.NewSprite("Flash", transform, Stage.Effects);
             renderer.gameObject.SetActive(true);
             renderer.sprite = sprite;
             renderer.transform.localPosition = Stage.At(x, y);
             renderer.transform.localRotation = Quaternion.identity;
-            var flash = new Flash { Renderer = renderer, Color = color, At = time, Lasts = lasts, From = from, To = to, Tall = tall };
-            renderer.transform.localScale = new Vector3(from, tall > 0 ? tall : from, 1);
+            var flash = new Flash { Renderer = renderer, Color = color, At = time, Lasts = lasts, From = from, To = to };
+            renderer.transform.localScale = new Vector3(from, from, 1);
             _flashes.Add(flash);
             return flash;
         }
@@ -131,7 +185,7 @@ namespace Suret.Game
                     continue;
                 }
                 var size = Mathf.Lerp(flash.From, flash.To, done);
-                flash.Renderer.transform.localScale = new Vector3(size, flash.Tall > 0 ? flash.Tall : size, 1);
+                flash.Renderer.transform.localScale = flash.Long > 0 ? new Vector3(flash.Long, 2.4f * (1 - done * .6f), 1) : new Vector3(size, size, 1);
                 var color = flash.Color;
                 color.a *= 1 - done;
                 flash.Renderer.color = color;
@@ -143,7 +197,9 @@ namespace Suret.Game
             var text = _spareNumbers.Count > 0 ? _spareNumbers.Pop() : NewNumber();
             text.gameObject.SetActive(true);
             text.text = Mathf.Max(1, Mathf.RoundToInt((float)what.Value)).ToString();
-            text.color = what.Critical ? new Color32(255, 210, 94, 255) : new Color32(255, 246, 228, 255);
+            var element = what.Blow != null && what.Blow.StartsWith("spell:") ? ColorOf(what.Blow) : (Color)new Color32(255, 246, 228, 255);
+            text.color = what.Critical ? new Color32(255, 210, 94, 255) : element;
+            text.characterSize = what.Critical ? 3.4f : 2.6f;
             var start = Stage.At(what.X, what.Y - what.Foe.Radius - 8);
             _numbers.Add(new Number { Text = text, Start = start, At = time });
         }
@@ -181,46 +237,6 @@ namespace Suret.Game
                 color.a = Mathf.Clamp01((1 - done) * 3);
                 number.Text.color = color;
             }
-        }
-
-        private void DrawCoins(Fight fight)
-        {
-            for (var i = 0; i < Mathf.Max(_coins.Count, fight.Coins.Count); i++)
-            {
-                if (i == _coins.Count)
-                {
-                    _coins.Add(Stage.NewSprite("Coin", transform, Stage.OnGround + 5, _coin));
-                    _coins[i].color = new Color32(255, 210, 94, 255);
-                }
-                _coins[i].enabled = i < fight.Coins.Count;
-                if (i >= fight.Coins.Count) continue;
-                _coins[i].transform.localPosition = Stage.At(fight.Coins[i].X, fight.Coins[i].Y);
-                _coins[i].transform.localScale = Vector3.one * (fight.Coins[i].Value > 1 ? 1.4f : 1);
-            }
-        }
-
-        private void DrawMarks(Fight fight, float time)
-        {
-            for (var i = 0; i < Mathf.Max(_marks.Count, fight.Arrivals.Count); i++)
-            {
-                if (i == _marks.Count) _marks.Add(Stage.NewSprite("Arrival", transform, Stage.OnGround + 1, _mark));
-                _marks[i].enabled = i < fight.Arrivals.Count;
-                if (i >= fight.Arrivals.Count) continue;
-                var arrival = fight.Arrivals[i];
-                _marks[i].transform.localPosition = Stage.At(arrival.X, arrival.Y + 5);
-                _marks[i].color = new Color(1, .35f, .28f, .55f + .35f * Mathf.Sin(time * 16));
-            }
-        }
-
-        private void DrawChest(Fight fight, float time)
-        {
-            var chest = fight.Chest;
-            _chest.enabled = _chestLid.enabled = chest != null && (chest.TimeLeft > 4 || (int)(time * 6) % 2 == 0);   // blinks before it goes
-            if (chest == null) return;
-            _chest.transform.localPosition = Stage.At(chest.X, chest.Y);
-            _chestLid.transform.localPosition = Stage.At(chest.X, chest.Y - 6);
-            _chest.sortingOrder = Stage.Depth(chest.Y) - 1;
-            _chestLid.sortingOrder = Stage.Depth(chest.Y);
         }
     }
 }

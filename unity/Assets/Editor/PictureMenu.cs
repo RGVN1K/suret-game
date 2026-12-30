@@ -8,27 +8,28 @@ namespace Suret.Editor
     /// <summary>Saves what the game shows right now as Logs/picture-N.png, in full HD whatever the window size is.</summary>
     public static class PictureMenu
     {
-        private const int Width = 1920, Height = 1080;
+        private const int Width = 1920, Height = 1080, AboveTheWorld = 10000;
 
         [MenuItem("Suret/Take a picture")]
         private static void Take()
         {
             var camera = Camera.main;
-            var canvas = Object.FindAnyObjectByType<Canvas>();
             var target = new RenderTexture(Width, Height, 24);
 
-            // A canvas that lies over the screen is not seen by any camera, so it is hung in front of the camera for a moment.
-            if (canvas != null)
-            {
-                canvas.renderMode = RenderMode.ScreenSpaceCamera;
-                canvas.worldCamera = camera;
-                canvas.planeDistance = 1;
-                canvas.sortingOrder = 10000;
-            }
             camera.targetTexture = target;
             // A minimised editor draws no frames, so with the bot at the keys the game is moved on here, two seconds for each picture.
             var runner = Object.FindAnyObjectByType<FightRunner>();
             for (var i = runner.BotPlays ? 120 : 1; i > 0; i--) runner.Advance(runner.BotPlays ? 1 / 60f : 0);
+
+            // A canvas that lies over the screen is not seen by any camera, so it is hung in front of the camera for a moment.
+            var canvases = Object.FindObjectsByType<Canvas>();
+            foreach (var canvas in canvases)
+            {
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = camera;
+                canvas.planeDistance = 1;
+                canvas.sortingOrder += AboveTheWorld;
+            }
             Canvas.ForceUpdateCanvases();
             camera.Render();
 
@@ -37,7 +38,11 @@ namespace Suret.Editor
             picture.ReadPixels(new Rect(0, 0, Width, Height), 0, 0);
             RenderTexture.active = null;
             camera.targetTexture = null;
-            if (canvas != null) canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            foreach (var canvas in canvases)
+            {
+                canvas.sortingOrder -= AboveTheWorld;
+                canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            }
 
             var number = 1;
             while (File.Exists("Logs/picture-" + number + ".png")) number++;

@@ -24,10 +24,11 @@ namespace Suret.Game
                 closest = distance;
                 nearest = foe;
             }
-            if (fight.Chest != null && close < 3)
+            if (close < 3 && Wanted(fight) is (double X, double Y) wanted)
             {
-                input.X = fight.Chest.X - hero.X;
-                input.Y = fight.Chest.Y - hero.Y;
+                input.X = wanted.X - hero.X;
+                input.Y = wanted.Y - hero.Y;
+                if (fight.Chest == null && Geometry.Length(input.X, input.Y) < 24) input.X = input.Y = 0;
             }
             var length = Geometry.Length(input.X, input.Y);
             if (length > .01)
@@ -40,6 +41,21 @@ namespace Suret.Game
             input.Skill = close > 3;
             input.Dash = close > 1;
             return input;
+        }
+
+        /// <summary>A chest first, then whatever the road asked for.</summary>
+        private static (double X, double Y)? Wanted(Fight fight)
+        {
+            if (fight.Chest != null) return (fight.Chest.X, fight.Chest.Y);
+            foreach (var stone in fight.Goal.Stones) if (!stone.Lit) return (stone.X, stone.Y);
+            foreach (var foe in fight.Foes) if (foe.IsTotem || foe.Prey) return (foe.X, foe.Y);
+            return null;
+        }
+
+        /// <summary>Buys what it can pay for.</summary>
+        public static void Shop(Climb climb)
+        {
+            for (var place = 0; place < climb.Shop.Count; place++) climb.Buy(place);
         }
     }
 }

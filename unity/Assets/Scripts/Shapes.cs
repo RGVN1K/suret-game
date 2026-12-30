@@ -39,6 +39,15 @@ namespace Suret.Game
                 return distance > reach - thick * .4f ? 1 : .45f;
             });
 
+        /// <summary>A small picture written as rows of letters: # is drawn, anything else is empty.</summary>
+        private static Sprite FromRows(params string[] rows) =>
+            Draw(rows[0].Length, rows.Length, (x, y) => rows[rows.Length - 1 - (y + rows.Length / 2)][x + rows[0].Length / 2] == '#' ? 1 : 0);
+
+        public static Sprite Crown() => FromRows("#...#...#", "##.###.##", "#########", "#########");
+        public static Sprite Plate() => FromRows("#######", "#######", "#######", ".#####.", "..###..", "...#...");
+        public static Sprite Diamond() => FromRows("...#...", "..###..", ".#####.", "#######", ".#####.", "..###..", "...#...");
+        public static Sprite Skull() => FromRows(".#######.", "#########", "#..###..#", "#..###..#", "####.####", ".#######.", "..#.#.#..");
+
         private static float Reach(int x, int y, float flat) => Mathf.Sqrt(x * x + y * y / (flat * flat));
 
         private static Sprite Draw(int width, int height, Func<int, int, float> alphaAt)

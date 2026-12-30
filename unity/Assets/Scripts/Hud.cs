@@ -4,77 +4,90 @@ using UnityEngine.UI;
 
 namespace Suret.Game
 {
-    /// <summary>Health, time, gold and the two buttons. Built in code, so there is nothing to wire up by hand in the editor.</summary>
-    public sealed class Hud : MonoBehaviour
+    /// <summary>What stands around the arena during a fight: health, watch, time, gold, the task and the two buttons.</summary>
+    public sealed class Hud
     {
-        private const float MessageShows = 2.6f, PlaceShows = 5;
+        private const float MessageShows = 2.6f, TipShows = 5;
+        private const float BarWidth = 316;
 
-        private static Color32 Ink => new Color32(20, 14, 16, 235);
-        private static Color32 Paper => new Color32(244, 230, 200, 255);
-        private static Color32 Gold => new Color32(255, 210, 94, 255);
-        private static Color32 Red => new Color32(200, 58, 52, 255);
-        private static Color32 Blue => new Color32(127, 180, 255, 255);
-
-        private Font _font;
-        private Text _health, _time, _purse, _message, _place, _title, _detail;
-        private RectTransform _healthBar, _watchBar;
-        private Button _skill, _dash, _block;
+        private readonly Ui _ui;
+        private readonly RectTransform _page;
+        private Text _where, _health, _watchText, _time, _gold, _goal, _tip, _message;
+        private RectTransform _healthBar, _shellBar, _watchBar;
+        private PowerButton _step, _charge;
         private GameObject _panel;
-        private CanvasGroup _buttons;
+        private Text _title, _detail;
         private float _messageAt = -9;
 
-        /// <summary>A square with a key on it that fills up while the power comes back.</summary>
-        private sealed class Button
+        /// <summary>A button that fills up while its power comes back.</summary>
+        private sealed class PowerButton
         {
             public RectTransform Cover;
-            public Text Name, Seconds;
-            public Image Frame;
+            public Text Name;
+            public string Label;
         }
 
-        public void Show()
+        public Hud(Ui ui)
         {
-            _font = Resources.Load<Font>("Art/Jersey20");
-            var canvas = gameObject.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            var scaler = gameObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1280, 720);
-            scaler.matchWidthOrHeight = .5f;
-
-            var topLeft = new Vector2(0, 1);
-            Box("Health back", transform, topLeft, new Vector2(20, -20), new Vector2(284, 34), Ink);
-            _healthBar = Box("Health", transform, topLeft, new Vector2(24, -24), new Vector2(276, 26), Red).rectTransform;
-            _health = Line("Health text", transform, topLeft, new Vector2(24, -22), new Vector2(276, 30), 24, Paper, TextAnchor.MiddleCenter);
-            Box("Watch back", transform, topLeft, new Vector2(20, -58), new Vector2(284, 14), Ink);
-            _watchBar = Box("Watch", transform, topLeft, new Vector2(23, -61), new Vector2(278, 8), Blue).rectTransform;
-
-            _time = Line("Time", transform, new Vector2(.5f, 1), new Vector2(0, -14), new Vector2(200, 60), 52, Paper, TextAnchor.UpperCenter);
-            _place = Line("Place", transform, new Vector2(.5f, 1), new Vector2(0, -68), new Vector2(700, 30), 22, Paper, TextAnchor.UpperCenter);
-            _purse = Line("Purse", transform, new Vector2(1, 1), new Vector2(-20, -16), new Vector2(360, 40), 30, Gold, TextAnchor.UpperRight);
-            _message = Line("Message", transform, new Vector2(.5f, 1), new Vector2(0, -112), new Vector2(900, 40), 32, Gold, TextAnchor.UpperCenter);
-
-            var corner = new GameObject("Buttons", typeof(RectTransform), typeof(CanvasGroup));
-            var area = (RectTransform)corner.transform;
-            area.SetParent(transform, false);
-            area.anchorMin = area.anchorMax = area.pivot = new Vector2(1, 0);
-            area.anchoredPosition = new Vector2(-20, 12);
-            area.sizeDelta = new Vector2(240, 104);
-            _buttons = corner.GetComponent<CanvasGroup>();
-            _block = NewButton(area, "Shield", "", -80);
-            _dash = NewButton(area, "Step", "Space", 0);
-            _skill = NewButton(area, "Charge", "Q", 80);
-
-            _panel = Box("Panel", transform, new Vector2(.5f, .5f), Vector2.zero, new Vector2(620, 240), Ink).gameObject;
-            _title = Line("Title", _panel.transform, new Vector2(.5f, 1), new Vector2(0, -30), new Vector2(580, 70), 56, Paper, TextAnchor.UpperCenter);
-            _detail = Line("Detail", _panel.transform, new Vector2(.5f, 1), new Vector2(0, -112), new Vector2(580, 110), 28, Paper, TextAnchor.UpperCenter);
-            _panel.SetActive(false);
+            _ui = ui;
+            _page = Ui.NewPage("Hud", 0);
         }
 
         public void Begin(Fight fight)
         {
-            _panel.SetActive(false);
-            _place.text = fight.Arena.Def.Name.En + "  ·  " + fight.Arena.Def.Tip.En;
+            Ui.Clear(_page);
+            var climb = fight.Climb;
+            var hero = climb.Loadout;
+            _ui.Picture(_ui.Framed(_page, 76, 14, 52, 58, Ui.Edge, Ui.Panel).transform, 0, 0, 48, 54, "face_knight");
+            _where = _ui.Body(_page, 136, 10, 400, 20, 15, Ui.Dim, hero.Hero.Name.En + " · " + climb.Rules.Places[climb.Road.Place].Name.En + " " + climb.Round + "/10");
+            var health = _ui.Framed(_page, 136, 32, BarWidth + 4, 19, Ui.Edge, new Color32(40, 16, 18, 255));
+            _healthBar = _ui.Box(health.transform, 0, 0, BarWidth, 15, new Color32(222, 72, 72, 255)).rectTransform;
+            _shellBar = _ui.Box(health.transform, 0, 0, 0, 4, new Color32(170, 225, 255, 255)).rectTransform;
+            _health = _ui.Bold(health.transform, 0, -1, BarWidth, 16, 13, Color.white, "", TextAnchor.MiddleCenter);
+            var watch = _ui.Framed(_page, 136, 54, BarWidth + 4, 17, Ui.Edge, new Color32(18, 22, 34, 255));
+            _watchBar = _ui.Box(watch.transform, 0, 0, 0, 13, new Color32(110, 168, 250, 255)).rectTransform;
+            _watchText = _ui.Bold(watch.transform, 0, -1, BarWidth, 14, 12, Color.white, "Watch", TextAnchor.MiddleCenter);
+
+            _time = _ui.Title(_page, 540, 6, 200, 60, 52, Ui.Paper, "", TextAnchor.UpperCenter);
+            _gold = _ui.Bold(_page, 860, 14, 344, 22, 16, Ui.Gold, "", TextAnchor.UpperRight);
+            _goal = _ui.Body(_page, 760, 36, 444, 22, 16, Ui.Paper, "", TextAnchor.UpperRight);
+            _message = _ui.Title(_page, 240, 92, 800, 34, 28, Ui.Gold, "", TextAnchor.UpperCenter);
+            _tip = _ui.Body(_page, 240, 612, 800, 24, 17, Ui.Paper, fight.Arena.Def.Name.En + " · " + fight.Arena.Def.Tip.En, TextAnchor.UpperCenter);
+            foreach (var text in new[] { _message, _tip })
+            {
+                var edge = text.gameObject.AddComponent<Outline>();   // these two lie on the picture
+                edge.effectColor = new Color(.05f, .03f, .05f, .9f);
+                edge.effectDistance = new Vector2(1.5f, -1.5f);
+            }
+
+            _step = NewButton(76, 176, "boots", "Step (Space)");
+            _charge = NewButton(260, 196, "w_" + hero.WeaponId, "Charge (left click)");
+            _ui.Body(_page, 470, 668, 200, 24, 15, Ui.Dim, "Pause (P)");
+            DrawWorn(hero);
             _message.text = "";
+            _panel = null;
+        }
+
+        private void DrawWorn(Loadout hero)
+        {
+            var x = 1204f;
+            void Add(string icon, int rarity)
+            {
+                x -= 42;
+                var box = _ui.Framed(_page, x, 656, 38, 38, Ui.Rarity(rarity), Ui.Panel);
+                _ui.Picture(box.transform, 1, 1, 32, 32, "Icons/" + icon);
+            }
+            foreach (var piece in hero.Gear.Values) Add(piece.Id, piece.Rarity);
+            Add("w_" + hero.WeaponId, hero.WeaponRarity);
+        }
+
+        private PowerButton NewButton(float x, float width, string icon, string label)
+        {
+            var box = _ui.Framed(_page, x, 654, width, 44, Ui.Edge, Ui.Panel);
+            _ui.Picture(box.transform, 4, 4, 32, 32, "Icons/" + icon);
+            var cover = _ui.Box(box.transform, 0, 0, 0, 40, new Color(0, 0, 0, .6f)).rectTransform;
+            var name = _ui.Bold(box.transform, 42, 0, width - 48, 38, 15, Ui.Paper, label, TextAnchor.MiddleLeft);
+            return new PowerButton { Cover = cover, Name = name, Label = label };
         }
 
         public void Say(string message, float time)
@@ -85,96 +98,61 @@ namespace Suret.Game
 
         public void ShowPanel(string title, string detail)
         {
-            _title.text = title;
-            _detail.text = detail;
-            _panel.SetActive(true);
+            HidePanel();
+            var box = _ui.Framed(_page, 300, 230, 680, 230, Ui.Gold, new Color32(20, 16, 25, 255));
+            _panel = box.transform.parent.gameObject;
+            _title = _ui.Title(box.transform, 20, 22, 636, 60, 50, Ui.Paper, title, TextAnchor.UpperCenter);
+            _detail = _ui.Body(box.transform, 20, 96, 636, 110, 20, Ui.Paper, detail, TextAnchor.UpperCenter);
         }
 
-        public void HidePanel() => _panel.SetActive(false);
+        public void HidePanel()
+        {
+            if (_panel != null) Object.Destroy(_panel);
+            _panel = null;
+        }
 
         public void Draw(Fight fight, float time)
         {
             var hero = fight.Hero;
-            var most = fight.Now.MaxHp;
-            _healthBar.sizeDelta = new Vector2(276 * Mathf.Clamp01((float)(hero.Hp / most)), 26);
-            _health.text = Mathf.CeilToInt((float)hero.Hp) + " / " + Mathf.RoundToInt((float)most);
-            _watchBar.sizeDelta = new Vector2(278 * (float)hero.Vigil, 8);
-            _time.text = Mathf.CeilToInt((float)(fight.Length - fight.Time)).ToString();
-            _purse.text = "Gold " + Mathf.FloorToInt((float)fight.Gold) + "    Kills " + fight.Kills;
-            Fill(_block, hero.BlockIn, 6);
-            Fill(_dash, hero.StepIn, 3.2);
-            Fill(_skill, hero.SkillIn, fight.Now.SkillCooldown);
-
-            // The corner is part of the arena. If the hero walks under the buttons, he is what the player needs to see.
-            var under = hero.X > Stage.Width - 150 && hero.Y > Stage.Height - 90;
-            _buttons.alpha = Mathf.MoveTowards(_buttons.alpha, under ? .25f : 1, Time.deltaTime * 5);
-
-            var place = _place.color;
-            place.a = Mathf.Clamp01(PlaceShows - (float)fight.Time);
-            _place.color = place;
-
-            var color = _message.color;
-            color.a = Mathf.Clamp01((MessageShows - (time - _messageAt)) * 2);
-            _message.color = color;
+            var whole = (float)fight.Now.MaxHp;
+            _healthBar.sizeDelta = new Vector2(BarWidth * Mathf.Clamp01((float)hero.Hp / whole), 15);
+            _shellBar.sizeDelta = new Vector2(BarWidth * Mathf.Clamp01((float)hero.Shell / whole), 4);
+            _health.text = Mathf.CeilToInt((float)hero.Hp) + " / " + Mathf.RoundToInt(whole);
+            _watchBar.sizeDelta = new Vector2(BarWidth * (float)hero.Vigil, 13);
+            _watchText.text = !hero.HasPost ? "No watch" : hero.Vigil >= 1 ? "Watch full" : "Watch";
+            _time.text = Mathf.Max(0, Mathf.CeilToInt((float)(fight.Length - fight.Time))).ToString();
+            _gold.text = Mathf.FloorToInt((float)fight.Climb.Gold) + " gold   " + fight.Climb.Kills + " kills";
+            _goal.text = GoalText(fight);
+            Fill(_step, hero.StepIn, 3.2, 172);
+            Fill(_charge, hero.SkillIn, fight.Now.SkillCooldown, 192);
+            Fade(_tip, TipShows - (float)fight.Time);
+            Fade(_message, (MessageShows - (time - _messageAt)) * 2);
         }
 
-        private static void Fill(Button button, double left, double whole)
+        private static string GoalText(Fight fight)
         {
-            var waiting = left > 0;
-            button.Cover.sizeDelta = new Vector2(64, waiting ? 64 * Mathf.Clamp01((float)(left / whole)) : 0);
-            button.Seconds.text = waiting ? Mathf.CeilToInt((float)left).ToString() : "";
-            button.Name.enabled = !waiting;
-            button.Frame.color = waiting ? new Color32(90, 74, 66, 255) : Gold;
+            var goal = fight.Goal;
+            var name = fight.Climb.Rules.Tasks[goal.Task].Name.En;
+            switch (goal.Task)
+            {
+                case "survive": return "";
+                case "curse": return name;
+                case "guard": return goal.Hp > 0 ? name + ": " + Mathf.CeilToInt((float)(goal.Hp / goal.MaxHp * 100)) + "%" : name + ": out";
+                default: return goal.Done ? name + ": done" : name + ": " + goal.Have + " / " + Goal.Needed;
+            }
         }
 
-        private Button NewButton(Transform parent, string label, string key, float x)
+        private static void Fill(PowerButton button, double left, double whole, float width)
         {
-            var bottom = new Vector2(.5f, 0);
-            var frame = Box(label, parent, bottom, new Vector2(x, 30), new Vector2(70, 70), Gold);
-            var inside = Box("Inside", frame.transform, new Vector2(.5f, .5f), Vector2.zero, new Vector2(64, 64), new Color32(46, 32, 34, 255));
-            var name = Line("Name", inside.transform, new Vector2(.5f, .5f), Vector2.zero, new Vector2(64, 30), 20, Paper, TextAnchor.MiddleCenter);
-            name.text = label;
-            var cover = Box("Cover", inside.transform, bottom, Vector2.zero, new Vector2(64, 0), new Color(0, 0, 0, .62f)).rectTransform;
-            var seconds = Line("Seconds", inside.transform, new Vector2(.5f, .5f), Vector2.zero, new Vector2(64, 64), 40, Paper, TextAnchor.MiddleCenter);
-            Line("Key", parent, bottom, new Vector2(x, 0), new Vector2(84, 26), 22, Paper, TextAnchor.MiddleCenter).text = key;
-            return new Button { Cover = cover, Name = name, Seconds = seconds, Frame = frame };
+            button.Cover.sizeDelta = new Vector2(left > 0 ? width * Mathf.Clamp01((float)(left / whole)) : 0, 40);
+            button.Name.text = left > 0 ? button.Label.Substring(0, button.Label.IndexOf('(')) + Mathf.CeilToInt((float)left) : button.Label;
         }
 
-        /// <param name="corner">The corner of the parent it holds on to, and also its own.</param>
-        private static Image Box(string name, Transform parent, Vector2 corner, Vector2 place, Vector2 size, Color color)
+        private static void Fade(Text text, float alpha)
         {
-            var image = Place<Image>(name, parent, corner, place, size);
-            image.color = color;
-            image.raycastTarget = false;
-            return image;
-        }
-
-        private Text Line(string name, Transform parent, Vector2 corner, Vector2 place, Vector2 size, int fontSize, Color color, TextAnchor align)
-        {
-            var text = Place<Text>(name, parent, corner, place, size);
-            text.font = _font;
-            text.fontSize = fontSize;
+            var color = text.color;
+            color.a = Mathf.Clamp01(alpha);
             text.color = color;
-            text.alignment = align;
-            text.raycastTarget = false;
-            text.horizontalOverflow = HorizontalWrapMode.Overflow;
-            text.verticalOverflow = VerticalWrapMode.Overflow;
-            var edge = text.gameObject.AddComponent<Outline>();   // readable on any ground
-            edge.effectColor = new Color(.06f, .04f, .05f, .9f);
-            edge.effectDistance = new Vector2(2, -2);
-            return text;
-        }
-
-        private static T Place<T>(string name, Transform parent, Vector2 corner, Vector2 place, Vector2 size) where T : Graphic
-        {
-            var holder = new GameObject(name, typeof(RectTransform));
-            holder.transform.SetParent(parent, false);
-            var graphic = holder.AddComponent<T>();
-            var rect = graphic.rectTransform;
-            rect.anchorMin = rect.anchorMax = rect.pivot = corner;
-            rect.anchoredPosition = place;
-            rect.sizeDelta = size;
-            return graphic;
         }
     }
 }

@@ -19,6 +19,7 @@ namespace Suret.Game
         private SpriteRenderer _watch;
         private SpriteRenderer _post;
         private readonly SpriteRenderer[] _ghosts = new SpriteRenderer[GhostCount];
+        private SpriteRenderer _barBack, _bar, _shellBar, _shield;
         private Vector2 _before;
         private Vector2 _drawnAt;
         private float _stride;
@@ -26,16 +27,29 @@ namespace Suret.Game
         private int _swing;
         private int _nextGhost;
 
-        public void Show(HeroBody hero)
+        public void Show(HeroBody hero, string weapon)
         {
-            _sheet = new Sheet("knight_sword", 136, 112, 56, 86, 21);
+            _sheet = new Sheet("knight_" + weapon, 136, 112, 56, 86, 21);
             _post = Stage.NewSprite("Watch circle", transform, Stage.OnGround, Shapes.Ring(48, 1.5f));
             _watch = Stage.NewSprite("Watch", transform, Stage.OnGround - 1, Shapes.Disc(48));
             _shadow = Stage.NewSprite("Shadow", transform, Stage.OnGround + 2, Shapes.Disc(10, .4f));
             _shadow.color = new Color(0, 0, 0, .35f);
             for (var i = 0; i < GhostCount; i++) _ghosts[i] = Stage.NewSprite("Ghost", transform, 0);
             _body = Stage.NewSprite("Body", transform, 0);
+            var box = Shapes.Box();
+            _barBack = NewBar(box, new Color32(18, 13, 13, 255));
+            _barBack.sortingOrder--;
+            _bar = NewBar(box, new Color32(110, 200, 90, 255));
+            _shellBar = NewBar(box, new Color32(170, 225, 255, 255));
+            _shield = NewBar(box, new Color32(200, 220, 240, 255));
             _before = _drawnAt = new Vector2((float)hero.X, (float)hero.Y);
+        }
+
+        private SpriteRenderer NewBar(Sprite box, Color color)
+        {
+            var bar = Stage.NewSprite("Bar", transform, Stage.Overlay + 10, box);
+            bar.color = color;
+            return bar;
         }
 
         /// <summary>Call before each step of the rules, so drawing can glide between the last two places.</summary>
@@ -47,7 +61,7 @@ namespace Suret.Game
             _swing = (casts - 1) % 3;
         }
 
-        public void Draw(HeroBody hero, float between, float time)
+        public void Draw(HeroBody hero, double fullHealth, float between, float time)
         {
             var place = Vector2.Lerp(_before, new Vector2((float)hero.X, (float)hero.Y), between);
             MoveLegs(place, hero.Face);
@@ -64,6 +78,26 @@ namespace Suret.Game
 
             DrawGhosts(hero, feet, time);
             DrawWatch(hero);
+            DrawBars(hero, fullHealth, place);
+        }
+
+        /// <summary>Health over his head, so the eyes can stay on the fight. The small square is the shield: it shows when it is ready.</summary>
+        private void DrawBars(HeroBody hero, double fullHealth, Vector2 place)
+        {
+            const float width = 26;
+            void Fill(SpriteRenderer bar, float part, float y, float height)
+            {
+                part = Mathf.Clamp01(part);
+                bar.enabled = !hero.Dead && part > 0;
+                bar.transform.localScale = new Vector3(width * part, height, 1);
+                bar.transform.localPosition = Stage.At(place.x - width / 2 + width * part / 2, y);
+            }
+            Fill(_barBack, 1, place.y - 38, 5);
+            Fill(_bar, (float)(hero.Hp / fullHealth), place.y - 38, 3);
+            Fill(_shellBar, (float)(hero.Shell / fullHealth), place.y - 42, 2);
+            _shield.enabled = !hero.Dead && hero.BlockIn <= 0;
+            _shield.transform.localScale = new Vector3(4, 5, 1);
+            _shield.transform.localPosition = Stage.At(place.x - width / 2 - 5, place.y - 38);
         }
 
         /// <summary>The legs move as fast as the body does, and backwards when he backs away from what he is looking at.</summary>

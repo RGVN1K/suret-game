@@ -1,0 +1,209 @@
+using System;
+using System.Collections.Generic;
+using Suret.Core;
+using UnityEngine;
+
+namespace Suret.Game
+{
+    /// <summary>
+    /// What lies, falls and flies in the arena: coins, the chest, warnings on the ground, shots, stones and the holy fire.
+    /// Everything here is drawn from the lists of the rules in every frame, nothing remembers anything.
+    /// </summary>
+    public sealed class GroundView : MonoBehaviour
+    {
+        /// <summary>As many pictures as a list needs in this frame. Those left over are hidden and kept for later.</summary>
+        private sealed class Pool
+        {
+            private readonly List<SpriteRenderer> _all = new List<SpriteRenderer>();
+            private readonly Transform _parent;
+            private readonly Sprite _sprite;
+            private readonly int _order;
+            private int _used;
+
+            public Pool(Transform parent, Sprite sprite, int order)
+            {
+                _parent = parent;
+                _sprite = sprite;
+                _order = order;
+            }
+
+            public void Begin() => _used = 0;
+
+            public SpriteRenderer Next()
+            {
+                if (_used == _all.Count) _all.Add(Stage.NewSprite("Thing", _parent, _order, _sprite));
+                var next = _all[_used++];
+                next.enabled = true;
+                return next;
+            }
+
+            public void End()
+            {
+                for (var i = _used; i < _all.Count; i++) _all[i].enabled = false;
+            }
+        }
+
+        private readonly List<Pool> _pools = new List<Pool>();
+        private readonly List<(RuneStone Stone, SpriteRenderer Picture, SpriteRenderer Ring)> _stones = new List<(RuneStone, SpriteRenderer, SpriteRenderer)>();
+        private Pool _coins, _marks, _strips, _rocks, _mud, _balls, _skulls, _shots, _links, _boxes;
+        private SpriteRenderer _chest, _chestLid, _fire, _fireGlow, _fireBack, _fireBar;
+        private Sprite _litStone, _deadStone;
+
+        public void Show(Fight fight)
+        {
+            _coins = NewPool(Shapes.Disc(2), Stage.OnGround + 5);
+            _marks = NewPool(Shapes.Ring(9, 2, .6f), Stage.OnGround + 1);
+            _strips = NewPool(Shapes.Box(), Stage.OnGround + 2);
+            _rocks = NewPool(Shapes.Disc(25, .85f), Stage.OnGround + 2);
+            _mud = NewPool(Shapes.Disc(46, .8f), Stage.OnGround);
+            _balls = NewPool(Shapes.Disc(12), Stage.Overlay - 1);
+            _skulls = NewPool(Shapes.Skull(), Stage.Overlay - 1);
+            _shots = NewPool(Shapes.Disc(4), Stage.Overlay - 1);
+            _links = NewPool(Shapes.Box(), Stage.Overlay - 2);
+            _boxes = NewPool(Shapes.Box(), Stage.Overlay - 1);
+
+            var box = Shapes.Box();
+            _chest = Stage.NewSprite("Chest", transform, 0, box);
+            _chest.transform.localScale = new Vector3(18, 11, 1);
+            _chest.color = new Color32(122, 74, 36, 255);
+            _chestLid = Stage.NewSprite("Chest lid", transform, 0, box);
+            _chestLid.transform.localScale = new Vector3(20, 4, 1);
+            _chestLid.color = new Color32(255, 201, 72, 255);
+            ShowGoal(fight.Goal, box);
+        }
+
+        private Pool NewPool(Sprite sprite, int order)
+        {
+            var pool = new Pool(transform, sprite, order);
+            _pools.Add(pool);
+            return pool;
+        }
+
+        private void ShowGoal(Goal goal, Sprite box)
+        {
+            if (goal.Stones.Count > 0)
+            {
+                _deadStone = FoesView.PropSprite("stone");
+                _litStone = FoesView.PropSprite("stonelit");
+                var circle = Shapes.Ring(32, 1.5f);
+                foreach (var stone in goal.Stones)
+                {
+                    var picture = Stage.NewSprite("Rune stone", transform, Stage.Depth(stone.Y + 10), _deadStone);
+                    picture.transform.localPosition = Stage.At(stone.X, stone.Y + 12);
+                    var ring = Stage.NewSprite("Circle", transform, Stage.OnGround + 1, circle);
+                    ring.transform.localPosition = Stage.At(stone.X, stone.Y);
+                    _stones.Add((stone, picture, ring));
+                }
+            }
+            if (goal.Task != "guard") return;
+            _fireGlow = Stage.NewSprite("Glow", transform, Stage.OnGround, Shapes.Disc(34));
+            _fireGlow.transform.localPosition = Stage.At(goal.X, goal.Y);
+            _fireGlow.color = new Color(.5f, .82f, 1, .14f);
+            _fire = Stage.NewSprite("Holy fire", transform, Stage.Depth(goal.Y + 10), FoesView.PropSprite("fire"));
+            _fire.transform.localPosition = Stage.At(goal.X, goal.Y + 14);
+            _fireBack = Stage.NewSprite("Back", transform, Stage.Overlay - 1, box);
+            _fireBack.color = new Color32(18, 13, 13, 255);
+            _fireBack.transform.localPosition = Stage.At(goal.X, goal.Y + 22.5);
+            _fireBack.transform.localScale = new Vector3(44, 5, 1);
+            _fireBar = Stage.NewSprite("Bar", transform, Stage.Overlay, box);
+            _fireBar.color = new Color32(127, 208, 255, 255);
+        }
+
+        public void Draw(Fight fight, float time)
+        {
+            foreach (var pool in _pools) pool.Begin();
+            foreach (var coin in fight.Coins) Put(_coins, coin.X, coin.Y, new Color32(255, 210, 94, 255), coin.Value > 1 ? 1.4f : 1);
+            foreach (var arrival in fight.Arrivals) Put(_marks, arrival.X, arrival.Y + 5, new Color(1, .35f, .28f, .55f + .35f * Mathf.Sin(time * 16)), 1);
+            foreach (var mud in fight.Muds) Put(_mud, mud.X, mud.Y, new Color(.36f, .27f, .18f, .6f * Mathf.Min(1, (float)mud.TimeLeft)), 1);
+            foreach (var line in fight.Lines) DrawLine(line);
+            foreach (var rock in fight.Rocks)
+            {
+                Put(_rocks, rock.X, rock.Y, new Color(1, .3f, .2f, .22f), 1);
+                Put(_rocks, rock.X, rock.Y, new Color(1, .3f, .2f, .35f), 1 - (float)(rock.TimeLeft / FallingRock.Falls));   // full circle: now
+            }
+            DrawOrbs(fight);
+            foreach (var shot in fight.FoeShots)
+            {
+                Put(_shots, shot.X, shot.Y, new Color32(20, 60, 56, 255), 1.3f);
+                Put(_shots, shot.X, shot.Y, new Color32(150, 240, 225, 255), .8f);
+            }
+            foreach (var shot in fight.Shots)
+            {
+                var wave = Put(_boxes, shot.X, shot.Y, new Color(.9f, .95f, 1, .85f), 1);
+                wave.transform.localScale = new Vector3(4, 22, 1);
+                wave.transform.localRotation = Stage.Turn(Math.Atan2(shot.SpeedY, shot.SpeedX));
+            }
+            foreach (var pool in _pools) pool.End();
+            DrawChest(fight.Chest, time);
+            DrawGoal(fight.Goal, time);
+        }
+
+        private static SpriteRenderer Put(Pool pool, double x, double y, Color color, float size)
+        {
+            var thing = pool.Next();
+            thing.transform.localPosition = Stage.At(x, y);
+            thing.transform.localScale = Vector3.one * size;
+            thing.color = color;
+            return thing;
+        }
+
+        /// <summary>The ground turns red along the way, and fills up until the arrow flies.</summary>
+        private void DrawLine(WarningLine line)
+        {
+            void Strip(double length, float alpha)
+            {
+                var strip = Put(_strips, line.X + Math.Cos(line.Angle) * length / 2, line.Y + Math.Sin(line.Angle) * length / 2, new Color(1, .32f, .24f, alpha), 1);
+                strip.transform.localScale = new Vector3((float)length, (float)line.Width, 1);
+                strip.transform.localRotation = Stage.Turn(line.Angle);
+            }
+            Strip(line.Length, .2f);
+            Strip(line.Length * (1 - line.TimeLeft / line.Lasts), .3f);
+        }
+
+        private void DrawOrbs(Fight fight)
+        {
+            foreach (var orb in fight.Orbs)
+            {
+                if (orb.Skull)
+                {
+                    Put(_skulls, orb.X, orb.Y, new Color32(226, 216, 240, 255), 1);
+                    continue;
+                }
+                for (var i = 1; i < 6; i++)   // the links of the chain
+                    Put(_links, fight.Hero.X + (orb.X - fight.Hero.X) * i / 6, fight.Hero.Y + (orb.Y - fight.Hero.Y) * i / 6, new Color32(150, 146, 156, 255), 2.4f);
+                Put(_balls, orb.X, orb.Y, new Color32(44, 40, 50, 255), (float)orb.Size / 12);
+                Put(_balls, orb.X - 2, orb.Y - 2, new Color32(140, 138, 150, 255), (float)orb.Size / 12 * .6f);
+            }
+        }
+
+        private void DrawChest(Chest chest, float time)
+        {
+            _chest.enabled = _chestLid.enabled = chest != null && (chest.TimeLeft > 4 || (int)(time * 6) % 2 == 0);   // blinks before it goes
+            if (chest == null) return;
+            _chest.transform.localPosition = Stage.At(chest.X, chest.Y);
+            _chestLid.transform.localPosition = Stage.At(chest.X, chest.Y - 6);
+            _chest.sortingOrder = Stage.Depth(chest.Y) - 1;
+            _chestLid.sortingOrder = Stage.Depth(chest.Y);
+        }
+
+        private void DrawGoal(Goal goal, float time)
+        {
+            foreach (var (stone, picture, ring) in _stones)
+            {
+                picture.sprite = stone.Lit ? _litStone : _deadStone;
+                var part = (float)(stone.Charge / Goal.StoneTakes);
+                ring.color = stone.Lit ? new Color(1, .85f, .4f, .9f) : new Color(.45f, .85f, .8f, .4f + .55f * part);
+                ring.transform.localScale = Vector3.one * (stone.Lit || part <= 0 ? 1 : 1 - .35f * part);   // closes in while he waits
+            }
+            if (_fire == null) return;
+            var burns = goal.Hp > 0;
+            _fire.enabled = _fireGlow.enabled = _fireBack.enabled = _fireBar.enabled = burns;
+            if (!burns) return;
+            _fire.color = goal.HurtFor > 0 ? new Color(1, .7f, .6f) : Color.white;
+            _fire.transform.localScale = new Vector3(1, 1 + .03f * Mathf.Sin(time * 9), 1);
+            var width = 42 * (float)(goal.Hp / goal.MaxHp);
+            _fireBar.transform.localScale = new Vector3(width, 3, 1);
+            _fireBar.transform.localPosition = Stage.At(goal.X - 21 + width / 2, goal.Y + 22.5);
+        }
+    }
+}
