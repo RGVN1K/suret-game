@@ -86,7 +86,7 @@ namespace Suret.Core
 
         private double SpeedOf(FoeBody foe)
         {
-            var ground = foe.Kind != "wraith" && Arena.IsWet(foe.X, foe.Y) ? .68 : 1;
+            var ground = Arena.Wades(foe) ? .68 : 1;
             var slowed = Math.Min(foe.SlowFor > 0 ? .5 : 1, foe.VenomFor > 0 ? 1 - (foe.VenomPower == 0 ? .3 : foe.VenomPower) : 1);
             return foe.Speed * ground * slowed * (1 - Math.Min(.4, _loadout.Mods["chill"]));
         }

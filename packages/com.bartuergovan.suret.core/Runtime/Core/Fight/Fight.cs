@@ -36,7 +36,7 @@ namespace Suret.Core
             var maps = _rules.Arenas[climb.Road.Place];
             climb.Road.Variant ??= _rng.Below(maps.Count);
             Arena = new Arena(maps[climb.Road.Variant.Value]);
-            _chestAt = (12 + _rng.Next() * 14) * Length / 60;
+            _chestAt = (9 + _rng.Next() * 8) * Length / 60;
             _attackAt = 22 * Length / 60;
             Goal = SetGoal();
             Now = CurrentStats();

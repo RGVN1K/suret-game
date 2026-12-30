@@ -29,6 +29,8 @@ namespace Suret.Core
         // Feet are ten pixels below the middle of a body, and it is the feet that get wet.
         public bool IsPath(double x, double y) => Reads(_path, (int)x, (int)(y + 10));
         public bool IsWet(double x, double y) => Reads(_wet, (int)x, (int)(y + 10));
+        /// <summary>Is this foe slowed by water? Those that fly are not.</summary>
+        public bool Wades(FoeBody foe) => foe.Kind != "wraith" && IsWet(foe.X, foe.Y);
         public bool IsWaterAt(double x, double y) => Reads(_wet, (int)x, (int)y);
 
         private static bool Reads(byte[]? mask, int x, int y)

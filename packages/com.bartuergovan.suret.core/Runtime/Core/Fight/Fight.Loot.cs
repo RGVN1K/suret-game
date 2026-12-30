@@ -14,7 +14,7 @@ namespace Suret.Core
         {
             if (Time > _chestAt)
             {
-                _chestAt = double.PositiveInfinity;
+                _chestAt = Time + (24 + _rng.Next() * 10) * Length / 60;
                 for (var i = 0; i < 20 && Chest == null; i++)
                 {
                     var x = 40 + _rng.Next() * (Arena.Width - 80);
