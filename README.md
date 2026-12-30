@@ -2,7 +2,7 @@
 
 An arena roguelite with twelve heroes, each called up the same mountain by a voice of their own. The game was first built for the browser. This repository is its move to Unity.
 
-**Status: early.** The rules that turn a hero, a weapon and twelve worn items into fighting numbers are done and tested. There is nothing to play here yet.
+**Status: early.** The rules that turn a hero, a weapon and up to eleven worn items into fighting numbers are done and tested. There is nothing to play here yet.
 
 ## The idea behind the port
 
@@ -35,7 +35,7 @@ dotnet test dotnet/Suret.Tests
 
 In Unity the same tests appear under Window > General > Test Runner > EditMode.
 
-The golden tests were themselves tested: every number in the rules was changed one at a time, 122 of them, to see whether a test notices. Gaps found that way were closed by adding better questions. Two changes still go unseen and are harmless: a safety floor for health that no real hero can reach, and the length of an array. It also turned up two powers the web game had formulas for but never gave to anyone. They were left out.
+The golden tests were themselves tested: every number in the rules was changed one at a time, 122 in all, to see whether a test notices. Gaps found that way were closed by adding better questions. Two changes still go unseen and are harmless: a safety floor for health that no real hero can reach, and the length of an array. It also turned up two powers the web game had formulas for but never gave to anyone. They were left out.
 
 ## Design choices
 
