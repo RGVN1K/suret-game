@@ -1,0 +1,6 @@
+{
+  "name": "Suret.Game",
+  "rootNamespace": "Suret.Game",
+  "references": ["Suret.Core", "Suret.Data", "Unity.InputSystem", "UnityEngine.UI"],
+  "autoReferenced": true
+}

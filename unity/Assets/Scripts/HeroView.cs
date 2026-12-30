@@ -1,0 +1,131 @@
+using Suret.Core;
+using UnityEngine;
+
+namespace Suret.Game
+{
+    /// <summary>Chooses which drawing of the knight fits the moment. The rules do not know that drawings exist.</summary>
+    public sealed class HeroView : MonoBehaviour
+    {
+        // Rows of the sheet.
+        private const int Idle = 0, Walk = 1, Attack = 2, AttackWalking = 5, Charge = 8, Hurt = 9, Death = 10;
+        private const int FeetBelowMiddle = 15;
+        private const float PixelsPerStride = 34;
+        private const float SwingShows = .34f;
+        private const int GhostCount = 5;
+
+        private Sheet _sheet;
+        private SpriteRenderer _body;
+        private SpriteRenderer _shadow;
+        private SpriteRenderer _watch;
+        private SpriteRenderer _post;
+        private readonly SpriteRenderer[] _ghosts = new SpriteRenderer[GhostCount];
+        private Vector2 _before;
+        private Vector2 _drawnAt;
+        private float _stride;
+        private float _swungAt = -9, _diedAt = -1, _ghostAt;
+        private int _swing;
+        private int _nextGhost;
+
+        public void Show(HeroBody hero)
+        {
+            _sheet = new Sheet("knight_sword", 136, 112, 56, 86, 21);
+            _post = Stage.NewSprite("Watch circle", transform, Stage.OnGround, Shapes.Ring(48, 1.5f));
+            _watch = Stage.NewSprite("Watch", transform, Stage.OnGround - 1, Shapes.Disc(48));
+            _shadow = Stage.NewSprite("Shadow", transform, Stage.OnGround + 2, Shapes.Disc(10, .4f));
+            _shadow.color = new Color(0, 0, 0, .35f);
+            for (var i = 0; i < GhostCount; i++) _ghosts[i] = Stage.NewSprite("Ghost", transform, 0);
+            _body = Stage.NewSprite("Body", transform, 0);
+            _before = _drawnAt = new Vector2((float)hero.X, (float)hero.Y);
+        }
+
+        /// <summary>Call before each step of the rules, so drawing can glide between the last two places.</summary>
+        public void Remember(HeroBody hero) => _before = new Vector2((float)hero.X, (float)hero.Y);
+
+        public void SwingNow(int casts, float time)
+        {
+            _swungAt = time;
+            _swing = (casts - 1) % 3;
+        }
+
+        public void Draw(HeroBody hero, float between, float time)
+        {
+            var place = Vector2.Lerp(_before, new Vector2((float)hero.X, (float)hero.Y), between);
+            MoveLegs(place, hero.Face);
+            _drawnAt = place;
+
+            var feet = Stage.At(place.x, place.y + FeetBelowMiddle);
+            var shake = hero.HurtFor > .1 ? Mathf.Sin(time * 60) * 2 : 0;
+            _body.transform.localPosition = feet + new Vector3(shake, 0, 0);
+            _body.sprite = Pick(hero, time);
+            _body.flipX = hero.Face < 0;
+            _body.sortingOrder = Stage.Depth(place.y);
+            _body.color = hero.HurtFor > 0 ? new Color(1, .55f, .5f) : Color.white;
+            _shadow.transform.localPosition = feet;
+
+            DrawGhosts(hero, feet, time);
+            DrawWatch(hero);
+        }
+
+        /// <summary>The legs move as fast as the body does, and backwards when he backs away from what he is looking at.</summary>
+        private void MoveLegs(Vector2 place, int face)
+        {
+            var way = place - _drawnAt;
+            if (way.magnitude > 40) return;
+            var backwards = Mathf.Abs(way.x) > way.magnitude * .35f && way.x * face < 0;
+            _stride = Mathf.Repeat(_stride + way.magnitude / PixelsPerStride * (backwards ? -1 : 1), 1);
+        }
+
+        private Sprite Pick(HeroBody hero, float time)
+        {
+            if (hero.Dead)
+            {
+                if (_diedAt < 0) _diedAt = time;
+                return _sheet.Frame(Death, Mathf.Min(4, (int)((time - _diedAt) * 8)));
+            }
+            var leg = (int)(_stride * 12) % 12;
+            if (hero.Dash != null) return _sheet.Frame(Charge, hero.Dash.IsStep ? 1 : (int)(time * 14) % 2);
+
+            var since = time - _swungAt;
+            if (since < SwingShows) return Swing(_swing, 2 + Mathf.Min(3, (int)(since * 12)), hero.Walking, leg);
+            if (hero.HurtFor > 0) return _sheet.Frame(Hurt, hero.HurtFor > .1 ? 0 : 1);
+            // The arm goes up just before the blow, so the blade comes down exactly when the hit lands.
+            if (hero.AttackIn > 0 && hero.AttackIn < .2 && since < 2.5f) return Swing(hero.Casts % 3, hero.AttackIn < .11 ? 1 : 0, hero.Walking, leg);
+            return hero.Walking ? _sheet.Frame(Walk, leg) : _sheet.Frame(Idle, (int)(time * 4) % 4);
+        }
+
+        private Sprite Swing(int which, int frame, bool walking, int leg) =>
+            walking ? _sheet.Frame(AttackWalking + which, frame * 2 + leg % 2) : _sheet.Frame(Attack + which, frame);
+
+        private void DrawGhosts(HeroBody hero, Vector3 feet, float time)
+        {
+            if (hero.Dash != null && time > _ghostAt)
+            {
+                _ghostAt = time + .035f;
+                var ghost = _ghosts[_nextGhost++ % GhostCount];
+                ghost.sprite = _body.sprite;
+                ghost.flipX = _body.flipX;
+                ghost.sortingOrder = _body.sortingOrder - 1;
+                ghost.transform.localPosition = feet;
+                ghost.color = new Color(.56f, .72f, .85f, .5f);
+            }
+            foreach (var ghost in _ghosts)
+            {
+                var color = ghost.color;
+                color.a = Mathf.Max(0, color.a - Time.deltaTime * 2.5f);
+                ghost.color = color;
+            }
+        }
+
+        private void DrawWatch(HeroBody hero)
+        {
+            var shows = hero.HasPost && !hero.Dead;
+            _post.enabled = _watch.enabled = shows;
+            if (!shows) return;
+            var watch = (float)hero.Vigil;
+            _post.transform.localPosition = _watch.transform.localPosition = Stage.At(hero.PostX, hero.PostY);
+            _watch.transform.localScale = Vector3.one * Mathf.Max(.02f, watch);
+            _post.color = new Color(.5f, .7f, 1, .35f + .5f * watch);
+            _watch.color = new Color(.5f, .7f, 1, .04f + .07f * watch);
+        }
+    }
+}

@@ -7,7 +7,7 @@
 *.prefab text eol=lf
 *.asset text eol=lf
 *.asmdef text eol=lf
-# Pictures live in Git LFS
-*.png filter=lfs diff=lfs merge=lfs -text
-*.jpg filter=lfs diff=lfs merge=lfs -text
-*.psd filter=lfs diff=lfs merge=lfs -text
+# Pictures are small pixel art, so plain git is enough. Move them to Git LFS if they grow past a few hundred MB.
+*.png binary
+*.jpg binary
+*.ttf binary

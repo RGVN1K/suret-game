@@ -1,0 +1,11 @@
+{
+  "name": "Suret.Editor",
+  "rootNamespace": "Suret.Editor",
+  "references": [
+    "Suret.Game"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "autoReferenced": true
+}
