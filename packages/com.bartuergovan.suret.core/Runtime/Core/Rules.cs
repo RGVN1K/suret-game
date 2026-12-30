@@ -196,6 +196,21 @@ namespace Suret.Core
         public bool Holds(double x, double y) => Geometry.Length((x - X) / Width, (y + 10 - Y) / Height) < 1;
     }
 
+    /// <summary>
+    /// How thick the crowd is, compared to the first version of the game. Fewer foes are easier to read on the screen,
+    /// so each one is tougher, hits a little harder and leaves more gold, and a round asks for about the same work as before.
+    /// </summary>
+    public sealed class CrowdScale
+    {
+        public double Count { get; set; } = 1;
+        public double Health { get; set; } = 1;
+        public double Damage { get; set; } = 1;
+        public double Gold { get; set; } = 1;
+
+        /// <summary>The first two rounds were never crowded, so they only go half the way.</summary>
+        public static double At(double scale, int round) => round < 3 ? (1 + scale) / 2 : scale;
+    }
+
     public sealed class CrowdEntry
     {
         public string Kind { get; set; } = "";
@@ -258,6 +273,7 @@ namespace Suret.Core
         /// <summary>Place name to its painted maps. A round picks one of them.</summary>
         public Dictionary<string, List<ArenaDef>> Arenas { get; set; } = new Dictionary<string, List<ArenaDef>>();
         public List<CrowdEntry> Crowd { get; set; } = new List<CrowdEntry>();
+        public CrowdScale CrowdScale { get; set; } = new CrowdScale();
         /// <summary>Seconds of each round, the first one first.</summary>
         public List<double> RoundLengths { get; set; } = new List<double>();
         /// <summary>Places that can come at each stop, the first one first.</summary>

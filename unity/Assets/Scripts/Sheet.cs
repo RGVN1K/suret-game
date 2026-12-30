@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Suret.Game
@@ -7,17 +8,25 @@ namespace Suret.Game
     {
         private readonly Sprite[,] _frames;
         private readonly Sprite[,] _white;
+        private readonly Dictionary<Sprite, (Sprite Thin, Sprite Thick)> _rings = new Dictionary<Sprite, (Sprite, Sprite)>();
 
         /// <param name="feetX">Feet inside a frame, in pixels from the left.</param>
         /// <param name="feetY">Feet inside a frame, in pixels from the top.</param>
-        /// <param name="rows">How many rows to cut; the goblin sheet has a second row this game does not need yet.</param>
+        /// <param name="rows">How many rows to cut; the second row of foes holds only their eyes.</param>
         public Sheet(string file, int frameWidth, int frameHeight, int feetX, int feetY, int rows)
         {
             var picture = Resources.Load<Texture2D>("Art/" + file);
             var columns = picture.width / frameWidth;
             _frames = Cut(picture, frameWidth, frameHeight, feetX, feetY, rows, columns);
             _white = Cut(Whiten(picture), frameWidth, frameHeight, feetX, feetY, rows, columns);
+            var thin = Cut(Ring(picture, 1), frameWidth, frameHeight, feetX, feetY, rows, columns);
+            var thick = Cut(Ring(picture, 2), frameWidth, frameHeight, feetX, feetY, rows, columns);
+            for (var row = 0; row < rows; row++)
+                for (var column = 0; column < columns; column++) _rings[_frames[row, column]] = _rings[_white[row, column]] = (thin[row, column], thick[row, column]);
         }
+
+        /// <summary>A white line around the body of a frame, to be tinted. Null: this frame is not from here.</summary>
+        public Sprite RingOf(Sprite frame, bool thick) => _rings.TryGetValue(frame, out var ring) ? thick ? ring.Thick : ring.Thin : null;
 
         public Sprite Frame(int row, int column, bool white = false) => (white ? _white : _frames)[row, column];
 
@@ -34,11 +43,46 @@ namespace Suret.Game
             return frames;
         }
 
+        /// <summary>Lets the body grow by some pixels, first sideways, then up and down, and cuts the body itself out again.</summary>
+        private static Texture2D Ring(Texture2D picture, int width)
+        {
+            var pixels = picture.GetPixels32();
+            int w = picture.width, h = picture.height;
+            var wide = new bool[pixels.Length];
+            var grown = new Color32[pixels.Length];
+            for (var i = 0; i < pixels.Length; i++)
+            {
+                if (pixels[i].a < 128) continue;
+                var x = i % w;
+                for (var side = Mathf.Max(-width, -x); side <= width && x + side < w; side++) wide[i + side] = true;
+            }
+            for (var i = 0; i < pixels.Length; i++)
+            {
+                if (!wide[i]) continue;
+                var y = i / w;
+                for (var up = Mathf.Max(-width, -y); up <= width && y + up < h; up++)
+                    if (pixels[i + up * w].a < 128) grown[i + up * w] = new Color32(255, 255, 255, 255);
+            }
+            return Shapes.Picture(w, h, grown);
+        }
+
         private static Texture2D Whiten(Texture2D picture)
         {
             var pixels = picture.GetPixels32();
             for (var i = 0; i < pixels.Length; i++) pixels[i] = new Color32(255, 255, 255, pixels[i].a);
             return Shapes.Picture(picture.width, picture.height, pixels);
+        }
+    }
+
+    /// <summary>Sheets that were cut once stay on the shelf, so a new round starts without a hitch.</summary>
+    public sealed class SheetShelf
+    {
+        private readonly Dictionary<string, Sheet> _sheets = new Dictionary<string, Sheet>();
+
+        public Sheet Take(string file, int frameWidth, int frameHeight, int feetX, int feetY, int rows)
+        {
+            if (!_sheets.TryGetValue(file, out var sheet)) _sheets.Add(file, sheet = new Sheet(file, frameWidth, frameHeight, feetX, feetY, rows));
+            return sheet;
         }
     }
 }

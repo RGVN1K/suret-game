@@ -301,7 +301,7 @@ namespace Suret.Core
                     Hero.KillRush = Math.Min(5, Hero.KillRush + 1);
                 }
             }
-            for (var left = foe.Gold; left > 0;)
+            for (var left = _climb.WholeCoins(foe.Gold * CrowdScale.At(_rules.CrowdScale.Gold, Round)); left > 0;)
             {
                 var value = Math.Min(left, left >= 10 ? 5 : left >= 4 ? 2 : 1);
                 left -= value;

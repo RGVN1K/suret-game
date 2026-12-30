@@ -124,8 +124,11 @@ namespace Suret.Game
             DrawOrbs(fight);
             foreach (var shot in fight.FoeShots)
             {
-                Put(_shots, shot.X, shot.Y, new Color32(20, 60, 56, 255), 1.3f);
-                Put(_shots, shot.X, shot.Y, new Color32(150, 240, 225, 255), .8f);
+                // The same dark bed and red rim for everything that flies at the hero.
+                Put(_shots, shot.X, shot.Y, new Color32(20, 6, 10, 255), 2);
+                Put(_shots, shot.X, shot.Y, new Color32(255, 90, 60, 255), 1.65f);
+                Put(_shots, shot.X, shot.Y, new Color32(42, 10, 14, 255), 1.3f);
+                Put(_shots, shot.X, shot.Y, new Color32(255, 208, 192, 255), .7f);
             }
             foreach (var shot in fight.Shots)
             {

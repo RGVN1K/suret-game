@@ -38,6 +38,7 @@ namespace Suret.Game
         private EffectsView _effects;
         private WaterView _water;
         private Texture2D _cursor;
+        private readonly SheetShelf _shelf = new SheetShelf();
         private Screen _screen = Screen.Start;
         private float _behind, _clock, _waited;
         private bool _paused;
@@ -93,8 +94,8 @@ namespace Suret.Game
             _water = View<WaterView>("Water");
             _arena.Show(_fight);
             _ground.Show(_fight);
-            _hero.Show(_fight.Hero, _climb.Loadout.WeaponId);
-            _foes.Show();
+            _hero.Show(_fight.Hero, _climb.Loadout.WeaponId, _shelf);
+            _foes.Show(_shelf);
             _effects.Show();
             _water.Show(_fight);
             _hud.Begin(_fight);

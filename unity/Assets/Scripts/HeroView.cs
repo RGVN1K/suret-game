@@ -14,7 +14,7 @@ namespace Suret.Game
         private const int GhostCount = 5;
 
         private Sheet _sheet;
-        private SpriteRenderer _body;
+        private SpriteRenderer _body, _ring, _ringBed;
         private SpriteRenderer _shadow;
         private SpriteRenderer _watch;
         private SpriteRenderer _post;
@@ -29,15 +29,19 @@ namespace Suret.Game
         private int _swing;
         private int _nextGhost;
 
-        public void Show(HeroBody hero, string weapon)
+        public void Show(HeroBody hero, string weapon, SheetShelf shelf)
         {
-            _sheet = new Sheet("knight_" + weapon, 136, 112, 56, 86, 21);
+            _sheet = shelf.Take("knight_" + weapon, 136, 112, 56, 86, 21);
             _post = Stage.NewSprite("Watch circle", transform, Stage.OnGround, Shapes.Ring(48, 1.5f));
             _watch = Stage.NewSprite("Watch", transform, Stage.OnGround - 1, Shapes.Disc(48));
             _shadow = Stage.NewSprite("Shadow", transform, Stage.OnGround + 2, Shapes.Disc(10, .4f));
             _shadow.color = new Color(0, 0, 0, .35f);
             for (var i = 0; i < GhostCount; i++) _ghosts[i] = Stage.NewSprite("Ghost", transform, 0);
             _body = Stage.NewSprite("Body", transform, 0);
+            _ringBed = Stage.NewSprite("Ring bed", transform, Stage.Overlay + 4);
+            _ringBed.color = new Color32(10, 20, 32, 255);
+            _ring = Stage.NewSprite("Ring", transform, Stage.Overlay + 5);
+            _ring.color = new Color32(200, 244, 255, 255);
             var box = Shapes.Box();
             _barBack = NewBar(box, new Color32(18, 13, 13, 255));
             _barBack.sortingOrder--;
@@ -79,11 +83,26 @@ namespace Suret.Game
             _body.sortingOrder = Stage.Depth(place.y);
             _body.color = hero.HurtFor > 0 ? new Color(1, .55f, .5f) : Color.white;
             _shadow.transform.localPosition = feet;
+            DrawRing(hero);
 
             DrawGhosts(hero, feet, time);
             DrawWatch(hero);
             DrawBars(hero, fullHealth, place);
             DrawAim(hero, place);
+        }
+
+        /// <summary>A light line around him that lies over the crowd: he can be found even with thirty foes in front of him.</summary>
+        private void DrawRing(HeroBody hero)
+        {
+            Follow(_ringBed, true);
+            Follow(_ring, false);
+            void Follow(SpriteRenderer ring, bool thick)
+            {
+                ring.enabled = !hero.Dead;
+                ring.sprite = _sheet.RingOf(_body.sprite, thick);
+                ring.flipX = _body.flipX;
+                ring.transform.localPosition = _body.transform.localPosition;
+            }
         }
 
         /// <summary>Two arrowheads that point where the next blow goes. They lie over everything, so no crowd can hide them.</summary>

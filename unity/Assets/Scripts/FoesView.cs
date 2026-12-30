@@ -30,7 +30,7 @@ namespace Suret.Game
 
         private sealed class View
         {
-            public SpriteRenderer Body, Mark;
+            public SpriteRenderer Body, Mark, Ring;
             public Look Look;
             public Vector2 Before;
             public float BornAt, HitAt, Clock;
@@ -48,16 +48,16 @@ namespace Suret.Game
 
         private static Clip Frames(int first, int count, float speed) => new Clip { First = first, Count = count, Speed = speed };
 
-        public void Show()
+        public void Show(SheetShelf shelf)
         {
-            _looks.Add("goblin", new Look { Sheet = new Sheet("goblin", 52, 46, 17, 37, 1), Walk = Frames(0, 6, 10), Act = Frames(6, 5, 16), Death = Frames(11, 3, 10) });
-            _looks.Add("wolf", new Look { Sheet = new Sheet("wolf", 50, 47, 25, 35, 2), Walk = Frames(0, 6, 14), Wait = Frames(6, 2, 8), Act = Frames(8, 2, 10), Death = Frames(10, 2, 10) });
-            _looks.Add("orc", new Look { Sheet = new Sheet("orc", 81, 71, 31, 56, 1), Walk = Frames(0, 6, 10), Act = Frames(6, 6, 18), Death = Frames(12, 3, 10) });
-            _looks.Add("bomber", new Look { Sheet = new Sheet("bomber", 40, 47, 21, 44, 1), Walk = Frames(0, 4, 14), Act = Frames(4, 4, 16), Death = Frames(8, 3, 10) });
-            _looks.Add("wraith", new Look { Sheet = new Sheet("wraith", 49, 55, 18, 54, 1), Walk = Frames(0, 4, 8), Act = Frames(4, 2, 8), Death = Frames(6, 2, 10) });
-            _looks.Add("archer", new Look { Sheet = new Sheet("archer", 40, 35, 18, 29, 1), Walk = Frames(0, 6, 10), Act = Frames(6, 3, 14), Death = Frames(9, 3, 10), Wait = Frames(12, 2, 4) });
-            _looks.Add("ghoul", new Look { Sheet = new Sheet("ghoul", 44, 33, 17, 27, 1), Walk = Frames(0, 4, 10), Act = Frames(4, 3, 10), Wait = Frames(7, 2, 7), Death = Frames(9, 3, 10) });
-            _looks.Add("ram", new Look { Sheet = new Sheet("ram", 50, 43, 25, 31, 1), Walk = Frames(0, 4, 11), Wait = Frames(4, 2, 9), Act = Frames(6, 3, 14), Death = Frames(9, 2, 10) });
+            _looks.Add("goblin", new Look { Sheet = shelf.Take("goblin", 52, 46, 17, 37, 1), Walk = Frames(0, 6, 10), Act = Frames(6, 5, 16), Death = Frames(11, 3, 10) });
+            _looks.Add("wolf", new Look { Sheet = shelf.Take("wolf", 50, 47, 25, 35, 2), Walk = Frames(0, 6, 14), Wait = Frames(6, 2, 8), Act = Frames(8, 2, 10), Death = Frames(10, 2, 10) });
+            _looks.Add("orc", new Look { Sheet = shelf.Take("orc", 81, 71, 31, 56, 1), Walk = Frames(0, 6, 10), Act = Frames(6, 6, 18), Death = Frames(12, 3, 10) });
+            _looks.Add("bomber", new Look { Sheet = shelf.Take("bomber", 40, 47, 21, 44, 1), Walk = Frames(0, 4, 14), Act = Frames(4, 4, 16), Death = Frames(8, 3, 10) });
+            _looks.Add("wraith", new Look { Sheet = shelf.Take("wraith", 49, 55, 18, 54, 1), Walk = Frames(0, 4, 8), Act = Frames(4, 2, 8), Death = Frames(6, 2, 10) });
+            _looks.Add("archer", new Look { Sheet = shelf.Take("archer", 40, 35, 18, 29, 1), Walk = Frames(0, 6, 10), Act = Frames(6, 3, 14), Death = Frames(9, 3, 10), Wait = Frames(12, 2, 4) });
+            _looks.Add("ghoul", new Look { Sheet = shelf.Take("ghoul", 44, 33, 17, 27, 1), Walk = Frames(0, 4, 10), Act = Frames(4, 3, 10), Wait = Frames(7, 2, 7), Death = Frames(9, 3, 10) });
+            _looks.Add("ram", new Look { Sheet = shelf.Take("ram", 50, 43, 25, 31, 1), Walk = Frames(0, 4, 11), Wait = Frames(4, 2, 9), Act = Frames(6, 3, 14), Death = Frames(9, 2, 10) });
             _totem = PropSprite("totem");
             _crown = Shapes.Crown();
             _plate = Shapes.Plate();
@@ -87,7 +87,7 @@ namespace Suret.Game
         {
             if (!_alive.TryGetValue(foe, out var view)) return;
             _alive.Remove(foe);
-            view.Mark.enabled = false;
+            view.Mark.enabled = view.Ring.enabled = false;
             _falling.Add((view, time));
         }
 
@@ -116,6 +116,7 @@ namespace Suret.Game
             DrawMark(foe, view, place, size);
             if (foe.IsTotem)
             {
+                view.Ring.enabled = false;
                 body.sprite = _totem;
                 body.flipX = false;
                 body.transform.localPosition = Stage.At(place.x, place.y + 14);
@@ -129,6 +130,24 @@ namespace Suret.Game
             body.transform.localPosition = Stage.At(place.x, place.y + foe.Radius * .9);
             var grown = Mathf.Clamp01((time - view.BornAt) / GrowsFor);   // they rise out of the ground
             body.transform.localScale = new Vector3((1.35f - .35f * grown) * size, (.35f + .65f * grown) * size, 1);
+            DrawRing(foe, view, time);
+        }
+
+        /// <summary>Red and beating: it strikes within a moment. Orange: it hurts from afar or explodes. Gold: worth hunting.</summary>
+        private static void DrawRing(FoeBody foe, View view, float time)
+        {
+            var ring = view.Ring;
+            var ready = foe.StunFor <= 0;
+            var strikes = ready && (foe.FuseFor > 0 || foe.DrawFor > 0 || foe.WaitFor > 0 || foe.RushFor > 0 || foe.Kind == "wraith" && foe.ShootIn < .45);
+            var hunted = foe.Prey || foe.Champion;
+            var far = ready && (foe.Kind == "archer" || foe.Kind == "bomber" || foe.Kind == "wraith");
+            ring.enabled = strikes || hunted || far;
+            if (!ring.enabled) return;
+            ring.color = strikes ? new Color32(255, 58, 42, 255) : hunted ? new Color32(255, 210, 94, 255) : new Color32(255, 144, 64, 255);
+            ring.sprite = view.Look.Sheet.RingOf(view.Body.sprite, strikes && Mathf.Sin(time * 26) > 0);
+            ring.flipX = view.Body.flipX;
+            ring.transform.localPosition = view.Body.transform.localPosition;
+            ring.transform.localScale = view.Body.transform.localScale;
         }
 
         private static int Pick(FoeBody foe, Look look, HeroBody hero, float clock)
@@ -206,7 +225,7 @@ namespace Suret.Game
 
         private View Take(FoeBody foe, float time)
         {
-            var view = _spare.Count > 0 ? _spare.Pop() : new View { Body = Stage.NewSprite("Foe", transform, 0), Mark = Stage.NewSprite("Mark", transform, 0) };
+            var view = _spare.Count > 0 ? _spare.Pop() : new View { Body = Stage.NewSprite("Foe", transform, 0), Mark = Stage.NewSprite("Mark", transform, 0), Ring = Stage.NewSprite("Ring", transform, Stage.Overlay + 3) };
             view.Body.gameObject.SetActive(true);
             view.Look = foe.IsTotem ? null : _looks[foe.Kind];
             view.Before = new Vector2((float)foe.X, (float)foe.Y);
@@ -218,7 +237,7 @@ namespace Suret.Game
 
         private void PutAway(View view)
         {
-            view.Mark.enabled = false;
+            view.Mark.enabled = view.Ring.enabled = false;
             view.Body.gameObject.SetActive(false);
             _spare.Push(view);
         }

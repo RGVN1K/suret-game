@@ -14,7 +14,7 @@ namespace Suret.Core
 
         /// <summary>New foes per second. The crowd is thin at the start of a round and three or four times thicker at the end.</summary>
         private double FoesPerSecond() =>
-            (.75 + .2 * Round) * (.45 + 1.5 * Time / Length) * Math.Pow(60 / Length, .55);   // a short round is a denser one
+            CrowdScale.At(_rules.CrowdScale.Count, Round) * (.75 + .2 * Round) * (.45 + 1.5 * Time / Length) * Math.Pow(60 / Length, .55);   // a short round is a denser one
 
         private void SendFoes(double dt)
         {
@@ -196,9 +196,9 @@ namespace Suret.Core
                 foe.Radius *= 1.35;
                 gold = gold * 3 + 5;
             }
-            foe.MaxHp = foe.Hp = hp * (1.15 + .6 * (Round - 1) + .5 * (Round - 1) * (Round - 1));
+            foe.MaxHp = foe.Hp = hp * ((1.15 + .6 * (Round - 1) + .5 * (Round - 1) * (Round - 1)) * CrowdScale.At(_rules.CrowdScale.Health, Round));
             foe.Speed = speed * (1 + .018 * (Round - 1)) * (.9 + _rng.Next() * .2);   // nobody walks in step
-            foe.Damage = damage * (1 + .225 * (Round - 1));
+            foe.Damage = damage * (1 + .225 * (Round - 1)) * CrowdScale.At(_rules.CrowdScale.Damage, Round);
             foe.Gold = gold;
             if (def.ShootsEvery > 0) foe.ShootIn = def.ShootsEvery * (.5 + _rng.Next() * .5);
             foe.HuntsTheFire = _climb.Road.Task == "guard" && _rng.Next() < .35;

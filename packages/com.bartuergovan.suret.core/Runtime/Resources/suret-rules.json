@@ -1791,6 +1791,12 @@
    "growth": 0
   }
  ],
+ "crowdScale": {
+  "count": 0.65,
+  "health": 1.35,
+  "damage": 1.12,
+  "gold": 1.4
+ },
  "roundLengths": [
   30,
   40,

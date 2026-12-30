@@ -30,6 +30,7 @@ namespace Suret.Core
         private const double GoldScale = 1.2;
 
         private readonly List<RoadChoice> _roads = new List<RoadChoice>();
+        private double _looseGold;
         private readonly List<string> _talkedTo = new List<string>();
 
         /// <param name="encountersAt">Before which stops somebody waits on the road. Null: chance decides.</param>
@@ -70,6 +71,15 @@ namespace Suret.Core
 
         /// <summary>Starts the fight of this round. The same climb gives each round once.</summary>
         public Fight StartFight() => new Fight(this);
+
+        /// <summary>Coins are whole. What is left over waits for the next foe, so nothing is lost.</summary>
+        internal int WholeCoins(double gold)
+        {
+            _looseGold += gold;
+            var whole = (int)Math.Floor(_looseGold + 1e-9);
+            _looseGold -= whole;
+            return whole;
+        }
 
         internal double GoldFrom(int coin) => coin * GoldScale * (Penalty == "poor" ? .75 : 1);
 
