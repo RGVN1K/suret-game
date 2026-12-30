@@ -30,7 +30,7 @@ namespace Suret.Game
         {
             _box = Shapes.Box();
             var probe = Stage.NewSprite("Probe", transform, Stage.Ground, _box);
-            _water = new Material(probe.sharedMaterial) { mainTexture = Resources.Load<Texture2D>("Art/" + fight.Climb.Road.Place + fight.Climb.Road.Variant + "_ground") };
+            _water = new Material(probe.sharedMaterial) { mainTexture = Resources.Load<Texture2D>(Stage.PlaceOf(fight.Climb) + "ground") };
             probe.enabled = false;
         }
 

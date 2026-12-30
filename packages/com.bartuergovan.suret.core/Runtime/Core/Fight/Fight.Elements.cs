@@ -34,14 +34,14 @@ namespace Suret.Core
                         break;
                     case "poison":
                         foe.VenomFor = 5;
-                        foe.VenomPower = Math.Min(.7, power);
+                        foe.VenomPower = Math.Min(.7, power) * (foe.IsBoss ? .5 : 1);
                         break;
                     case "water": Soak(foe, power); break;
                     case "light":
                         foe.GlowFor = 3;
                         foe.GlowPower = power;
                         break;
-                    case "dark": Heal(damage * power); break;
+                    case "dark": Drink(damage * power); break;
                     case "ice":
                         if (_rng.Next() < power * easier) Freeze(foe, 1.3);
                         break;
@@ -59,7 +59,7 @@ namespace Suret.Core
         {
             foe.WetFor = 4;
             foe.WetPower = Math.Min(.5, power);
-            if (foe.IsTotem) return;
+            if (foe.IsTotem || foe.IsBoss) return;
             var angle = AngleFromHero(foe);
             foe.PushX += Math.Cos(angle) * 45;
             foe.PushY += Math.Sin(angle) * 45;
@@ -158,7 +158,7 @@ namespace Suret.Core
                 Begin();
                 foreach (var other in FoesNear(foe.X, foe.Y, 105))
                 {
-                    if (other == foe || other.IsTotem) continue;
+                    if (other == foe || other.IsTotem || other.IsBoss) continue;
                     var angle = Geometry.Angle(other.X, other.Y, foe.X, foe.Y);
                     var way = Math.Max(0, Geometry.Distance(other.X, other.Y, foe.X, foe.Y) - 16) * .7;
                     other.X += Math.Cos(angle) * way;

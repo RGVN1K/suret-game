@@ -15,6 +15,10 @@ namespace Suret.Game
 
         public static Vector3 At(double x, double y) => new Vector3((float)x - Width / 2, Height / 2 - (float)y, 0);
 
+        /// <summary>First part of the names of the pictures this fight stands on. Every keeper of the gate has a place of its own.</summary>
+        public static string PlaceOf(Suret.Core.Climb climb) =>
+            "Art/" + (climb.Round == Suret.Core.Climb.GateStop ? "lair" + climb.GateBoss + "0" : climb.Road.Place + climb.Road.Variant) + "_";
+
         /// <summary>An angle of the rules, turned for Unity.</summary>
         public static Quaternion Turn(double angle) => Quaternion.Euler(0, 0, -(float)angle * Mathf.Rad2Deg);
 

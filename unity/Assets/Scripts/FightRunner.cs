@@ -43,6 +43,7 @@ namespace Suret.Game
         private float _behind, _clock, _waited;
         private bool _paused;
         private bool _botPlays;
+        private bool _toldWeakSpot;
 
         public bool BotPlays => _botPlays;
 
@@ -75,6 +76,7 @@ namespace Suret.Game
         {
             Ui.Clear(_page);
             _fight = _climb.StartFight();
+            _toldWeakSpot = false;
             _behind = 0;
             _paused = false;
             _input.Forget();
@@ -95,7 +97,7 @@ namespace Suret.Game
             _arena.Show(_fight);
             _ground.Show(_fight);
             _hero.Show(_fight.Hero, _climb.Loadout.WeaponId, _shelf);
-            _foes.Show(_shelf);
+            _foes.Show(_shelf, _fight);
             _effects.Show();
             _water.Show(_fight);
             _hud.Begin(_fight);
@@ -154,7 +156,7 @@ namespace Suret.Game
 
         private void DrawTheArena()
         {
-            _arena.Draw(_fight.Hero, _clock);
+            _arena.Draw(_fight, _clock);
             _ground.Draw(_fight, _clock);
             var aims = _screen == Screen.Fight && !_paused && !_botPlays;
             _hero.PointAt(aims ? (float?)PlayerInput.AimOf(_fight.Hero, _camera) : null);
@@ -183,7 +185,7 @@ namespace Suret.Game
                 foreach (var happening in _fight.Happenings) Tell(happening);
             }
             if (_fight.Phase == FightPhase.Won) OpenShop();
-            else if (_fight.Phase == FightPhase.Lost) End("The knight has fallen", "In round " + _climb.Round + ", " + _rules.Places[_climb.Road.Place].Name.En.ToLowerInvariant() + ".");
+            else if (_fight.Phase == FightPhase.Lost) End("The knight has fallen", "In round " + _climb.Round + ", " + _hud.PlaceName(_climb).ToLowerInvariant() + ".");
         }
 
         private void OpenShop()
@@ -202,10 +204,10 @@ namespace Suret.Game
         private void Go(RoadChoice road)
         {
             _climb.Go(road);
-            if (_climb.Phase == ClimbPhase.AtTheGate)
+            if (_climb.Phase == ClimbPhase.RoadEnds)
             {
                 Ui.Clear(_page);
-                End("The gate of the pass", "Four stops behind you. The keeper of the pass is not here yet.");
+                End("The pass is open", "What waits higher up is not here yet.");
                 return;
             }
             BeginFight();
@@ -225,6 +227,15 @@ namespace Suret.Game
             {
                 case HappeningKind.FoeHit: _foes.Flash(what.Foe, _clock); break;
                 case HappeningKind.FoeDied: _foes.Fall(what.Foe, _clock); break;
+                case HappeningKind.BossCalled:
+                    var called = _rules.GateBoss(what.Blow);
+                    _hud.Say(called.Name.En + "! " + called.Tip.En, _clock, 5);
+                    break;
+                case HappeningKind.WeakSpotOpen when !_toldWeakSpot:
+                    _toldWeakSpot = true;
+                    _hud.Say("Its weak spot is open! Hits land 60% harder", _clock);
+                    break;
+                case HappeningKind.BossEnraged: _hud.Say(RageText(what.Blow), _clock); break;
                 case HappeningKind.AttackPlanned: _hud.Say(AttackText(what), _clock); break;
                 case HappeningKind.ChestAppeared: _hud.Say("A chest has appeared", _clock); break;
                 case HappeningKind.ChestGold: _hud.Say("There was gold in the chest", _clock); break;
@@ -238,6 +249,11 @@ namespace Suret.Game
             }
         }
 
+        private static string RageText(string boss) =>
+            boss == "troll" ? "The Troll has gone mad: every blow tears out rock"
+            : boss == "weaver" ? "The Weaver is closing the edges with webs"
+            : "Its furnace overflowed: the ground is splitting";
+
         private static string AttackText(Happening what)
         {
             switch (what.Plan + " " + what.Blow)
@@ -246,6 +262,7 @@ namespace Suret.Game
                 case "flank wolf": return "Wolves are forming a ring";
                 case "side wolf": return "A pack of wolves";
                 case "side bomber": return "Firebombers are coming";
+                case "side ram": return "Rams are stamping their hooves";
                 default: return "Archers have lined up";
             }
         }

@@ -45,7 +45,7 @@ namespace Suret.Game
 
         private readonly List<Pool> _pools = new List<Pool>();
         private readonly List<(RuneStone Stone, SpriteRenderer Picture, SpriteRenderer Ring)> _stones = new List<(RuneStone, SpriteRenderer, SpriteRenderer)>();
-        private Pool _coins, _marks, _strips, _rocks, _mud, _balls, _skulls, _shots, _links, _boxes;
+        private Pool _coins, _marks, _strips, _rocks, _mud, _balls, _skulls, _shots, _links, _boxes, _webs, _flames, _lava, _stonePool;
         private SpriteRenderer _chest, _chestLid, _fire, _fireGlow, _fireBack, _fireBar;
         private Sprite _litStone, _deadStone;
 
@@ -56,6 +56,10 @@ namespace Suret.Game
             _strips = NewPool(Shapes.Box(), Stage.OnGround + 2);
             _rocks = NewPool(Shapes.Disc(25, .85f), Stage.OnGround + 2);
             _mud = NewPool(Shapes.Disc(46, .8f), Stage.OnGround);
+            _lava = NewPool(Shapes.Disc(30, .8f), Stage.OnGround - 1);
+            _webs = NewPool(Shapes.Web(60), Stage.OnGround);
+            _flames = NewPool(Shapes.Disc(6), Stage.OnGround + 1);
+            _stonePool = NewPool(Shapes.Disc(16, .85f), Stage.OnGround + 3);
             _balls = NewPool(Shapes.Disc(12), Stage.Overlay - 1);
             _skulls = NewPool(Shapes.Skull(), Stage.Overlay - 1);
             _shots = NewPool(Shapes.Disc(4), Stage.Overlay - 1);
@@ -115,11 +119,13 @@ namespace Suret.Game
             foreach (var coin in fight.Coins) Put(_coins, coin.X, coin.Y, new Color32(255, 210, 94, 255), coin.Value > 1 ? 1.4f : 1);
             foreach (var arrival in fight.Arrivals) Put(_marks, arrival.X, arrival.Y + 5, new Color(1, .35f, .28f, .55f + .35f * Mathf.Sin(time * 16)), 1);
             foreach (var mud in fight.Muds) Put(_mud, mud.X, mud.Y, new Color(.36f, .27f, .18f, .6f * Mathf.Min(1, (float)mud.TimeLeft)), 1);
+            DrawTornGround(fight, time);
             foreach (var line in fight.Lines) DrawLine(line);
             foreach (var rock in fight.Rocks)
             {
-                Put(_rocks, rock.X, rock.Y, new Color(1, .3f, .2f, .22f), 1);
-                Put(_rocks, rock.X, rock.Y, new Color(1, .3f, .2f, .35f), 1 - (float)(rock.TimeLeft / FallingRock.Falls));   // full circle: now
+                var size = (float)rock.Radius / 25;
+                Put(_rocks, rock.X, rock.Y, new Color(1, .3f, .2f, .22f), size);
+                Put(_rocks, rock.X, rock.Y, new Color(1, .3f, .2f, .35f), size * (1 - (float)(rock.TimeLeft / rock.Lasts)));   // full circle: now
             }
             DrawOrbs(fight);
             foreach (var shot in fight.FoeShots)
@@ -139,6 +145,44 @@ namespace Suret.Game
             foreach (var pool in _pools) pool.End();
             DrawChest(fight.Chest, time);
             DrawGoal(fight.Goal, time);
+        }
+
+        /// <summary>What a boss does to the ground: webs, flames, cracks full of fire and stones that were not there before.</summary>
+        private void DrawTornGround(Fight fight, float time)
+        {
+            foreach (var pool in fight.Arena.Lava)
+            {
+                var size = (float)pool.Radius / 30;
+                Put(_lava, pool.X, pool.Y, new Color32(29, 18, 16, 255), size * 1.12f);
+                Put(_lava, pool.X, pool.Y, new Color32(138, 36, 18, 255), size);
+                Put(_lava, pool.X, pool.Y, new Color32(217, 84, 30, 255), size * .82f);
+                Put(_lava, pool.X, pool.Y, new Color32(255, 154, 60, 255), size * (.5f + .06f * Mathf.Sin(time * 2 + (float)pool.X)));
+            }
+            foreach (var patch in fight.Patches)
+            {
+                var fades = Mathf.Clamp01((float)patch.TimeLeft * 2);
+                if (patch.Kind == PatchKind.Web)
+                {
+                    Put(_webs, patch.X, patch.Y, new Color(.93f, .92f, 1, .5f * fades), (float)patch.Radius / 60);
+                    continue;
+                }
+                for (var i = 0; i < 4; i++)
+                {
+                    var angle = i * 1.7f + (float)patch.X;
+                    var beat = 1 + .35f * Mathf.Sin(time * 11 + i * 2 + (float)patch.Y);
+                    var color = i % 2 == 0 ? new Color(1, .45f, .14f, .85f * fades) : new Color(1, .75f, .3f, .85f * fades);
+                    Put(_flames, patch.X + Math.Cos(angle) * patch.Radius * .5, patch.Y + Math.Sin(angle) * patch.Radius * .4, color, beat);
+                }
+            }
+            var painted = fight.Arena.Def.Solids;
+            foreach (var stone in fight.Arena.Solids)
+            {
+                if (painted.Contains(stone) || fight.Goal.Task == "stones") continue;
+                var size = (float)stone.Radius / 16;
+                Put(_stonePool, stone.X, stone.Y + 2, new Color32(20, 16, 22, 255), size * 1.12f);
+                Put(_stonePool, stone.X, stone.Y, new Color32(108, 98, 92, 255), size);
+                Put(_stonePool, stone.X - 2, stone.Y - 3, new Color32(150, 138, 126, 255), size * .6f);
+            }
         }
 
         private static SpriteRenderer Put(Pool pool, double x, double y, Color color, float size)

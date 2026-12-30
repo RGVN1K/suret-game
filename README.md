@@ -4,7 +4,7 @@ An arena roguelite with twelve heroes, each called up the same mountain by a voi
 
 ![Round four in the ruined temple](docs/fight.png)
 
-**Status: early.** The knight can climb the first four stops: five weapons, eight kinds of foes, six places with three maps each, the shop, the blacksmith, the choice of road with its tasks, and nine strangers who may be standing on it. The boss at the pass, everything above it and the other eleven heroes still exist only in the web version.
+**Status: early.** The knight can climb the first half of the mountain: five weapons, eleven kinds of foes, six places with three maps each, the shop, the blacksmith, the choice of road with its tasks, and nine strangers who may be standing on it, and at the fifth stop one of three bosses. Everything above the gate and the other eleven heroes still exist only in the web version.
 
 | Between two rounds | Then the next road |
 |---|---|
@@ -34,7 +34,7 @@ That makes one useful thing possible. The web version already answers every ques
 2. The C# rules get the same 720 questions.
 3. The tests pass only if every number agrees to one part in a billion.
 
-Whole climbs are checked the same way. A bot climbed 60 times in the web game, up to four rounds each, and every key it pressed and every card it bought was written down. The C# climb gets the same hands. The hero, the crowd, the health and the coins must be where they were in the browser to one part in a million, and every shop must offer the same cards at the same price. The strangers on the road are asked too: every answer to every one of them, twelve throws of the dice each, down to the words they say.
+Whole climbs are checked the same way. A bot climbed 60 times in the web game, up to five rounds each, and every key it pressed and every card it bought was written down. The C# climb gets the same hands. The hero, the crowd, the health and the coins must be where they were in the browser to one part in a million, and every shop must offer the same cards at the same price. A second set of eighteen fights puts a stronger knight straight in front of each boss, so that every move of all three is seen, wounded or not; those long fights must agree to a ten-thousandth of a pixel. The strangers on the road are asked too: every answer to every one of them, twelve throws of the dice each, down to the words they say.
 
 | Part | What it does |
 |---|---|
@@ -71,7 +71,7 @@ The golden tests were themselves tested. For the first round every number in the
 ## Known limits
 
 - The hidden thirteenth hero is not ported yet.
-- The climb ends at the fifth stop, where the first boss should be.
+- The climb ends behind the gate at the fifth stop.
 - Everything the knight can wear works. Special powers that only other heroes can wear ("your steps leave fire") do nothing yet.
 - Souls are counted, but there is no skill tree to spend them on.
 - The hero is always drawn in the same armor, whatever he wears.

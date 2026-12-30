@@ -17,7 +17,7 @@ namespace Suret.Core
         public int? Variant { get; set; }
     }
 
-    public enum ClimbPhase { Fighting, Resting, AtTheGate, Lost }
+    public enum ClimbPhase { Fighting, Resting, RoadEnds, Lost }
 
     /// <summary>
     /// A whole run up the mountain: rounds, the rests between them and everything the hero carries from one to the next.
@@ -25,8 +25,10 @@ namespace Suret.Core
     /// </summary>
     public sealed partial class Climb
     {
-        /// <summary>The boss of the pass waits behind the fourth stop and is not ported yet.</summary>
-        public const int LastStop = 4;
+        /// <summary>Half way up stands a gate, and somebody holds it.</summary>
+        public const int GateStop = 5;
+        /// <summary>What lies above the gate is not ported yet.</summary>
+        public const int LastStop = GateStop;
         private const double GoldScale = 1.2;
 
         private readonly List<RoadChoice> _roads = new List<RoadChoice>();
@@ -34,7 +36,8 @@ namespace Suret.Core
         private readonly List<string> _talkedTo = new List<string>();
 
         /// <param name="encountersAt">Before which stops somebody waits on the road. Null: chance decides.</param>
-        public Climb(Rules rules, Loadout loadout, int seed, IReadOnlyList<int>? encountersAt = null)
+        /// <param name="gateBoss">Who holds the gate. Null: chance decides, with a die of its own, so the rest of the climb does not depend on it.</param>
+        public Climb(Rules rules, Loadout loadout, int seed, IReadOnlyList<int>? encountersAt = null, string? gateBoss = null)
         {
             Rules = rules;
             Loadout = loadout;
@@ -42,6 +45,7 @@ namespace Suret.Core
             Road = new RoadChoice();
             Hero = new HeroBody();
             Hero.Hp = Stats.Of(loadout, new Condition()).MaxHp;
+            GateBoss = gateBoss ?? rules.GateBosses[new Rng(seed ^ 0x5EED).Below(rules.GateBosses.Count)].Id;
             EncountersAt = encountersAt ?? PlanEncounters();
         }
 
@@ -64,6 +68,7 @@ namespace Suret.Core
         public string? NextPenalty { get; internal set; }
         /// <summary>Foes that lie in wait at the next stop because of something the hero did on the road.</summary>
         internal List<string>? Ambush { get; set; }
+        public string GateBoss { get; }
         /// <summary>Before which stops somebody waits.</summary>
         internal IReadOnlyList<int> EncountersAt { get; }
         internal bool SmithIsComing { get; set; }
@@ -99,16 +104,22 @@ namespace Suret.Core
             OpenShop();
         }
 
-        /// <summary>Walks on. After the last stop there is only the gate.</summary>
+        /// <summary>Walks on. After the last stop the road ends for now.</summary>
         public void Go(RoadChoice road)
         {
             if (Phase != ClimbPhase.Resting) return;
             if (Round >= LastStop)
             {
-                Phase = ClimbPhase.AtTheGate;
+                Phase = ClimbPhase.RoadEnds;
                 return;
             }
-            Round++;
+            Climbs(road, Round + 1);
+        }
+
+        /// <summary>Tests start in the middle of the mountain with this.</summary>
+        internal void Climbs(RoadChoice road, int round)
+        {
+            Round = round;
             Road = road;
             Penalty = NextPenalty;
             NextPenalty = null;
@@ -120,7 +131,7 @@ namespace Suret.Core
         private void LookUp(int stop)
         {
             _roads.Clear();
-            if (stop > LastStop)
+            if (stop == GateStop)
             {
                 _roads.Add(new RoadChoice { Place = "pass", Variant = 0 });
                 return;

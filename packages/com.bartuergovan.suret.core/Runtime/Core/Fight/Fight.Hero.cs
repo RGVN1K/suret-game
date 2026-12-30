@@ -13,6 +13,7 @@ namespace Suret.Core
         private const double RememberPress = .25;
 
         private int _dashes;
+        private double? _aim;
 
         private void MoveHero(FightInput input, double dt)
         {
@@ -24,6 +25,7 @@ namespace Suret.Core
             var x = length > 1 ? input.X / length : input.X;
             var y = length > 1 ? input.Y / length : input.Y;
             var walks = length > .05;
+            _aim = input.Aim;
             if (walks)
             {
                 hero.LastX = x;
@@ -61,6 +63,7 @@ namespace Suret.Core
             Arena.PushOut(ref hero.X, ref hero.Y, 6, out _, out _);
             hero.X = Arena.KeepX(hero.X);
             hero.Y = Arena.KeepY(hero.Y);
+            BurnInLava(dt);
 
             if (Chest != null && AwayFromHero(Chest.X, Chest.Y) < 16) OpenChest(Chest);
             hero.Purse = _climb.Gold;
@@ -92,7 +95,7 @@ namespace Suret.Core
             hero.VelocityX += (x - hero.VelocityX) * grip;
             hero.VelocityY += (y - hero.VelocityY) * grip;
             var ground = Arena.IsWet(hero.X, hero.Y) ? .62 : Arena.IsPath(hero.X, hero.Y) ? 1.15 : 1;
-            var way = ground * speed * dt;
+            var way = (StandsOn(PatchKind.Web) ? .5 : 1) * ground * speed * dt;
             hero.X += hero.VelocityX * way;
             hero.Y += hero.VelocityY * way;
         }

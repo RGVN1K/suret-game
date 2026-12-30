@@ -65,6 +65,7 @@ namespace Suret.Core
         internal double SwallowIn;
         internal double Spin;
         internal double BellIn = 3;
+        internal double StingIn, ScorchIn;
         internal double QuakeAgainAt;
         /// <summary>Gold as it was at the last step. Greed counts with this one.</summary>
         internal double Purse;
@@ -161,6 +162,33 @@ namespace Suret.Core
         internal double PushX, PushY;
         internal int DashThatHit;
 
+        // Only for a boss.
+        public BossPose Pose;
+        /// <summary>1 once it is half dead: faster, and with one more trick.</summary>
+        public int Phase;
+        /// <summary>Its weak spot is open while this is above zero.</summary>
+        public double OpenFor;
+        internal BossMove? Move;
+        internal double NextMoveIn = 1.6;
+        internal int Turn;
+        internal double ClubIn;
+        internal bool Flies;
+        internal double FlyX, FlyY;
+        internal void Fly(double x, double y)
+        {
+            Flies = true;
+            FlyX = x;
+            FlyY = y;
+        }
+
+        /// <summary>A shield bearer: where its shield looks, in radians.</summary>
+        public double LooksAt;
+        /// <summary>A gargoyle is stone while the hero looks at it.</summary>
+        public bool IsStone;
+        internal double SeenFor;
+        internal double ScorchIn;
+
+        public bool IsBoss => Def.Boss;
         public bool IsTotem => Kind == "totem";
         public bool Alive => Hp > 0;
     }
@@ -214,14 +242,46 @@ namespace Suret.Core
         public double TimeLeft, Lasts;
         /// <summary>0 for a charge: there the foe itself does the harm.</summary>
         public double Damage;
-        internal FoeBody By = null!;
+        internal FoeBody? By;
     }
+
+    public enum BossPose { Walk, Warn, Strike, Open }
+
+    /// <summary>What a boss is in the middle of.</summary>
+    internal sealed class BossMove
+    {
+        public string Name = "";
+        public double Time;
+        public bool Begun, Repeated;
+        public double X, Y, Angle, Length, DropIn;
+    }
+
+    public enum PatchKind { Web, Fire }
+
+    /// <summary>Something that lies on the ground for a while: a web slows the hero, a fire burns him.</summary>
+    public sealed class Patch
+    {
+        public PatchKind Kind;
+        public double X, Y, Radius, TimeLeft;
+    }
+
+    public sealed class LavaPool
+    {
+        public double X, Y, Radius;
+    }
+
+    public enum FallKind { Rock, Club, Web, Leap }
 
     /// <summary>A circle on the ground where something will fall.</summary>
     public sealed class FallingRock
     {
         public double X, Y, Radius, TimeLeft, Damage;
         public const double Falls = 1;
+        public double Lasts = Falls;
+        public FallKind Kind;
+        internal bool HitsFoes, BreaksStone, LeavesWeb;
+        /// <summary>The boss whose weapon gets stuck here.</summary>
+        internal FoeBody? By;
     }
 
     public sealed class Mud
@@ -243,6 +303,7 @@ namespace Suret.Core
         Swing, FoeHit, FoeDied, Blocked, HeroHurt, HeroDied, DashStarted, WatchFull, WatchLost,
         AttackPlanned, ChestAppeared, ChestGold, ChestHealing, ChestLightning, CoinTaken,
         Blast, Bolt, LineFired, RockLanded, Healed, Fed, Enraged, StoneLit, GoalDone, FireWentOut,
+        BossCalled, BossEnraged, WeakSpotOpen, WallHit,
     }
 
     /// <summary>
@@ -266,5 +327,7 @@ namespace Suret.Core
         /// <summary>For a planned attack: ring, flank or side. The kind of foe is in <see cref="Blow"/>.</summary>
         public string? Plan;
         public FoeBody? Foe;
+        /// <summary>What landed.</summary>
+        public FallKind Fall;
     }
 }

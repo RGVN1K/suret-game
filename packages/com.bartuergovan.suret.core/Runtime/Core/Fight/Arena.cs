@@ -25,12 +25,15 @@ namespace Suret.Core
         public ArenaDef Def { get; }
         /// <summary>Houses and trees, and the rune stones a task may add.</summary>
         public List<Solid> Solids { get; }
+        /// <summary>Cracks a boss tore into the ground.</summary>
+        public List<LavaPool> Lava { get; } = new List<LavaPool>();
+        public bool IsLava(double x, double y) => Lava.Exists(pool => Geometry.Length(x - pool.X, (y - pool.Y) * 1.25) < pool.Radius);
 
         // Feet are ten pixels below the middle of a body, and it is the feet that get wet.
         public bool IsPath(double x, double y) => Reads(_path, (int)x, (int)(y + 10));
         public bool IsWet(double x, double y) => Reads(_wet, (int)x, (int)(y + 10));
         /// <summary>Is this foe slowed by water? Those that fly are not.</summary>
-        public bool Wades(FoeBody foe) => foe.Kind != "wraith" && IsWet(foe.X, foe.Y);
+        public bool Wades(FoeBody foe) => foe.Kind != "wraith" && foe.Kind != "gargoyle" && !foe.IsBoss && IsWet(foe.X, foe.Y);
         public bool IsWaterAt(double x, double y) => Reads(_wet, (int)x, (int)y);
 
         private static bool Reads(byte[]? mask, int x, int y)

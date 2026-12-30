@@ -33,10 +33,14 @@ namespace Suret.Core
             Hero = climb.Hero;
 
             SpringTheTrap();
-            var maps = _rules.Arenas[climb.Road.Place];
-            climb.Road.Variant ??= _rng.Below(maps.Count);
-            Arena = new Arena(maps[climb.Road.Variant.Value]);
-            _chestAt = (9 + _rng.Next() * 8) * Length / 60;
+            if (IsBossRound) Arena = new Arena(_rules.GateBoss(climb.GateBoss).Arena);
+            else
+            {
+                var maps = _rules.Arenas[climb.Road.Place];
+                climb.Road.Variant ??= _rng.Below(maps.Count);
+                Arena = new Arena(maps[climb.Road.Variant.Value]);
+            }
+            _chestAt = IsBossRound ? double.MaxValue : (9 + _rng.Next() * 8) * Length / 60;   // no gifts in front of a boss
             _attackAt = 22 * Length / 60;
             Goal = SetGoal();
             Now = CurrentStats();
@@ -72,7 +76,9 @@ namespace Suret.Core
             PlaceChest(dt);
             MoveHero(input, dt);
             SendFoes(dt);
+            LetTheGroundBite(dt);
             FireLines(dt);
+            CallTheBoss();
             LetFoesArrive(dt);
             MoveFoes(dt);
             SpreadMud(dt);
@@ -81,6 +87,7 @@ namespace Suret.Core
             FlyShots(dt);
 
             _foes.RemoveAll(foe => !foe.Alive);
+            if (_crushed.Count > 0) Arena.Solids.RemoveAll(_crushed.Contains);
             if (Hero.Dead)
             {
                 Phase = FightPhase.Lost;
@@ -101,6 +108,7 @@ namespace Suret.Core
             _rocks.Clear();
             _lines.Clear();
             _mud.Clear();
+            _patches.Clear();
         }
 
         private Stats CurrentStats()

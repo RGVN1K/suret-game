@@ -27,6 +27,27 @@ namespace Suret.Game
                 return reach <= radius && reach > radius - thickness ? 1 : 0;
             });
 
+        /// <summary>A piece of a thin ring, pointing right.</summary>
+        public static Sprite Arc(int radius, float thickness, float half) =>
+            Draw(radius * 2 + 1, radius * 2 + 1, (x, y) =>
+            {
+                var reach = Reach(x, y, 1);
+                return reach <= radius && reach > radius - thickness && Mathf.Abs(Mathf.Atan2(y, x)) <= half ? 1 : 0;
+            });
+
+        /// <summary>A spider's web lying on the ground: eight threads and three rounds that hang between them.</summary>
+        public static Sprite Web(int radius) =>
+            Draw(radius * 2 + 1, radius * 2 + 1, (x, y) =>
+            {
+                var reach = Reach(x, y, .85f);
+                var between = Mathf.Abs(Mathf.Repeat(Mathf.Atan2(y, x) / (Mathf.PI / 4) + .5f, 1) - .5f);   // 0 on a thread, half between two
+                if (reach > radius * (.8f + .4f * Mathf.Abs(between - .5f))) return 0;
+                if (between * Mathf.PI / 4 * reach < .9f) return 1;
+                var hangs = reach / radius * (1 + .3f * between);
+                foreach (var round in new[] { .3f, .58f, .86f }) if (Mathf.Abs(hangs - round) * radius < .9f) return .85f;
+                return .16f;
+            });
+
         /// <summary>The trail of a blade, pointing right. Thin at the ends, thick in the middle, bright at the edge.</summary>
         public static Sprite Swing(int reach, float halfArc) =>
             Draw(reach * 2 + 1, reach * 2 + 1, (x, y) =>

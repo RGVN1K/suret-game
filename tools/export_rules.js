@@ -7,7 +7,7 @@ const page = process.argv[2];
 if (!page) { console.error('usage: node tools/export_rules.js <index.html>'); process.exit(1); }
 const root = path.join(__dirname, '..', 'packages', 'com.bartuergovan.suret.core');
 const core = fs.readFileSync(page, 'utf8').split('/*CORE*/')[1].split('/*UI*/')[0];
-const names = 'CROWD,planTalks,HEROES,WEAPONS,RARITY,UPGRADES,RUNES,SLOTS,TWO,ITEMS,SETS,POW,WTAG,FAM,WORD,PATHS,innate,roadOf,treeOf,newGame,rebuild,stat,mine,rngFrom,styleOf,FOES,GUARD,SCAPE,step,mod,dist,TAGS,ODDS,MIX,share,PLACES,MAPS,TASKS,GIFTS,PENS,RISKS,TALKS,LAST,tell,words,SETS_:SETS,buy,sell,fits,costNow,reroll,rerollPrice,forge,answer,meets,nextRound,places,BY_ID,elText,WEAPONS_:WEAPONS';
+const names = 'CROWD,GATE,BOSSN,setBosses,planTalks,HEROES,WEAPONS,RARITY,UPGRADES,RUNES,SLOTS,TWO,ITEMS,SETS,POW,WTAG,FAM,WORD,PATHS,innate,roadOf,treeOf,newGame,rebuild,stat,mine,rngFrom,styleOf,FOES,GUARD,SCAPE,step,mod,dist,TAGS,ODDS,MIX,share,PLACES,MAPS,TASKS,GIFTS,PENS,RISKS,TALKS,LAST,tell,words,SETS_:SETS,buy,sell,fits,costNow,reroll,rerollPrice,forge,answer,meets,nextRound,places,BY_ID,elText,WEAPONS_:WEAPONS';
 // Math.hypot rounds the last digit in its own way. In a crowd that grows for a minute until foes stand elsewhere, so both sides take the plain root.
 Math.hypot = (x, y) => Math.sqrt(x * x + y * y);
 const load = turkish => new Function(`const TR_=${turkish};${core};return{${names}}`)();
@@ -15,19 +15,22 @@ const en = load(false), tr = load(true);
 const both = (a, b) => ({ en: a, tr: b });
 const heroIds = Object.keys(en.HEROES).filter(id => en.PATHS[id].length === 3);
 // What the port already knows how to play. The rest of the crowd and the places come with their own steps.
-const KINDS = ['goblin', 'wolf', 'orc', 'bomber', 'wraith', 'archer', 'ghoul', 'ram', 'totem'], PLACES_ = ['village', 'forest', 'mine', 'ruins', 'circle', 'glacier'];
+const KINDS = ['goblin', 'wolf', 'orc', 'bomber', 'wraith', 'archer', 'ghoul', 'ram', 'totem', 'shield', 'gargoyle', 'spider'], GATE_ = en.GATE, PLACES_ = ['village', 'forest', 'mine', 'ruins', 'circle', 'glacier'];
+
+const arenaOf = (k, a, i) => ({ name: both(a.name, tr.SCAPE[k][i].name), tip: both(a.tip, tr.SCAPE[k][i].tip), solids: a.solids.map(([x, y, radius]) => ({ x, y, radius })), props: a.props.map(([sheetX, sheetY, width, height, x, y, ground]) => ({ sheetX, sheetY, width, height, x, y, ground })), pad: a.pad, path: a.path || null, wet: a.wet || null, den: a.den ? { x: a.den[0], y: a.den[1], kind: a.den[2], count: a.den[3], every: a.den[4] } : null, ring: a.ring ? { x: a.ring[0], y: a.ring[1], width: a.ring[2], height: a.ring[3] } : null, leafColors: a.leafc || [], leaves: a.leaf || 0 });
 
 const rules = {
   heroes: Object.fromEntries(heroIds.map(id => { const h = en.HEROES[id]; return [id, { name: both(h.name, tr.HEROES[id].name), hp: h.hp, speed: h.speed, skillCooldown: h.skillCd, armor: h.armor || 0, damageScale: en.POW[id], family: en.FAM[id], weapons: h.weapons }]; })),
   weapons: Object.fromEntries(Object.entries(en.WEAPONS).filter(([k]) => heroIds.some(h => en.HEROES[h].weapons.includes(k))).map(([k, w]) => [k, { name: both(w.n, tr.WEAPONS[k].n), style: en.styleOf(k), damage: w.dmg, cooldown: w.cd, range: w.range, how: w.how, arc: w.arc || 0, push: w.push || 0, size: w.size || 0, jumps: w.jumps || 0, metal: !!w.metal, pierces: w.del || 0, text: both(w.d, tr.WEAPONS[k].d), twoHanded: en.TWO.has(k), innateElement: en.innate(k) || null }])),
-  foes: Object.fromEntries(KINDS.map(k => { const f = en.FOES[k]; return [k, { hp: f.hp, speed: f.speed, damage: f.dmg, radius: f.r, gold: f.gold, shootsEvery: f.shoot || 0, guard: en.GUARD[k] }]; })),
+  foes: Object.fromEntries([...KINDS, ...GATE_].map(k => { const f = en.FOES[k]; return [k, { hp: f.hp, speed: f.speed, damage: f.dmg, radius: f.r, gold: f.gold, shootsEvery: f.shoot || 0, guard: en.GUARD[k], ...(GATE_.includes(k) ? { boss: true } : {}) }]; })),
   // Who comes from which round on, and how often: weight = base + growth x round, times what the place likes.
   crowd: en.MIX.filter(([k]) => KINDS.includes(k)).map(([kind, from, weight]) => ({ kind, fromRound: from, base: weight(0), growth: Math.round((weight(1) - weight(0)) * 1e6) / 1e6 })),
   crowdScale: { count: en.CROWD.n, health: en.CROWD.hp, damage: en.CROWD.dmg, gold: en.CROWD.gold },
   roundLengths: en.LAST.slice(1),
-  roads: en.MAPS.peak.slice(1, 5).map(l => l),
-  places: Object.fromEntries(PLACES_.map(k => [k, { name: both(en.PLACES[k].n, tr.PLACES[k].n), danger: both(en.PLACES[k].danger, tr.PLACES[k].danger), story: both(en.PLACES[k].story, tr.PLACES[k].story), likes: Object.fromEntries(KINDS.filter(x => x !== 'totem').map(x => [x, en.share(x, k)]).filter(([, v]) => v !== 1)) }])),
-  arenas: Object.fromEntries(PLACES_.map(k => [k, en.SCAPE[k].map((a, i) => ({ name: both(a.name, tr.SCAPE[k][i].name), tip: both(a.tip, tr.SCAPE[k][i].tip), solids: a.solids.map(([x, y, radius]) => ({ x, y, radius })), props: a.props.map(([sheetX, sheetY, width, height, x, y, ground]) => ({ sheetX, sheetY, width, height, x, y, ground })), pad: a.pad, path: a.path || null, wet: a.wet || null, den: a.den ? { x: a.den[0], y: a.den[1], kind: a.den[2], count: a.den[3], every: a.den[4] } : null, ring: a.ring ? { x: a.ring[0], y: a.ring[1], width: a.ring[2], height: a.ring[3] } : null, leafColors: a.leafc || [], leaves: a.leaf || 0 }))])),
+  roads: en.MAPS.peak.slice(1, 7).map(l => l),
+  places: Object.fromEntries([...PLACES_, 'pass'].map(k => [k, { name: both(en.PLACES[k].n, tr.PLACES[k].n), danger: both(en.PLACES[k].danger, tr.PLACES[k].danger), story: both(en.PLACES[k].story, tr.PLACES[k].story), likes: Object.fromEntries(KINDS.filter(x => x !== 'totem').map(x => [x, en.share(x, k)]).filter(([, v]) => v !== 1)) }])),
+  arenas: Object.fromEntries(PLACES_.map(k => [k, en.SCAPE[k].map((a, i) => arenaOf(k, a, i))])),
+  gateBosses: GATE_.map(id => { const b = en.BOSSN[id], t = tr.BOSSN[id]; return { id, name: both(b.n, t.n), tip: both(b.tip, t.tip), place: both(b.place, t.place), story: both(b.story, t.story), arena: arenaOf('lair' + id, en.SCAPE['lair' + id][0], 0) }; }),
   elements: Object.entries(en.TAGS).map(([id, t]) => ({ id, name: both(t.n, tr.TAGS[id].n), color: t.c, power: t.v, text: [1, 2, 3].map(n => both(en.elText(id, n), tr.elText(id, n))) })),
   weaponElementOdds: en.ODDS.weapon, ringElementOdds: en.ODDS.ring,
   risks: Object.fromEntries(Object.entries(en.RISKS).map(([k, x]) => [k, { name: both(x.n, tr.RISKS[k].n), gift: x.m, curse: x.x, giftText: both(en.words(x.m), tr.words(x.m)), curseText: both(en.words(x.x), tr.words(x.x)) }])),
@@ -89,42 +92,49 @@ write(path.join(root, 'Tests/Golden/stats.json'), cases); console.log(cases.leng
 // ---- how well each way of striking does against the crowd of a place
 write(path.join(root, 'Tests/Golden/effects.json'), ['cut', 'stab', 'crush', 'reap', 'spell:fire', 'spell:light'].flatMap(blow => PLACES_.flatMap(place => [1, 2, 3, 4].map(round => ({ blow, place, round, effect: en.meets(blow, place, round) })))));
 
-// ---- golden climbs: the first four rounds with the shops between them, played by a bot with full pockets.
+// ---- golden climbs: the first five rounds, up to the boss at the gate, with the shops between them, played by a bot with full pockets.
 // What it pressed and what it bought is written down too, so the C# climb gets the same hands.
-const STEP = 1 / 60, STOPS = 4, climbs = [], round4 = v => Math.round(v * 1e4) / 1e4, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), had = {};
+const STEP = 1 / 60, STOPS = 5, climbs = [], round4 = v => Math.round(v * 1e4) / 1e4, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), had = {};
 const see = (k, n = 1) => { had[k] = (had[k] || 0) + n; };
+// One round, played by the bot. Every seventh step it decides again, and every second a frame is kept.
+function playRound(G, p, way, hand) {
+  const inputs = [], frames = [], R = { round: G.round, inputs, frames, actions: [] };
+  let input = { x: 0, y: 0 };
+  for (let i = 0; G.phase === 'fight'; i++) {
+    if (i % 7 === 0) {
+      const near = G.foes.filter(e => en.dist(e, p) < 120), e = near.slice().sort((a, b) => en.dist(a, p) - en.dist(b, p))[0], g = G.goal;
+      let x = 0, y = 0, go = null;
+      if (way === 'brave' && e) go = e;
+      else if (way !== 'still') { for (const q of near) { const d = en.dist(q, p) || 1; x += (p.x - q.x) / d / d; y += (p.y - q.y) / d / d; } x += (320 - p.x) * .0004; y += (180 - p.y) * .0004; }
+      if (near.length < 5 && way !== 'still') go = G.chest || (g && g.stones && g.stones.find(q => q.v < 4)) || (g && g.k === 'totems' && G.foes.find(q => q.still)) || G.foes.find(q => q.prize) || go;
+      if (go) { x = go.x - p.x; y = go.y - p.y; if (Math.hypot(x, y) < 24 && !G.chest) x = y = 0; }
+      const l = Math.hypot(x, y); if (l > .01) { x = round4(x / l); y = round4(y / l); } else x = y = 0;
+      input = { x, y };
+      if (way !== 'calm') input.aim = round4(wrap((e ? Math.atan2(e.y - p.y, e.x - p.x) : i * .01) + (hand() - .5) * .8));
+      if (hand() < .06 || near.filter(q => en.dist(q, p) < 40).length > 4) input.skill = true;
+      if (hand() < .08) input.dash = true;
+      inputs.push([input.x, input.y, input.aim === undefined ? null : input.aim, input.skill ? 1 : 0, input.dash ? 1 : 0]);
+    }
+    en.step(G, [{ ...input }], STEP); input.skill = input.dash = false;
+    for (const e of G.foes) { if (e.champ) see('champion'); if (e.steel) see('steel'); if (e.seal) see('seal'); if (e.split) see('split'); if (e.rage) see('rage'); if (e.flank !== undefined) see('flank'); if (e.fed) see('fed'); see(e.kind); }
+    if (G.boss && G.round === 5) { const B = G.boss, n = B.kind + ' '; if (B.act && B.act.t < STEP * 1.5) see(n + B.act.k + (B.phase || 0)); if (B.open > 0) see(n + 'open' + (B.phase || 0)); if (B.hp <= 0 && !B.told) { B.told = true; see(n + 'dead'); } }
+    if (i % 120 === 119 || G.phase !== 'fight') frames.push({ step: i + 1, x: p.x, y: p.y, hp: p.hp, face: p.face, vigil: p.vigil || 0, shell: p.shell || 0, gold: G.gold, kills: G.kills, foes: G.foes.length, foeX: G.foes.reduce((n, e) => n + e.x, 0), foeHp: G.foes.reduce((n, e) => n + e.hp, 0), coins: G.coins.length, shots: G.shots.length + G.bad.length, done: G.phase === 'fight' && !!G.goal.done, have: G.goal.have });
+  }
+  return R;
+}
 // In these climbs a tight crowd blows up a difference in the last digit (1e-5 px, then doubling), so two correct engines part ways. They prove nothing.
-const SHAKY = [5, 16];
+const SHAKY = [5, 16, 52, 63];
 for (let seed = 1; seed <= 60 + SHAKY.length; seed++) {
   if (SHAKY.includes(seed)) continue;
   const G = en.newGame(['knight'], 1, {}), p = G.players[0], hand = en.rngFrom(seed * 977), weapon = en.HEROES.knight.weapons[seed % 5];
   G.rng = en.rngFrom(seed); p.weapon = weapon; en.rebuild(p);
+  const boss = GATE_[seed % 3]; en.setBosses(boss, 'demon'); G.bosses = [boss, 'demon'];
   G.talkAt = [2, 3, 4].filter(() => hand() < .7); G.talked = [];     // who stands on the road, and before which stop
-  const way = ['calm', 'mouse', 'brave', 'still'][seed % 4], C = { seed, way, weapon, talkAt: G.talkAt, rounds: [] };
+  const way = ['calm', 'mouse', 'brave', 'still'][seed % 4], C = { seed, way, weapon, talkAt: G.talkAt, boss, rounds: [] };
   if (seed > 30) p.base.hp = 400;                                    // half of the climbs are made to last, or few would see the fourth round
   C.extraHealth = p.base.hp || 0; en.rebuild(p); p.hp = en.stat(p).maxHp;
   while (G.phase === 'fight' && G.round <= STOPS) {
-    const inputs = [], frames = [], R = { round: G.round, inputs, frames, actions: [] }; C.rounds.push(R);
-    let input = { x: 0, y: 0 };
-    for (let i = 0; G.phase === 'fight'; i++) {
-      if (i % 7 === 0) {
-        const near = G.foes.filter(e => en.dist(e, p) < 120), e = near.slice().sort((a, b) => en.dist(a, p) - en.dist(b, p))[0], g = G.goal;
-        let x = 0, y = 0, go = null;
-        if (way === 'brave' && e) go = e;
-        else if (way !== 'still') { for (const q of near) { const d = en.dist(q, p) || 1; x += (p.x - q.x) / d / d; y += (p.y - q.y) / d / d; } x += (320 - p.x) * .0004; y += (180 - p.y) * .0004; }
-        if (near.length < 5 && way !== 'still') go = G.chest || (g && g.stones && g.stones.find(q => q.v < 4)) || (g && g.k === 'totems' && G.foes.find(q => q.still)) || G.foes.find(q => q.prize) || go;
-        if (go) { x = go.x - p.x; y = go.y - p.y; if (Math.hypot(x, y) < 24 && !G.chest) x = y = 0; }
-        const l = Math.hypot(x, y); if (l > .01) { x = round4(x / l); y = round4(y / l); } else x = y = 0;
-        input = { x, y };
-        if (way !== 'calm') input.aim = round4(wrap((e ? Math.atan2(e.y - p.y, e.x - p.x) : i * .01) + (hand() - .5) * .8));
-        if (hand() < .06 || near.filter(q => en.dist(q, p) < 40).length > 4) input.skill = true;
-        if (hand() < .08) input.dash = true;
-        inputs.push([input.x, input.y, input.aim === undefined ? null : input.aim, input.skill ? 1 : 0, input.dash ? 1 : 0]);
-      }
-      en.step(G, [{ ...input }], STEP); input.skill = input.dash = false;
-      for (const e of G.foes) { if (e.champ) see('champion'); if (e.steel) see('steel'); if (e.seal) see('seal'); if (e.split) see('split'); if (e.rage) see('rage'); if (e.flank !== undefined) see('flank'); if (e.fed) see('fed'); see(e.kind); }
-      if (i % 120 === 119 || G.phase !== 'fight') frames.push({ step: i + 1, x: p.x, y: p.y, hp: p.hp, face: p.face, vigil: p.vigil || 0, shell: p.shell || 0, gold: G.gold, kills: G.kills, foes: G.foes.length, foeX: G.foes.reduce((n, e) => n + e.x, 0), foeHp: G.foes.reduce((n, e) => n + e.hp, 0), coins: G.coins.length, shots: G.shots.length + G.bad.length, done: G.phase === 'fight' && !!G.goal.done, have: G.goal.have });
-    }
+    const R = playRound(G, p, way, hand); C.rounds.push(R);
     see('place ' + G.way.place + G.way.v); see('task ' + G.way.task + (G.goal.done ? ' done' : ' missed'));
     if (G.phase !== 'shop') break;
     const act = (...a) => { R.actions.push(a.map(String)); see(a[0]); }, sight = () => ({ gold: G.gold, penalty: G.penNext, talk: G.talk, smith: G.smith ? G.smith.offer : null, roads: G.roads.map(q => ({ place: q.place, task: q.task, gift: q.gift, variant: q.v ?? 0 })), shop: G.shop.map(c => c && { key: c.key, rarity: c.rar, element: c.el || null, price: c.price, cost: en.costNow(G, c) }) });
@@ -149,7 +159,7 @@ for (let seed = 1; seed <= 60 + SHAKY.length; seed++) {
 }
 // One line for each climb: small enough to open, and a change in one climb touches one line.
 fs.writeFileSync(path.join(root, 'Tests/Golden/climbs.json'), '[\n' + climbs.map(c => JSON.stringify(c)).join(',\n') + '\n]\n');
-console.log('rounds reached', [1, 2, 3, 4].map(n => climbs.filter(c => c.rounds.length >= n).length).join(' '), '| lost', climbs.filter(c => c.lost).length, '|', fs.statSync(path.join(root, 'Tests/Golden/climbs.json')).size >> 10, 'KB');
+console.log('rounds reached', [1, 2, 3, 4, 5].map(n => climbs.filter(c => c.rounds.length >= n).length).join(' '), '| lost', climbs.filter(c => c.lost).length, '|', fs.statSync(path.join(root, 'Tests/Golden/climbs.json')).size >> 10, 'KB');
 console.log(Object.entries(had).sort((a, b) => a[1] - b[1]).map(q => q.join(':')).join('  '));
 
 // ---- golden encounters: every stranger, every answer, with a full and an almost empty purse, many throws of the dice.
@@ -163,3 +173,17 @@ for (const talk of en.TALKS.filter(t => t.map !== 'deep')) for (const choice of 
   meetings.push({ talk: talk.id, choice, seed, start, weapon: p.weapon, rarity: seed % 4, says, gold: G.gold, souls: G.bonus || 0, penalty: G.penNext || null, smith: !!G.smithNext, treat: !!G.treat, ambush: G.trap || null, weaponRarity: p.rar, blessings: p.base, gear: Object.entries(p.gear).map(([slot, g]) => slot + ' ' + g.id + ' ' + g.rar), risks: p.risks || [], next: G.rng() });
 }
 fs.writeFileSync(path.join(root, 'Tests/Golden/encounters.json'), JSON.stringify({ plans }).slice(0, -1) + ',"meetings":[\n' + meetings.map(m => JSON.stringify(m)).join(',\n') + '\n]}\n');
+
+// ---- golden gates: a knight strong enough to see all a boss can do, straight in front of each of them.
+const gates = [];
+for (let n = 0; n < 18; n++) {
+  const seed = 740 + n, boss = GATE_[n % 3], way = ['calm', 'mouse', 'brave'][(n / 3 | 0) % 3], weapon = en.HEROES.knight.weapons[n % 5], hand = en.rngFrom(seed * 31);
+  const G = en.newGame(['knight'], 1, {}), p = G.players[0];
+  G.rng = en.rngFrom(seed); G.talkAt = []; en.setBosses(boss, 'demon'); G.bosses = [boss, 'demon']; p.weapon = weapon;
+  const damage = boss === 'bull' ? 7 : 2;   // the bull wears the most iron
+  Object.assign(p.base, { hp: 900, dmg: damage, leech: n % 2 * 60 }); en.rebuild(p);
+  G.round = 4; en.nextRound(G, { place: 'pass', task: 'survive', gift: null, v: 0 });
+  gates.push({ seed, boss, way, weapon, damage, leech: n % 2 * 60, round: playRound(G, p, way, hand) });
+}
+fs.writeFileSync(path.join(root, 'Tests/Golden/gates.json'), '[\n' + gates.map(c => JSON.stringify(c)).join(',\n') + '\n]\n');
+console.log(Object.entries(had).filter(q => GATE_.includes(q[0].split(' ')[0])).map(q => q.join(':')).join('  '));

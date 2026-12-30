@@ -167,7 +167,7 @@ namespace Suret.Core
         {
             var x = Geometry.Clamp(Hero.X + (_rng.Next() - .5) * spreadX, 20, Arena.Width - 20);
             var y = Geometry.Clamp(Hero.Y + (_rng.Next() - .5) * spreadY, 20, Arena.Height - 20);
-            _rocks.Add(new FallingRock { X = x, Y = y, Radius = 25, TimeLeft = FallingRock.Falls, Damage = 10 + 1.5 * Round });
+            _rocks.Add(new FallingRock { X = x, Y = y, Radius = 25, TimeLeft = FallingRock.Falls, Damage = 10 + 1.5 * Round, HitsFoes = true });
         }
 
         private void OpenTheDen(double dt)

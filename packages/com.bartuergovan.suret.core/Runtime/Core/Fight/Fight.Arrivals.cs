@@ -18,7 +18,7 @@ namespace Suret.Core
 
         private void SendFoes(double dt)
         {
-            _foesDue += FoesPerSecond() * dt;
+            _foesDue += FoesPerSecond() * (IsBossRound ? CrowdBesideBoss : 1) * dt;
             while (_foesDue >= 1)
             {
                 _foesDue--;
@@ -81,13 +81,14 @@ namespace Suret.Core
         /// <summary>One or two planned attacks in a round, so the steady stream is broken by a real scare.</summary>
         private void PlanAttack()
         {
-            if (Time <= _attackAt || Time >= Length - 10) return;
+            if (IsBossRound || Time <= _attackAt || Time >= Length - 10) return;
             _attackAt += 21;
             var plans = new List<(string How, string Kind, int Count)> { ("ring", "goblin", 5 + Round) };
             if (Round >= 3) plans.Add(("flank", "wolf", 4 + Round / 4));
             else if (Round >= 2) plans.Add(("side", "wolf", 3 + Round / 2));
             if (Round >= 4) plans.Add(("side", "bomber", 2 + Round / 4));
             if (Round >= 3) plans.Add(("side", "archer", 2 + Round / 4));
+            if (Round >= 5) plans.Add(("side", "ram", 2 + Round / 8));
             var (how, kind, count) = plans[_rng.Below(plans.Count)];
 
             var (x, y) = PlaceAtTheEdge();
@@ -176,8 +177,8 @@ namespace Suret.Core
                 else if (kind == "orc" && Round >= 4 && trick < .35) foe.Rages = true;
             }
 
-            foe.Champion = foe.Prey || Round >= 4 && !foe.IsTotem && kind != "bomber" && !foe.Small && !foe.Splits && _rng.Next() < .03;
-            var armored = Round >= 3 && !foe.IsTotem ? _rng.Next() : 1;
+            foe.Champion = foe.Prey || Round >= 4 && !foe.IsTotem && !foe.IsBoss && kind != "bomber" && !foe.Small && !foe.Splits && _rng.Next() < .03;
+            var armored = Round >= 3 && !foe.IsTotem && !foe.IsBoss ? _rng.Next() : 1;
             var odds = .035 * (Round - 1);
             if (armored < odds) foe.Steel = 30;
             else if (armored < odds * 2) foe.Seal = 30;
@@ -196,13 +197,16 @@ namespace Suret.Core
                 foe.Radius *= 1.35;
                 gold = gold * 3 + 5;
             }
-            foe.MaxHp = foe.Hp = hp * ((1.15 + .6 * (Round - 1) + .5 * (Round - 1) * (Round - 1)) * CrowdScale.At(_rules.CrowdScale.Health, Round));
+            foe.MaxHp = foe.Hp = foe.IsBoss ? hp : hp * ((1.15 + .6 * (Round - 1) + .5 * (Round - 1) * (Round - 1)) * CrowdScale.At(_rules.CrowdScale.Health, Round));
             foe.Speed = speed * (1 + .018 * (Round - 1)) * (.9 + _rng.Next() * .2);   // nobody walks in step
-            foe.Damage = damage * (1 + .225 * (Round - 1)) * CrowdScale.At(_rules.CrowdScale.Damage, Round);
+            foe.Damage = damage * (1 + .225 * (Round - 1)) * (foe.IsBoss ? 1 : CrowdScale.At(_rules.CrowdScale.Damage, Round));
             foe.Gold = gold;
             if (def.ShootsEvery > 0) foe.ShootIn = def.ShootsEvery * (.5 + _rng.Next() * .5);
             foe.HuntsTheFire = _climb.Road.Task == "guard" && _rng.Next() < .35;
             _foes.Add(foe);
+            if (!foe.IsBoss) return;
+            foe.ClubIn = ClubEvery;
+            Boss = foe;
         }
     }
 }

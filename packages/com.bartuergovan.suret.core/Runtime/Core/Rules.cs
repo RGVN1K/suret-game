@@ -134,6 +134,7 @@ namespace Suret.Core
         public int Gold { get; set; }
         /// <summary>Seconds between two shots. 0: it does not shoot.</summary>
         public double ShootsEvery { get; set; }
+        public bool Boss { get; set; }
         /// <summary>Percent of a kind of damage it shrugs off. Below zero it takes more.</summary>
         public Dictionary<string, double> Guard { get; set; } = new Dictionary<string, double>();
     }
@@ -231,6 +232,17 @@ namespace Suret.Core
         public Dictionary<string, double> Likes { get; set; } = new Dictionary<string, double>();
     }
 
+    /// <summary>One of those who hold the gate.</summary>
+    public sealed class BossDef
+    {
+        public string Id { get; set; } = "";
+        public LocalizedText Name { get; set; } = new LocalizedText();
+        public LocalizedText Tip { get; set; } = new LocalizedText();
+        public LocalizedText Place { get; set; } = new LocalizedText();
+        public LocalizedText Story { get; set; } = new LocalizedText();
+        public ArenaDef Arena { get; set; } = new ArenaDef();
+    }
+
     public sealed class ElementDef
     {
         public string Id { get; set; } = "";
@@ -279,6 +291,7 @@ namespace Suret.Core
         /// <summary>Places that can come at each stop, the first one first.</summary>
         public List<List<string>> Roads { get; set; } = new List<List<string>>();
         public Dictionary<string, PlaceDef> Places { get; set; } = new Dictionary<string, PlaceDef>();
+        public List<BossDef> GateBosses { get; set; } = new List<BossDef>();
         public List<ElementDef> Elements { get; set; } = new List<ElementDef>();
         /// <summary>Chance that a weapon or a ring carries an element, by rarity.</summary>
         public List<double> WeaponElementOdds { get; set; } = new List<double>();
@@ -310,6 +323,7 @@ namespace Suret.Core
             return _itemsById[id];
         }
 
+        public BossDef GateBoss(string id) => GateBosses.Find(boss => boss.Id == id) ?? throw new KeyNotFoundException(id);
         public ElementDef Element(string id) => Elements.Find(element => element.Id == id) ?? throw new KeyNotFoundException(id);
     }
 }

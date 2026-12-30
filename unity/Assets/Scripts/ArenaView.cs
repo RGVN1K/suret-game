@@ -15,7 +15,7 @@ namespace Suret.Game
         public void Show(Fight fight)
         {
             var road = fight.Climb.Road;
-            var name = "Art/" + road.Place + road.Variant + "_";
+            var name = Stage.PlaceOf(fight.Climb);
             Stage.NewSprite("Ground", transform, Stage.Ground, Whole(name + "ground"));
             Stage.NewSprite("Frame", transform, Stage.Overlay, Whole(name + "frame"));
 
@@ -65,8 +65,10 @@ namespace Suret.Game
             Bar(Stage.Width, 0, line, Stage.Height, gold, Stage.Border + 1);
         }
 
-        public void Draw(HeroBody hero, float time)
+        public void Draw(Fight fight, float time)
         {
+            var hero = fight.Hero;
+            if (fight.IsBossRound) HideTheCrushed(fight.Arena);
             // A big house turns half transparent while the hero is behind it, so he is never lost.
             foreach (var (def, renderer) in _props)
             {
@@ -79,6 +81,17 @@ namespace Suret.Game
                 var way = Mathf.Repeat(i * 71.3f + time * (9 + i % 5 * 4), Stage.Height);
                 var y = _rises ? Stage.Height - way : way;
                 _leaves[i].transform.localPosition = Stage.At(x, y);
+            }
+        }
+
+        /// <summary>A rock a boss walked through is gone from the picture too.</summary>
+        private void HideTheCrushed(Arena arena)
+        {
+            foreach (var solid in arena.Def.Solids)
+            {
+                if (arena.Solids.Contains(solid)) continue;
+                foreach (var (def, renderer) in _props)
+                    if (solid.X > def.X && solid.X < def.X + def.Width && solid.Y > def.Y && solid.Y < def.Y + def.Height) renderer.enabled = false;
             }
         }
 

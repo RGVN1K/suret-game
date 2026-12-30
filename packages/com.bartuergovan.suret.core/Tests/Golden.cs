@@ -197,8 +197,19 @@ namespace Suret.Tests
         public string Way { get; set; } = "";
         public string Weapon { get; set; } = "";
         public double ExtraHealth { get; set; }
+        public string Boss { get; set; } = "";
         public List<int> TalkAt { get; set; } = new List<int>();
         public List<ClimbRound> Rounds { get; set; } = new List<ClimbRound>();
         public bool Lost { get; set; }
+    }
+
+    internal sealed class GateCase
+    {
+        public int Seed { get; set; }
+        public string Boss { get; set; } = "";
+        public string Weapon { get; set; } = "";
+        public double Damage { get; set; }
+        public double Leech { get; set; }
+        public ClimbRound Round { get; set; } = new ClimbRound();
     }
 }

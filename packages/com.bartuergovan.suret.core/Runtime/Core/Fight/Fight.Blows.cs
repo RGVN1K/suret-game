@@ -239,7 +239,7 @@ namespace Suret.Core
             }
         }
 
-        private static void Stun(FoeBody foe, double seconds) => foe.StunFor = Math.Max(foe.StunFor, seconds);
+        private static void Stun(FoeBody foe, double seconds) => foe.StunFor = Math.Max(foe.StunFor, foe.IsBoss ? seconds * .3 : seconds);
 
         /// <summary>Freezing and shocking wear off: for a while after one, the next does nothing.</summary>
         private bool Numb(FoeBody foe, double seconds)
@@ -260,6 +260,17 @@ namespace Suret.Core
             damage *= 1 - Armor.Stops(foe, blow, mods);
             var struck = push != 0;
             if (blow == "crush" && struck) foe.Dent = Math.Min(30, foe.Dent + 6);
+            if (foe.Kind == "shield" && struck && foe.StunFor <= 0 && Math.Cos(angle - foe.LooksAt) < -.35)
+            {
+                damage *= .3;   // right on the shield: go around it
+                push *= .4;
+            }
+            if (foe.IsStone)
+            {
+                damage *= .4;
+                push *= .01;
+            }
+            if (foe.OpenFor > 0) damage *= OpenBonus;
             if (foe.GlowFor > 0) damage *= 1 + foe.GlowPower;
             if (blow == "crush" && struck && _rng.Next() < .2) Numb(foe, .4);
             if (blow == "crush") push *= 1.4;
@@ -268,8 +279,8 @@ namespace Suret.Core
             if (critical) damage *= (blow == "stab" ? 2.5 : 2) + Math.Max(0, Now.Critical - 1) + mods["critDmg"];
             foe.Hp -= damage;
             if (struck && foe.Alive) CarryElements(foe, damage);
-            if (struck && mods.Has("execute") && foe.Hp < foe.MaxHp * mods["execute"]) foe.Hp = 0;
-            if (struck && !foe.IsTotem)
+            if (struck && mods.Has("execute") && !foe.IsBoss && foe.Hp < foe.MaxHp * mods["execute"]) foe.Hp = 0;
+            if (struck && !foe.IsTotem && !foe.IsBoss)
             {
                 foe.PushX += Math.Cos(angle) * push / (foe.Radius / 6);
                 foe.PushY += Math.Sin(angle) * push / (foe.Radius / 6);
@@ -281,7 +292,7 @@ namespace Suret.Core
         private void Bury(FoeBody foe)
         {
             var mods = _loadout.Mods;
-            if (!foe.IsTotem) TellTheGhouls(foe);
+            if (!foe.IsTotem && !foe.IsBoss) TellTheGhouls(foe);
             _climb.Kills++;
             _happenings.Add(new Happening { Kind = HappeningKind.FoeDied, X = foe.X, Y = foe.Y, Foe = foe });
             if (foe.Splits)
@@ -294,7 +305,7 @@ namespace Suret.Core
                 _later.Add(new Later { TimeLeft = .1, Kind = LaterKind.Blast, X = foe.X, Y = foe.Y, Radius = 34, Damage = (8 + 6 * Round) * mods["corpse"], Blow = _loadout.Blow });
             if (!Hero.Dead)
             {
-                if (mods.Has("leech")) Heal(mods["leech"]);
+                if (mods.Has("leech")) Drink(mods["leech"]);
                 if (mods.Has("killRush"))
                 {
                     Hero.KillRushFor = 2.5;

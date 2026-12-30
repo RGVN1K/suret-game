@@ -6,7 +6,7 @@ using Suret.Core;
 namespace Suret.Tests
 {
     /// <summary>
-    /// A bot climbed the mountain of the web game 60 times: up to four rounds each, with the shops, the roads and the strangers
+    /// A bot climbed the mountain of the web game 60 times: up to five rounds each, the last one with a boss, with the shops, the roads and the strangers
     /// between them. The same hands in C# must live through the same climbs, down to the dice.
     /// </summary>
     public class ClimbTests
@@ -15,6 +15,8 @@ namespace Suret.Tests
 
         // sin and cos may differ in the last digit between JavaScript, .NET and Mono, and a climb adds up 10000 steps of that.
         private const double Tolerance = 1e-6;
+        // At the gate 90 seconds pass in one fight, with a crowd that pushes each other all the time.
+        private const double LongFightTolerance = 1e-4;
 
         [Test]
         public void Every_climb_goes_as_in_the_web_game()
@@ -22,12 +24,28 @@ namespace Suret.Tests
             foreach (var expected in Golden.Read<ClimbCase>("climbs.json")) Replay(expected);
         }
 
+        [Test]
+        public void Every_boss_at_the_gate_fights_as_in_the_web_game()
+        {
+            foreach (var expected in Golden.Read<GateCase>("gates.json"))
+            {
+                var knight = new Loadout(_rules, "knight") { WeaponId = expected.Weapon };
+                knight.Blessings.Add("hp", 900);
+                knight.Blessings.Add("dmg", expected.Damage);
+                if (expected.Leech > 0) knight.Blessings.Add("leech", expected.Leech);
+                knight.Rebuild();
+                var climb = new Climb(_rules, knight, expected.Seed, Array.Empty<int>(), expected.Boss);
+                climb.Climbs(new RoadChoice { Place = "pass", Variant = 0 }, Climb.GateStop);
+                Fight(climb, expected.Round, expected.Boss + " " + expected.Seed + ": ", LongFightTolerance);
+            }
+        }
+
         private void Replay(ClimbCase expected)
         {
             var knight = new Loadout(_rules, "knight") { WeaponId = expected.Weapon };
             knight.Blessings.Add("hp", expected.ExtraHealth);
             knight.Rebuild();
-            var climb = new Climb(_rules, knight, expected.Seed, expected.TalkAt);
+            var climb = new Climb(_rules, knight, expected.Seed, expected.TalkAt, expected.Boss);
             foreach (var round in expected.Rounds)
             {
                 var name = "climb " + expected.Seed + " (" + expected.Way + ", " + expected.Weapon + ") round " + round.Round + " in " + climb.Road.Place + ", " + climb.Road.Task + ": ";
@@ -49,7 +67,7 @@ namespace Suret.Tests
             }
         }
 
-        private static void Fight(Climb climb, ClimbRound round, string name)
+        private static void Fight(Climb climb, ClimbRound round, string name, double tolerance = Tolerance)
         {
             var fight = climb.StartFight();
             var frames = round.Frames.ToDictionary(f => f.Step);
@@ -58,7 +76,7 @@ namespace Suret.Tests
                 var hands = round.Inputs[step / ClimbRound.StepsPerInput];
                 var pressed = step % ClimbRound.StepsPerInput == 0;   // buttons are pressed once, walking goes on
                 fight.Step(new FightInput { X = hands[0]!.Value, Y = hands[1]!.Value, Aim = hands[2], Skill = pressed && hands[3] == 1, Dash = pressed && hands[4] == 1 });
-                if (frames.TryGetValue(step + 1, out var frame)) CompareFight(frame, fight, name + "step " + frame.Step + " ");
+                if (frames.TryGetValue(step + 1, out var frame)) CompareFight(frame, fight, name + "step " + frame.Step + " ", tolerance);
             }
         }
 
@@ -76,24 +94,24 @@ namespace Suret.Tests
             }
         }
 
-        private static void CompareFight(ClimbFrame expected, Fight fight, string when)
+        private static void CompareFight(ClimbFrame expected, Fight fight, string when, double tolerance)
         {
             var hero = fight.Hero;
             Assert.That(fight.Climb.Kills, Is.EqualTo(expected.Kills), when + "kills");
             Assert.That(fight.Foes.Count, Is.EqualTo(expected.Foes), when + "foes");
             Assert.That(fight.Goal.Have, Is.EqualTo(expected.Have), when + "goal");
             Assert.That(hero.Face, Is.EqualTo(expected.Face), when + "face");
-            Same(expected.X, hero.X, when + "x");
-            Same(expected.Y, hero.Y, when + "y");
-            Same(expected.Hp, hero.Hp, when + "health");
-            Same(expected.Vigil, hero.Vigil, when + "watch");
-            Same(expected.Shell, hero.Shell, when + "shell");
-            Same(expected.FoeX, fight.Foes.Sum(f => f.X), when + "where the foes are");
-            Same(expected.FoeHp, fight.Foes.Sum(f => f.Hp), when + "health of the foes");
+            Same(expected.X, hero.X, when + "x", tolerance);
+            Same(expected.Y, hero.Y, when + "y", tolerance);
+            Same(expected.Hp, hero.Hp, when + "health", tolerance);
+            Same(expected.Vigil, hero.Vigil, when + "watch", tolerance);
+            Same(expected.Shell, hero.Shell, when + "shell", tolerance);
+            Same(expected.FoeX, fight.Foes.Sum(f => f.X), when + "where the foes are", tolerance);
+            Same(expected.FoeHp, fight.Foes.Sum(f => f.Hp), when + "health of the foes", tolerance);
             Assert.That(fight.Coins.Count, Is.EqualTo(expected.Coins), when + "coins");
             Assert.That(fight.Shots.Count + fight.FoeShots.Count, Is.EqualTo(expected.Shots), when + "shots");
             if (fight.Phase != FightPhase.Fighting) return;   // the last frame is taken after the round was paid out
-            Same(expected.Gold, fight.Climb.Gold, when + "gold");
+            Same(expected.Gold, fight.Climb.Gold, when + "gold", tolerance);
             Assert.That(fight.Goal.Done, Is.EqualTo(expected.Done), when + "goal done");
         }
 
@@ -135,7 +153,8 @@ namespace Suret.Tests
             Assert.That(climb.Souls, Is.EqualTo(expected.Souls), when + "souls");
         }
 
-        private static void Same(double expected, double actual, string what) => Assert.That(actual, Is.EqualTo(expected).Within(Tolerance), what);
+        private static void Same(double expected, double actual, string what, double tolerance = Tolerance) =>
+            Assert.That(actual, Is.EqualTo(expected).Within(tolerance), what);
 
         [Test]
         public void The_same_seed_plays_the_same_fight_twice()

@@ -46,6 +46,7 @@ namespace Suret.Core
                 if (distance == 0) distance = 1;
                 var intent = new Intent { X = (targetX - foe.X) / distance, Y = (targetY - foe.Y) / distance, Speed = SpeedOf(foe) };
 
+                if (foe.Kind == "shield") TurnShield(foe, intent, dt);
                 switch (foe.Kind)
                 {
                     case "bomber":
@@ -54,8 +55,10 @@ namespace Suret.Core
                         break;
                     case "archer": DrawBow(foe, ref intent, distance, !toFire, dt); break;
                     case "ram": AimCharge(foe, intent, distance, dt); break;
+                    case "gargoyle": TurnToStone(foe, ref intent, distance, dt); break;
                     case "wraith" when distance < 120: intent.Speed *= distance < 95 ? -.6 : 0; break;   // keeps its distance
                 }
+                ScorchFoe(foe, dt);
                 ShootAt(foe, intent, distance, dt);
                 if (foe.Kind == "wolf" && foe.RushFor <= 0 && foe.WaitFor <= 0) Crouch(foe, distance, dt);
                 if (foe.Rages && foe.Hp < foe.MaxHp * .45) intent.Speed *= 1.75;
@@ -66,6 +69,8 @@ namespace Suret.Core
                     intent.Toward(foe, Geometry.Clamp(targetX + Math.Cos(angle) * 74, 8, Arena.Width - 8), Geometry.Clamp(targetY + Math.Sin(angle) * 74, 8, Arena.Height - 8));
                 }
                 if (foe.Kind == "ghoul" && foe.StunFor <= 0) Feed(foe, ref intent, dt);
+
+                if (foe.IsBoss) intent.Speed *= LeadBoss(foe, intent, distance, dt);
 
                 if (foe.StunFor > 0)
                 {
@@ -79,8 +84,9 @@ namespace Suret.Core
                     intent.Speed = 0;
                     if (foe.WaitFor <= 0 && foe.Jumps) Leap(foe, intent);
                 }
-                Move(foe, intent, dt);
-                if (foe.Kind != "bomber" && AwayFromHero(foe.X, foe.Y) < foe.Radius + 6) HurtHero(foe.Damage, foe);
+                if (foe.IsBoss) MoveBoss(foe, intent, dt);
+                else Move(foe, intent, dt);
+                if (foe.Kind != "bomber" && !foe.IsStone && AwayFromHero(foe.X, foe.Y) < foe.Radius + 6) HurtHero(foe.Damage, foe);
             }
         }
 
@@ -123,6 +129,27 @@ namespace Suret.Core
             var fade = 1 - Math.Min(1, 8 * dt);
             foe.PushX *= fade;
             foe.PushY *= fade;
+        }
+
+        /// <summary>It turns slower than a hero can run around it.</summary>
+        private static void TurnShield(FoeBody foe, Intent intent, double dt)
+        {
+            if (foe.StunFor > 0) return;
+            var turn = Math.Atan2(intent.Y, intent.X) - foe.LooksAt;
+            turn = Math.Atan2(Math.Sin(turn), Math.Cos(turn));
+            foe.LooksAt += Geometry.Clamp(turn, -1.5 * dt, 1.5 * dt);
+        }
+
+        /// <summary>Stone while the hero faces it. Turning takes a moment, and that moment is the chance.</summary>
+        private void TurnToStone(FoeBody foe, ref Intent intent, double distance, double dt)
+        {
+            var faces = _aim ?? Math.Atan2(Hero.LastY, Hero.LastX == 0 ? 1 : Hero.LastX);
+            var seen = distance < 260 && Geometry.Turn(AngleFromHero(foe), faces) < .62;
+            foe.SeenFor = Geometry.Clamp(foe.SeenFor + (seen ? dt : -dt * 1.6), 0, .75);
+            foe.IsStone = foe.SeenFor > (foe.IsStone ? .15 : .45);
+            if (!foe.IsStone) return;
+            intent.Speed = 0;
+            foe.PushX = foe.PushY = 0;
         }
 
         private void CallGoblins(FoeBody totem, double dt)

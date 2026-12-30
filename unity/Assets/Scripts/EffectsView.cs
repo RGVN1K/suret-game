@@ -82,6 +82,16 @@ namespace Suret.Game
                     Burst(_disc, what.X, what.Y, new Color32(150, 134, 116, 230), .3f, .3f, (float)what.Value / 40, time);
                     ShakeFor(.2f);
                     break;
+                case HappeningKind.BossCalled:
+                case HappeningKind.BossEnraged:
+                    Burst(_ring, what.X, what.Y, red, .6f, .3f, 2.6f, time);
+                    ShakeFor(.4f);
+                    break;
+                case HappeningKind.WeakSpotOpen: Burst(_ring, what.X, what.Y, gold, .4f, .3f, 1.4f, time); break;
+                case HappeningKind.WallHit:
+                    Burst(_disc, what.X, what.Y, new Color32(150, 134, 116, 230), .3f, .3f, (float)what.Value / 40, time);
+                    ShakeFor(.35f);
+                    break;
                 case HappeningKind.Fed: Burst(_ring, what.X, what.Y, green, .5f, .1f, .5f, time); break;
                 case HappeningKind.StoneLit: Burst(_ring, what.X, what.Y, new Color32(150, 230, 240, 255), .5f, .2f, 1.75f, time); break;
                 case HappeningKind.GoalDone: Burst(_ring, what.X, what.Y, gold, .6f, .2f, 1.5f, time); break;

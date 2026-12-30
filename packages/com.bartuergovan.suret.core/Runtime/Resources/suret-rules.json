@@ -1739,6 +1739,105 @@
     "poison": 60,
     "crush": -40
    }
+  },
+  "shield": {
+   "hp": 62,
+   "speed": 20,
+   "damage": 18,
+   "radius": 9,
+   "gold": 5,
+   "shootsEvery": 0,
+   "guard": {
+    "arm": 40,
+    "mag": 15,
+    "thunder": -40,
+    "earth": -35,
+    "crush": -30
+   }
+  },
+  "gargoyle": {
+   "hp": 56,
+   "speed": 54,
+   "damage": 15,
+   "radius": 11,
+   "gold": 5,
+   "shootsEvery": 0,
+   "guard": {
+    "arm": 35,
+    "mag": 10,
+    "bleed": 70,
+    "poison": 60,
+    "crush": -45,
+    "thunder": -25
+   }
+  },
+  "spider": {
+   "hp": 14,
+   "speed": 52,
+   "damage": 7,
+   "radius": 6,
+   "gold": 1,
+   "shootsEvery": 0,
+   "guard": {
+    "poison": 50,
+    "fire": -35,
+    "crush": -25,
+    "reap": -20
+   }
+  },
+  "troll": {
+   "hp": 6000,
+   "speed": 35,
+   "damage": 30,
+   "radius": 23,
+   "gold": 35,
+   "shootsEvery": 0,
+   "guard": {
+    "arm": 30,
+    "mag": 20,
+    "earth": 40,
+    "fire": -40,
+    "thunder": -35,
+    "crush": -35
+   },
+   "boss": true
+  },
+  "weaver": {
+   "hp": 6200,
+   "speed": 39,
+   "damage": 28,
+   "radius": 24,
+   "gold": 35,
+   "shootsEvery": 0,
+   "guard": {
+    "arm": 18,
+    "mag": 18,
+    "poison": 60,
+    "dark": 30,
+    "fire": -40,
+    "crush": -30,
+    "light": -25
+   },
+   "boss": true
+  },
+  "bull": {
+   "hp": 5000,
+   "speed": 33,
+   "damage": 36,
+   "radius": 24,
+   "gold": 35,
+   "shootsEvery": 0,
+   "guard": {
+    "arm": 40,
+    "mag": 5,
+    "bleed": 35,
+    "poison": 35,
+    "fire": 35,
+    "thunder": -45,
+    "water": -35,
+    "crush": -30
+   },
+   "boss": true
   }
  },
  "crowd": [
@@ -1773,6 +1872,18 @@
    "growth": 0.12
   },
   {
+   "kind": "shield",
+   "fromRound": 5,
+   "base": 1.2,
+   "growth": 0
+  },
+  {
+   "kind": "spider",
+   "fromRound": 3,
+   "base": 2,
+   "growth": 0
+  },
+  {
    "kind": "archer",
    "fromRound": 2,
    "base": 1.1,
@@ -1788,6 +1899,12 @@
    "kind": "ram",
    "fromRound": 4,
    "base": 0.7,
+   "growth": 0
+  },
+  {
+   "kind": "gargoyle",
+   "fromRound": 5,
+   "base": 0.55,
    "growth": 0
   }
  ],
@@ -1828,6 +1945,15 @@
    "ruins",
    "glacier",
    "circle"
+  ],
+  [
+   "pass"
+  ],
+  [
+   "glacier",
+   "ruins",
+   "mine",
+   "circle"
   ]
  ],
  "places": {
@@ -1844,7 +1970,9 @@
     "en": "The village at the foot of the mountain burned in one night. The old woman who survived points to the summit: \"The fire came down from there.\"",
     "tr": "Dağın eteğindeki köy bir gecede yandı. Hayatta kalan yaşlı kadın zirveyi gösteriyor: \"Ateş oradan indi.\""
    },
-   "likes": {}
+   "likes": {
+    "spider": 0
+   }
   },
   "forest": {
    "name": {
@@ -1862,7 +1990,8 @@
    "likes": {
     "goblin": 0.8,
     "wolf": 2.4,
-    "archer": 2.4
+    "archer": 2.4,
+    "spider": 0
    }
   },
   "mine": {
@@ -1879,7 +2008,8 @@
     "tr": "Cüceler bu madeni acele terk etmiş. Lambalar hâlâ yanıyor, aşağıdan kazma sesi geliyor."
    },
    "likes": {
-    "bomber": 1.8
+    "bomber": 1.8,
+    "spider": 0
    }
   },
   "ruins": {
@@ -1896,7 +2026,9 @@
     "tr": "Eskiler dağın sahibini burada mühürlemişti. Mühür kırılmış, bekçileri kara ruha dönmüş."
    },
    "likes": {
-    "wraith": 3
+    "wraith": 3,
+    "gargoyle": 2.6,
+    "spider": 0
    }
   },
   "circle": {
@@ -1915,7 +2047,8 @@
    "likes": {
     "goblin": 0.8,
     "wolf": 1.2,
-    "wraith": 2
+    "wraith": 2,
+    "spider": 0
    }
   },
   "glacier": {
@@ -1934,7 +2067,25 @@
    "likes": {
     "wolf": 1.6,
     "orc": 1.4,
-    "ram": 3.2
+    "ram": 3.2,
+    "spider": 0
+   }
+  },
+  "pass": {
+   "name": {
+    "en": "Troll pass",
+    "tr": "Trol geçidi"
+   },
+   "danger": {
+    "en": "Stone Troll",
+    "tr": "Taş Trol"
+   },
+   "story": {
+    "en": "There is a hill in the middle of the pass. The hill is breathing.",
+    "tr": "Geçidin ortasında bir tepe var. Tepe nefes alıyor."
+   },
+   "likes": {
+    "spider": 0
    }
   }
  },
@@ -6392,6 +6543,311 @@
    }
   ]
  },
+ "gateBosses": [
+  {
+   "id": "troll",
+   "name": {
+    "en": "Stone Troll",
+    "tr": "Taş Trol"
+   },
+   "tip": {
+    "en": "Strike when its club is stuck in the ground",
+    "tr": "Sopası yere saplanınca vur"
+   },
+   "place": {
+    "en": "Troll pass",
+    "tr": "Trol geçidi"
+   },
+   "story": {
+    "en": "There is a hill in the middle of the pass. The hill is breathing.",
+    "tr": "Geçidin ortasında bir tepe var. Tepe nefes alıyor."
+   },
+   "arena": {
+    "name": {
+     "en": "Troll pass",
+     "tr": "Trol geçidi"
+    },
+    "tip": {
+     "en": "",
+     "tr": ""
+    },
+    "solids": [
+     {
+      "x": 134,
+      "y": 123,
+      "radius": 13
+     },
+     {
+      "x": 521,
+      "y": 121,
+      "radius": 13
+     },
+     {
+      "x": 146,
+      "y": 274,
+      "radius": 13
+     },
+     {
+      "x": 477,
+      "y": 286,
+      "radius": 13
+     }
+    ],
+    "props": [
+     {
+      "sheetX": 0,
+      "sheetY": 0,
+      "width": 38,
+      "height": 31,
+      "x": 504,
+      "y": 103,
+      "ground": 126
+     },
+     {
+      "sheetX": 39,
+      "sheetY": 0,
+      "width": 38,
+      "height": 30,
+      "x": 117,
+      "y": 106,
+      "ground": 128
+     },
+     {
+      "sheetX": 78,
+      "sheetY": 0,
+      "width": 38,
+      "height": 29,
+      "x": 129,
+      "y": 258,
+      "ground": 279
+     },
+     {
+      "sheetX": 117,
+      "sheetY": 0,
+      "width": 38,
+      "height": 30,
+      "x": 460,
+      "y": 269,
+      "ground": 291
+     }
+    ],
+    "pad": [
+     10,
+     24,
+     10,
+     10
+    ],
+    "path": null,
+    "wet": null,
+    "den": null,
+    "ring": null,
+    "leafColors": [],
+    "leaves": 0
+   }
+  },
+  {
+   "id": "weaver",
+   "name": {
+    "en": "The Weaver",
+    "tr": "Dokumacı"
+   },
+   "tip": {
+    "en": "When it leaps and falls, its belly opens",
+    "tr": "Sıçrayıp düşünce karnı açılır"
+   },
+   "place": {
+    "en": "Webbed pass",
+    "tr": "Ağlı geçit"
+   },
+   "story": {
+    "en": "The pass is all white, but it isn't snow. The threads tremble as you come closer.",
+    "tr": "Geçit bembeyaz, ama kar değil. İpler, sen yaklaştıkça titriyor."
+   },
+   "arena": {
+    "name": {
+     "en": "Webbed pass",
+     "tr": "Ağlı geçit"
+    },
+    "tip": {
+     "en": "",
+     "tr": ""
+    },
+    "solids": [
+     {
+      "x": 127,
+      "y": 124,
+      "radius": 13
+     },
+     {
+      "x": 503,
+      "y": 114,
+      "radius": 13
+     },
+     {
+      "x": 140,
+      "y": 292,
+      "radius": 13
+     },
+     {
+      "x": 477,
+      "y": 285,
+      "radius": 13
+     }
+    ],
+    "props": [
+     {
+      "sheetX": 0,
+      "sheetY": 0,
+      "width": 38,
+      "height": 30,
+      "x": 486,
+      "y": 97,
+      "ground": 119
+     },
+     {
+      "sheetX": 39,
+      "sheetY": 0,
+      "width": 38,
+      "height": 30,
+      "x": 110,
+      "y": 107,
+      "ground": 129
+     },
+     {
+      "sheetX": 78,
+      "sheetY": 0,
+      "width": 38,
+      "height": 30,
+      "x": 460,
+      "y": 268,
+      "ground": 290
+     },
+     {
+      "sheetX": 117,
+      "sheetY": 0,
+      "width": 38,
+      "height": 32,
+      "x": 123,
+      "y": 273,
+      "ground": 297
+     }
+    ],
+    "pad": [
+     10,
+     24,
+     10,
+     10
+    ],
+    "path": null,
+    "wet": null,
+    "den": null,
+    "ring": null,
+    "leafColors": [],
+    "leaves": 0
+   }
+  },
+  {
+   "id": "bull",
+   "name": {
+    "en": "Iron Bull",
+    "tr": "Demir Boğa"
+   },
+   "tip": {
+    "en": "When it hits a wall, its furnace opens",
+    "tr": "Duvara çarpınca ocağı açılır"
+   },
+   "place": {
+    "en": "Dwarven gate",
+    "tr": "Cüce kapısı"
+   },
+   "story": {
+    "en": "The dwarves built a guard for the gate, then left. No one told the guard they were gone.",
+    "tr": "Cüceler kapıya bir bekçi yapmış, sonra gitmiş. Bekçiye kimse gittiklerini söylememiş."
+   },
+   "arena": {
+    "name": {
+     "en": "Dwarven gate",
+     "tr": "Cüce kapısı"
+    },
+    "tip": {
+     "en": "",
+     "tr": ""
+    },
+    "solids": [
+     {
+      "x": 131,
+      "y": 120,
+      "radius": 13
+     },
+     {
+      "x": 523,
+      "y": 109,
+      "radius": 13
+     },
+     {
+      "x": 164,
+      "y": 280,
+      "radius": 13
+     },
+     {
+      "x": 487,
+      "y": 292,
+      "radius": 13
+     }
+    ],
+    "props": [
+     {
+      "sheetX": 0,
+      "sheetY": 0,
+      "width": 38,
+      "height": 31,
+      "x": 506,
+      "y": 91,
+      "ground": 114
+     },
+     {
+      "sheetX": 39,
+      "sheetY": 0,
+      "width": 38,
+      "height": 30,
+      "x": 114,
+      "y": 103,
+      "ground": 125
+     },
+     {
+      "sheetX": 78,
+      "sheetY": 0,
+      "width": 38,
+      "height": 30,
+      "x": 147,
+      "y": 263,
+      "ground": 285
+     },
+     {
+      "sheetX": 117,
+      "sheetY": 0,
+      "width": 38,
+      "height": 30,
+      "x": 470,
+      "y": 275,
+      "ground": 297
+     }
+    ],
+    "pad": [
+     10,
+     24,
+     10,
+     10
+    ],
+    "path": null,
+    "wet": null,
+    "den": null,
+    "ring": null,
+    "leafColors": [],
+    "leaves": 0
+   }
+  }
+ ],
  "elements": [
   {
    "id": "fire",
