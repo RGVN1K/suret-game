@@ -18,6 +18,9 @@ namespace Suret.Core
         private const double LowestMaxHp = 20;
         private const double MagnetReach = 34;
 
+        /// <summary>Health does not depend on the moment, so it can be asked without one.</summary>
+        public static double MaxHpOf(Loadout loadout) => Math.Max(LowestMaxHp, BaseHp(loadout));
+
         public static Stats Of(Loadout loadout, Condition now)
         {
             var hero = loadout.Hero;

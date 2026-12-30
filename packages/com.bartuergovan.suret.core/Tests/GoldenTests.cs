@@ -25,6 +25,13 @@ namespace Suret.Tests
         }
 
         [Test]
+        public void Weapons_do_as_well_against_each_crowd()
+        {
+            foreach (var expected in Golden.Read<EffectCase>("effects.json"))
+                Same(expected.Effect, Armor.EffectAt(_rules, expected.Place, expected.Round, expected.Blow), expected.Blow + " in " + expected.Place + " " + expected.Round);
+        }
+
+        [Test]
         public void Powers_add_up_to_the_same_totals()
         {
             var number = 0;

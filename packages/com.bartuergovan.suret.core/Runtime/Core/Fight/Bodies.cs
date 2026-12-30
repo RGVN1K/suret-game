@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace Suret.Core
 {
     /// <summary>What the player asks for in one step. It does not matter if it came from a keyboard, a finger or a test.</summary>
@@ -24,8 +26,10 @@ namespace Suret.Core
 
     public sealed class HeroBody
     {
-        public double X, Y;
+        public double X = Arena.Width / 2, Y = Arena.Height / 2;
         public double Hp;
+        /// <summary>A shield of light on top of the health. It breaks first.</summary>
+        public double Shell;
         public double AimAngle;
         /// <summary>1 looks right, -1 looks left.</summary>
         public int Face = 1;
@@ -55,6 +59,32 @@ namespace Suret.Core
         internal int Slashes;
         internal bool CarriesPost;
         internal double VelocityX, VelocityY;
+        internal double KillRushFor;
+        internal int KillRush;
+        internal double UnhurtFor;
+        internal double SwallowIn;
+        internal double Spin;
+        internal double BellIn = 3;
+        internal double QuakeAgainAt;
+        /// <summary>Gold as it was at the last step. Greed counts with this one.</summary>
+        internal double Purse;
+
+        /// <summary>A new round. What is not named here, like the rest of a step or the shield, goes on from where it was.</summary>
+        internal void StartRound()
+        {
+            X = Arena.Width / 2;
+            Y = Arena.Height / 2;
+            QuakeAgainAt = 0;
+            Dash = null;
+            SafeFor = .5;
+            SkillIn = 0;
+            Vigil = 0;
+            HasPost = false;
+            CarriesPost = false;
+            AttackIn = .3;
+            Dead = false;
+            Shell = 0;
+        }
     }
 
     public sealed class FoeBody
@@ -73,9 +103,72 @@ namespace Suret.Core
         public double Speed;
         public double Damage;
         public int Gold;
+
+        // What makes this one different from the others of its kind.
+        /// <summary>Bigger and much stronger, pays well.</summary>
+        public bool Champion;
+        /// <summary>One of the three wanted in a hunt.</summary>
+        public bool Prey;
+        public bool Small;
+        /// <summary>A fat goblin that bursts into two small ones.</summary>
+        public bool Splits;
+        /// <summary>A wolf of which only the eyes are seen.</summary>
+        public bool Ghost;
+        /// <summary>An orc that runs once it is badly wounded.</summary>
+        public bool Rages;
+        /// <summary>Percent of steel and of magic it stops on top of its own guard.</summary>
+        public double Steel, Seal;
+        internal bool HuntsTheFire;
+        /// <summary>Wolves of a ring keep this place around the hero until their turn comes.</summary>
+        internal double? Flank;
+
+        // What it is doing.
+        /// <summary>Stands still before a jump, a charge or an explosion.</summary>
+        public double WaitFor;
+        public double RushFor;
+        public double DrawFor;
+        public double FuseFor;
+        public double EatFor;
+        public double ShootIn;
+        public int Meals;
+        internal bool Jumps;
+        internal double RestFor;
+        internal double? NockIn;
+        internal double RushX, RushY;
+        internal double? ChargeX, ChargeY;
+        internal Meal? Smells;
+        internal double GnawIn;
+        internal double CallIn = 2;
+
+        // What the hero did to it.
+        public double StunFor;
+        public double FrozenFor;
+        public double SlowFor;
+        public double BurnFor;
+        public double BleedFor;
+        public double VenomFor;
+        public double WetFor;
+        public double GlowFor;
+        internal double BurnDamage, BurnTick;
+        internal double BleedDamage, BleedLeft, SoreTick;
+        internal double VenomPower, WetPower, GlowPower;
+        /// <summary>Armor broken off by crushing blows.</summary>
+        internal double Dent;
+        internal double NumbAgainAt, ReactAgainAt;
+        internal double FlailAgainAt, SkullAgainAt;
+
         /// <summary>Speed it was thrown with. Fades quickly.</summary>
         internal double PushX, PushY;
         internal int DashThatHit;
+
+        public bool IsTotem => Kind == "totem";
+        public bool Alive => Hp > 0;
+    }
+
+    /// <summary>A dead foe that a ghoul has smelled.</summary>
+    internal sealed class Meal
+    {
+        public double X, Y, TimeLeft;
     }
 
     /// <summary>A place on the ground where a foe is about to appear. The player sees it first.</summary>
@@ -84,6 +177,9 @@ namespace Suret.Core
         public string Kind = "";
         public double X, Y;
         public double TimeLeft;
+        internal bool Prey, Small;
+        internal double? Flank;
+        internal double RestFor;
     }
 
     public sealed class Coin
@@ -100,9 +196,54 @@ namespace Suret.Core
         public double TimeLeft;
     }
 
+    /// <summary>Something thrown. By the hero: goes through foes. By a foe: stops at the hero.</summary>
+    public sealed class Shot
+    {
+        public double X, Y;
+        public double SpeedX, SpeedY;
+        public double TimeLeft;
+        public double Damage;
+        internal int FoesLeft;
+        internal readonly List<FoeBody> Seen = new List<FoeBody>();
+    }
+
+    /// <summary>A line on the ground that shows where an arrow or a charge will go.</summary>
+    public sealed class WarningLine
+    {
+        public double X, Y, Angle, Length, Width;
+        public double TimeLeft, Lasts;
+        /// <summary>0 for a charge: there the foe itself does the harm.</summary>
+        public double Damage;
+        internal FoeBody By = null!;
+    }
+
+    /// <summary>A circle on the ground where something will fall.</summary>
+    public sealed class FallingRock
+    {
+        public double X, Y, Radius, TimeLeft, Damage;
+        public const double Falls = 1;
+    }
+
+    public sealed class Mud
+    {
+        public double X, Y, Radius, TimeLeft;
+    }
+
+    /// <summary>A ball or a skull that circles the hero.</summary>
+    public struct Orb
+    {
+        public double X, Y, Size;
+        public bool Skull;
+    }
+
     public enum FightPhase { Fighting, Won, Lost }
 
-    public enum HappeningKind { Swing, FoeHit, FoeDied, Blocked, HeroHurt, HeroDied, DashStarted, WatchFull, WatchLost, Surrounded, ChestAppeared, ChestGold, ChestHealing, ChestLightning, CoinTaken }
+    public enum HappeningKind
+    {
+        Swing, FoeHit, FoeDied, Blocked, HeroHurt, HeroDied, DashStarted, WatchFull, WatchLost,
+        AttackPlanned, ChestAppeared, ChestGold, ChestHealing, ChestLightning, CoinTaken,
+        Blast, Bolt, LineFired, RockLanded, Healed, Fed, Enraged, StoneLit, GoalDone, FireWentOut,
+    }
 
     /// <summary>
     /// Something the screen and the speakers may want to show. The rules only say that it happened;
@@ -112,12 +253,18 @@ namespace Suret.Core
     {
         public HappeningKind Kind;
         public double X, Y;
+        /// <summary>Where a bolt ends.</summary>
+        public double ToX, ToY;
         public double Angle;
-        /// <summary>Damage for a hit, reach for a swing.</summary>
+        /// <summary>Damage for a hit, reach for a swing, radius for a blast.</summary>
         public double Value;
         /// <summary>Half the width of a swing, in radians.</summary>
         public double HalfArc;
         public bool Critical;
+        /// <summary>The element or the way of the blow, for its color.</summary>
+        public string? Blow;
+        /// <summary>For a planned attack: ring, flank or side. The kind of foe is in <see cref="Blow"/>.</summary>
+        public string? Plan;
         public FoeBody? Foe;
     }
 }

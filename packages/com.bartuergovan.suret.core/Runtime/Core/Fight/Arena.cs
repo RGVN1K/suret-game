@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace Suret.Core
 {
@@ -16,15 +17,19 @@ namespace Suret.Core
         public Arena(ArenaDef def)
         {
             Def = def;
+            Solids = new List<Solid>(def.Solids);
             _path = def.Path == null ? null : Convert.FromBase64String(def.Path);
             _wet = def.Wet == null ? null : Convert.FromBase64String(def.Wet);
         }
 
         public ArenaDef Def { get; }
+        /// <summary>Houses and trees, and the rune stones a task may add.</summary>
+        public List<Solid> Solids { get; }
 
         // Feet are ten pixels below the middle of a body, and it is the feet that get wet.
         public bool IsPath(double x, double y) => Reads(_path, (int)x, (int)(y + 10));
         public bool IsWet(double x, double y) => Reads(_wet, (int)x, (int)(y + 10));
+        public bool IsWaterAt(double x, double y) => Reads(_wet, (int)x, (int)y);
 
         private static bool Reads(byte[]? mask, int x, int y)
         {
@@ -42,7 +47,7 @@ namespace Suret.Core
         /// </summary>
         public bool PushOut(ref double x, ref double y, double radius, out double normalX, out double normalY)
         {
-            foreach (var solid in Def.Solids)
+            foreach (var solid in Solids)
             {
                 var dx = x - solid.X;
                 var dy = y - solid.Y;
@@ -62,14 +67,47 @@ namespace Suret.Core
 
         public bool IsFree(double x, double y, double margin)
         {
-            foreach (var solid in Def.Solids)
+            foreach (var solid in Solids)
                 if (Geometry.Distance(solid.X, solid.Y, x, y) <= solid.Radius + margin) return false;
             return true;
+        }
+
+        /// <summary>Looks in a growing spiral for a free spot near the wanted one. Stays where it is if there is none.</summary>
+        public void MoveToFree(ref double x, ref double y, double margin)
+        {
+            for (var i = 0; i < 240 && !IsFree(x, y, margin); i++)
+            {
+                var angle = i * 2.4;
+                var way = 6 + i * .8;
+                var newX = Geometry.Clamp(x + Math.Cos(angle) * way, 40, Width - 40);
+                var newY = Geometry.Clamp(y + Math.Sin(angle) * way * .7, 70, Height - 50);
+                if (!IsFree(newX, newY, margin)) continue;
+                x = newX;
+                y = newY;
+                return;
+            }
+        }
+
+        /// <summary>How far something flies in this direction before a solid stops it.</summary>
+        public double Reach(double x, double y, double angle, double length)
+        {
+            var cos = Math.Cos(angle);
+            var sin = Math.Sin(angle);
+            foreach (var solid in Solids)
+            {
+                var ahead = (solid.X - x) * cos + (solid.Y - y) * sin;
+                var aside = Math.Abs(-(solid.X - x) * sin + (solid.Y - y) * cos);
+                if (ahead > 0 && aside < solid.Radius) length = Math.Min(length, Math.Max(12, ahead - solid.Radius * .5));
+            }
+            return length;
         }
     }
 
     public static class Geometry
     {
+        public static double Angle(double fromX, double fromY, double toX, double toY) => Math.Atan2(toY - fromY, toX - fromX);
+        /// <summary>The smaller way around between two angles, never below zero.</summary>
+        public static double Turn(double a, double b) => Math.Abs(Math.Atan2(Math.Sin(a - b), Math.Cos(a - b)));
         public static double Length(double x, double y) => Math.Sqrt(x * x + y * y);
         public static double Distance(double ax, double ay, double bx, double by) => Length(ax - bx, ay - by);
         public static double Clamp(double value, double low, double high) => value < low ? low : value > high ? high : value;

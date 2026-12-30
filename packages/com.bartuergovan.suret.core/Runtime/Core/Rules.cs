@@ -31,12 +31,21 @@ namespace Suret.Core
         public double Damage { get; set; }
         public double Cooldown { get; set; }
         public double Range { get; set; }
-        /// <summary>How the blow travels. "sweep" hits everyone in an arc; the other ways are not ported yet.</summary>
+        /// <summary>How the blow travels: "sweep" hits everyone in an arc, "bolt" jumps from foe to foe, "orbit" never stops circling. The other ways are not ported yet.</summary>
         public string How { get; set; } = "";
         /// <summary>Width of a sweep in degrees.</summary>
         public double Arc { get; set; }
         /// <summary>How hard it throws foes back. 0 means the usual push.</summary>
         public double Push { get; set; }
+        /// <summary>Radius of the ball of a flail.</summary>
+        public double Size { get; set; }
+        /// <summary>How many foes a bolt visits.</summary>
+        public int Jumps { get; set; }
+        /// <summary>A bolt made of metal and not of magic.</summary>
+        public bool Metal { get; set; }
+        /// <summary>How many more foes a thrust goes through.</summary>
+        public int Pierces { get; set; }
+        public LocalizedText Text { get; set; } = new LocalizedText();
         public bool TwoHanded { get; set; }
         /// <summary>Spells and dual weapons carry an element of their own; the rest are null.</summary>
         public string? InnateElement { get; set; }
@@ -80,6 +89,13 @@ namespace Suret.Core
         /// <summary>tank, fighter or caster: which way this item leans.</summary>
         public string? Road { get; set; }
         public Dictionary<string, double> Mods { get; set; } = new Dictionary<string, double>();
+        /// <summary>What it does, in words. One for each rarity, or only one if the rarity is fixed.</summary>
+        public List<LocalizedText> Text { get; set; } = new List<LocalizedText>();
+
+        public LocalizedText TextAt(int rarity) => Text[FixedRarity == null ? rarity : 0];
+
+        /// <summary>Rings and trinkets have two places, everything else one.</summary>
+        public IReadOnlyList<string> Places => Slot == "ring" || Slot == "trinket" ? new[] { Slot + "1", Slot + "2" } : new[] { Slot };
 
         public bool CanBeWornBy(string heroId, HeroDef hero) =>
             (Hero == null || Hero == heroId) && (Family == null || Family == hero.Family);
@@ -89,6 +105,7 @@ namespace Suret.Core
     {
         public int Pieces { get; set; }
         public Dictionary<string, double> Mods { get; set; } = new Dictionary<string, double>();
+        public LocalizedText Text { get; set; } = new LocalizedText();
     }
 
     public sealed class SetDef
@@ -115,6 +132,8 @@ namespace Suret.Core
         public double Damage { get; set; }
         public double Radius { get; set; }
         public int Gold { get; set; }
+        /// <summary>Seconds between two shots. 0: it does not shoot.</summary>
+        public double ShootsEvery { get; set; }
         /// <summary>Percent of a kind of damage it shrugs off. Below zero it takes more.</summary>
         public Dictionary<string, double> Guard { get; set; } = new Dictionary<string, double>();
     }
@@ -138,11 +157,12 @@ namespace Suret.Core
         public int Ground { get; set; }
     }
 
-    /// <summary>A door that goblins come out of, again and again.</summary>
+    /// <summary>A door or a burrow that foes come out of, again and again.</summary>
     public sealed class DenDef
     {
         public double X { get; set; }
         public double Y { get; set; }
+        public string Kind { get; set; } = "";
         public int Count { get; set; }
         public double Every { get; set; }
     }
@@ -159,6 +179,75 @@ namespace Suret.Core
         public string? Path { get; set; }
         public string? Wet { get; set; }
         public DenDef? Den { get; set; }
+        public RingDef? Ring { get; set; }
+        /// <summary>What drifts through the air, only for the picture.</summary>
+        public List<string> LeafColors { get; set; } = new List<string>();
+        public int Leaves { get; set; }
+    }
+
+    /// <summary>An old circle on the ground. Inside it the skill comes back sooner.</summary>
+    public sealed class RingDef
+    {
+        public double X { get; set; }
+        public double Y { get; set; }
+        public double Width { get; set; }
+        public double Height { get; set; }
+
+        public bool Holds(double x, double y) => Geometry.Length((x - X) / Width, (y + 10 - Y) / Height) < 1;
+    }
+
+    public sealed class CrowdEntry
+    {
+        public string Kind { get; set; } = "";
+        public int FromRound { get; set; }
+        public double Base { get; set; }
+        public double Growth { get; set; }
+
+        /// <summary>How often this kind comes to a place, compared to the others.</summary>
+        public double WeightAt(PlaceDef place, int round) => (Base + Growth * round) * (place.Likes.TryGetValue(Kind, out var likes) ? likes : 1);
+    }
+
+    public sealed class PlaceDef
+    {
+        public LocalizedText Name { get; set; } = new LocalizedText();
+        public LocalizedText Danger { get; set; } = new LocalizedText();
+        public LocalizedText Story { get; set; } = new LocalizedText();
+        /// <summary>How many times more often a kind of foe comes here. Not listed: as often as anywhere.</summary>
+        public Dictionary<string, double> Likes { get; set; } = new Dictionary<string, double>();
+    }
+
+    public sealed class ElementDef
+    {
+        public string Id { get; set; } = "";
+        public LocalizedText Name { get; set; } = new LocalizedText();
+        public string Color { get; set; } = "";
+        /// <summary>Strength at level 1, 2 and 3. What it means depends on the element.</summary>
+        public List<double> Power { get; set; } = new List<double>();
+        public List<LocalizedText> Text { get; set; } = new List<LocalizedText>();
+    }
+
+    public sealed class RiskDef
+    {
+        public LocalizedText Name { get; set; } = new LocalizedText();
+        public Dictionary<string, double> Gift { get; set; } = new Dictionary<string, double>();
+        public Dictionary<string, double> Curse { get; set; } = new Dictionary<string, double>();
+        public LocalizedText GiftText { get; set; } = new LocalizedText();
+        public LocalizedText CurseText { get; set; } = new LocalizedText();
+    }
+
+    public sealed class NamedText
+    {
+        public LocalizedText Name { get; set; } = new LocalizedText();
+        public LocalizedText Text { get; set; } = new LocalizedText();
+    }
+
+    /// <summary>Somebody on the road, and the three things one can answer. What an answer brings is in <see cref="Encounters"/>.</summary>
+    public sealed class TalkDef
+    {
+        public string Id { get; set; } = "";
+        public LocalizedText Name { get; set; } = new LocalizedText();
+        public LocalizedText Text { get; set; } = new LocalizedText();
+        public List<LocalizedText> Answers { get; set; } = new List<LocalizedText>();
     }
 
     public sealed class Rules
@@ -168,6 +257,20 @@ namespace Suret.Core
         public Dictionary<string, FoeDef> Foes { get; set; } = new Dictionary<string, FoeDef>();
         /// <summary>Place name to its painted maps. A round picks one of them.</summary>
         public Dictionary<string, List<ArenaDef>> Arenas { get; set; } = new Dictionary<string, List<ArenaDef>>();
+        public List<CrowdEntry> Crowd { get; set; } = new List<CrowdEntry>();
+        /// <summary>Seconds of each round, the first one first.</summary>
+        public List<double> RoundLengths { get; set; } = new List<double>();
+        /// <summary>Places that can come at each stop, the first one first.</summary>
+        public List<List<string>> Roads { get; set; } = new List<List<string>>();
+        public Dictionary<string, PlaceDef> Places { get; set; } = new Dictionary<string, PlaceDef>();
+        public List<ElementDef> Elements { get; set; } = new List<ElementDef>();
+        /// <summary>Chance that a weapon or a ring carries an element, by rarity.</summary>
+        public List<double> WeaponElementOdds { get; set; } = new List<double>();
+        public List<double> RingElementOdds { get; set; } = new List<double>();
+        public Dictionary<string, RiskDef> Risks { get; set; } = new Dictionary<string, RiskDef>();
+        public Dictionary<string, NamedText> Tasks { get; set; } = new Dictionary<string, NamedText>();
+        public Dictionary<string, NamedText> Penalties { get; set; } = new Dictionary<string, NamedText>();
+        public List<TalkDef> Talks { get; set; } = new List<TalkDef>();
         public List<RarityDef> Rarities { get; set; } = new List<RarityDef>();
         public List<UpgradeDef> Upgrades { get; set; } = new List<UpgradeDef>();
         public Dictionary<string, RuneDef> Runes { get; set; } = new Dictionary<string, RuneDef>();
@@ -190,5 +293,7 @@ namespace Suret.Core
             }
             return _itemsById[id];
         }
+
+        public ElementDef Element(string id) => Elements.Find(element => element.Id == id) ?? throw new KeyNotFoundException(id);
     }
 }

@@ -1,0 +1,176 @@
+using System;
+using System.Linq;
+using NUnit.Framework;
+using Suret.Core;
+
+namespace Suret.Tests
+{
+    /// <summary>
+    /// A bot climbed the mountain of the web game 60 times: up to four rounds each, with the shops, the roads and the strangers
+    /// between them. The same hands in C# must live through the same climbs, down to the dice.
+    /// </summary>
+    public class ClimbTests
+    {
+        private readonly Rules _rules = Golden.ReadRules();
+
+        // sin and cos may differ in the last digit between JavaScript, .NET and Mono, and a climb adds up 10000 steps of that.
+        private const double Tolerance = 1e-6;
+
+        [Test]
+        public void Every_climb_goes_as_in_the_web_game()
+        {
+            foreach (var expected in Golden.Read<ClimbCase>("climbs.json")) Replay(expected);
+        }
+
+        private void Replay(ClimbCase expected)
+        {
+            var knight = new Loadout(_rules, "knight") { WeaponId = expected.Weapon };
+            knight.Blessings.Add("hp", expected.ExtraHealth);
+            knight.Rebuild();
+            var climb = new Climb(_rules, knight, expected.Seed, expected.TalkAt);
+            foreach (var round in expected.Rounds)
+            {
+                var name = "climb " + expected.Seed + " (" + expected.Way + ", " + expected.Weapon + ") round " + round.Round + " in " + climb.Road.Place + ", " + climb.Road.Task + ": ";
+                Assert.That(climb.Round, Is.EqualTo(round.Round), name);
+                Fight(climb, round, name);
+                if (round.After == null)
+                {
+                    Assert.That(climb.Phase, Is.EqualTo(ClimbPhase.Lost), name);
+                    return;
+                }
+                Assert.That(climb.Phase, Is.EqualTo(ClimbPhase.Resting), name);
+                CompareRest(round.After, climb, name + "shop opens ");
+                climb.Gold += round.Gift;
+                foreach (var action in round.Actions.Where(a => a[0] != "go")) Do(climb, action);
+                CompareRest(round.End!, climb, name + "shop closes ");
+                CompareHero(round.End!, climb, name + "shop closes ");
+                var go = round.Actions.Find(a => a[0] == "go");
+                if (go != null) climb.Go(climb.Roads[int.Parse(go[1])]);
+            }
+        }
+
+        private static void Fight(Climb climb, ClimbRound round, string name)
+        {
+            var fight = climb.StartFight();
+            var frames = round.Frames.ToDictionary(f => f.Step);
+            for (var step = 0; fight.Phase == FightPhase.Fighting; step++)
+            {
+                var hands = round.Inputs[step / ClimbRound.StepsPerInput];
+                var pressed = step % ClimbRound.StepsPerInput == 0;   // buttons are pressed once, walking goes on
+                fight.Step(new FightInput { X = hands[0]!.Value, Y = hands[1]!.Value, Aim = hands[2], Skill = pressed && hands[3] == 1, Dash = pressed && hands[4] == 1 });
+                if (frames.TryGetValue(step + 1, out var frame)) CompareFight(frame, fight, name + "step " + frame.Step + " ");
+            }
+        }
+
+        private static void Do(Climb climb, System.Collections.Generic.List<string> action)
+        {
+            switch (action[0])
+            {
+                case "buy": climb.Buy(int.Parse(action[1])); break;
+                case "sell": climb.Sell(action[1]); break;
+                case "lock": climb.Shop[int.Parse(action[1])]!.Locked ^= true; break;
+                case "forge": climb.Forge(action[1], action[2]); break;
+                case "reroll": climb.Reroll(); break;
+                case "answer": Assert.That(climb.Answer(int.Parse(action[1])), Is.Not.Empty); break;
+                default: throw new ArgumentException(action[0]);
+            }
+        }
+
+        private static void CompareFight(ClimbFrame expected, Fight fight, string when)
+        {
+            var hero = fight.Hero;
+            Assert.That(fight.Climb.Kills, Is.EqualTo(expected.Kills), when + "kills");
+            Assert.That(fight.Foes.Count, Is.EqualTo(expected.Foes), when + "foes");
+            Assert.That(fight.Goal.Have, Is.EqualTo(expected.Have), when + "goal");
+            Assert.That(hero.Face, Is.EqualTo(expected.Face), when + "face");
+            Same(expected.X, hero.X, when + "x");
+            Same(expected.Y, hero.Y, when + "y");
+            Same(expected.Hp, hero.Hp, when + "health");
+            Same(expected.Vigil, hero.Vigil, when + "watch");
+            Same(expected.Shell, hero.Shell, when + "shell");
+            Same(expected.FoeX, fight.Foes.Sum(f => f.X), when + "where the foes are");
+            Same(expected.FoeHp, fight.Foes.Sum(f => f.Hp), when + "health of the foes");
+            Assert.That(fight.Coins.Count, Is.EqualTo(expected.Coins), when + "coins");
+            Assert.That(fight.Shots.Count + fight.FoeShots.Count, Is.EqualTo(expected.Shots), when + "shots");
+            if (fight.Phase != FightPhase.Fighting) return;   // the last frame is taken after the round was paid out
+            Same(expected.Gold, fight.Climb.Gold, when + "gold");
+            Assert.That(fight.Goal.Done, Is.EqualTo(expected.Done), when + "goal done");
+        }
+
+        private static void CompareRest(ClimbRest expected, Climb climb, string when)
+        {
+            Same(expected.Gold, climb.Gold, when + "gold");
+            Assert.That(climb.NextPenalty, Is.EqualTo(expected.Penalty), when + "penalty");
+            Assert.That(climb.Encounter?.Id, Is.EqualTo(expected.Talk), when + "encounter");
+            Assert.That(climb.Smith?.Offer, Is.EqualTo(expected.Smith), when + "blacksmith");
+            Assert.That(climb.Roads.Select(Words), Is.EqualTo(expected.Roads.Select(Words)), when + "roads");
+            for (var i = 0; i < expected.Shop.Count; i++)
+            {
+                var card = expected.Shop[i];
+                var mine = climb.Shop[i];
+                Assert.That(mine?.Key, Is.EqualTo(card?.Key), when + "card " + i);
+                if (card == null || mine == null) continue;
+                Assert.That(mine.Rarity, Is.EqualTo(card.Rarity), when + card.Key + " rarity");
+                Assert.That(mine.Element, Is.EqualTo(card.Element), when + card.Key + " element");
+                Assert.That(mine.Price, Is.EqualTo(card.Price), when + card.Key + " price");
+                Assert.That(climb.CostOf(mine), Is.EqualTo(card.Cost), when + card.Key + " cost");
+            }
+        }
+
+        private static string Words(RoadChoice road) => road.Place + road.Variant + " " + road.Task + " " + road.Gift;
+
+        private static void CompareHero(ClimbRest expected, Climb climb, string when)
+        {
+            var hero = climb.Loadout;
+            Assert.That(hero.WeaponId, Is.EqualTo(expected.Weapon), when + "weapon");
+            Assert.That(hero.WeaponRarity, Is.EqualTo(expected.WeaponRarity), when + "weapon rarity");
+            Assert.That(hero.WeaponElement, Is.EqualTo(expected.Element), when + "weapon element");
+            Assert.That(hero.WeaponWork, Is.EquivalentTo(expected.Work), when + "work");
+            Assert.That(
+                hero.Gear.Select(g => g.Key + " " + g.Value.Id + g.Value.Rarity + g.Value.Element + g.Value.Paid),
+                Is.EqualTo(expected.Gear.Select(g => g.Slot + " " + g.Id + g.Rarity + g.Element + g.Paid)), when + "gear");
+            Assert.That(hero.Elements, Is.EqualTo(expected.Elements), when + "elements");
+            Assert.That(climb.Risks, Is.EqualTo(expected.Risks), when + "risks");
+            Same(expected.MaxHp, Stats.MaxHpOf(hero), when + "full health");
+            Assert.That(climb.Souls, Is.EqualTo(expected.Souls), when + "souls");
+        }
+
+        private static void Same(double expected, double actual, string what) => Assert.That(actual, Is.EqualTo(expected).Within(Tolerance), what);
+
+        [Test]
+        public void The_same_seed_plays_the_same_fight_twice()
+        {
+            double Play()
+            {
+                var fight = new Climb(_rules, new Loadout(_rules, "knight"), 5).StartFight();
+                while (fight.Phase == FightPhase.Fighting) fight.Step(new FightInput { X = Math.Cos(fight.Time), Y = Math.Sin(fight.Time), Dash = true });
+                return fight.Hero.X + fight.Hero.Hp + fight.Climb.Kills;
+            }
+            Assert.That(Play(), Is.EqualTo(Play()));
+        }
+
+        [Test]
+        public void A_finished_fight_does_not_move()
+        {
+            var fight = new Climb(_rules, new Loadout(_rules, "knight"), 3).StartFight();
+            while (fight.Phase == FightPhase.Fighting) fight.Step(new FightInput());
+            var time = fight.Time;
+            fight.Step(new FightInput { X = 1 });
+            Assert.That(fight.Time, Is.EqualTo(time));
+            Assert.That(fight.Happenings, Is.Empty);
+        }
+
+        [Test]
+        public void A_stunned_goblin_does_not_learn_to_shoot()
+        {
+            // The web game had this mistake. It was found while the rules were moved here, and fixed in both.
+            var knight = new Loadout(_rules, "knight") { WeaponId = "hammer" };
+            var fight = new Climb(_rules, knight, 2).StartFight();
+            while (fight.Phase == FightPhase.Fighting)
+            {
+                fight.Step(new FightInput());
+                Assert.That(fight.FoeShots, Is.Empty);
+            }
+        }
+    }
+}

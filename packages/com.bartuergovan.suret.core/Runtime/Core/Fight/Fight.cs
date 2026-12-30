@@ -4,18 +4,14 @@ using System.Collections.Generic;
 namespace Suret.Core
 {
     /// <summary>
-    /// One round of the climb: the knight, a burning village and thirty seconds of goblins.
-    /// Call <see cref="Step"/> sixty times a second. The same seed and the same input always play the same fight,
-    /// which is why nothing in here asks for the time, the frame or a random number of its own.
+    /// One round of the climb. Call <see cref="Step"/> sixty times a second. The same seed and the same input always play
+    /// the same fight, which is why nothing in here asks for the time, the frame or a random number of its own.
     /// </summary>
     public sealed partial class Fight
     {
         public const double StepTime = 1 / 60.0;
-        private const int Round = 1;
-        private const int MostFoes = 230;
-        private const double FirstWarning = .8;
-        private const double GoldScale = 1.2;
 
+        private readonly Climb _climb;
         private readonly Rules _rules;
         private readonly Loadout _loadout;
         private readonly Condition _condition = new Condition();
@@ -23,46 +19,40 @@ namespace Suret.Core
         private readonly List<FoeBody> _foes = new List<FoeBody>();
         private readonly List<Arrival> _arrivals = new List<Arrival>();
         private readonly List<Coin> _coins = new List<Coin>();
-        private readonly List<SecondCut> _secondCuts = new List<SecondCut>();
         private readonly List<Happening> _happenings = new List<Happening>();
         private readonly Crowd _crowd = new Crowd();
+        private readonly PlaceDef _place;
 
-        private double _foesDue;
-        private double _surroundAt;
-        private double _chestAt;
-        private double _denIn = 5;
-        private int _dashes;
-
-        public Fight(Rules rules, Loadout loadout, int seed)
+        internal Fight(Climb climb)
         {
-            _rules = rules;
-            _loadout = loadout;
-            _rng = new Rng(seed);
+            _climb = climb;
+            _rules = climb.Rules;
+            _loadout = climb.Loadout;
+            _rng = climb.Rng;
+            _place = _rules.Places[climb.Road.Place];
+            Hero = climb.Hero;
 
-            var maps = rules.Arenas["village"];
-            Variant = _rng.Below(maps.Count);
-            Arena = new Arena(maps[Variant]);
+            SpringTheTrap();
+            var maps = _rules.Arenas[climb.Road.Place];
+            climb.Road.Variant ??= _rng.Below(maps.Count);
+            Arena = new Arena(maps[climb.Road.Variant.Value]);
             _chestAt = (12 + _rng.Next() * 14) * Length / 60;
-            _surroundAt = 22 * Length / 60;
-
-            Hero = new HeroBody { X = Arena.Width / 2, Y = Arena.Height / 2 };
-            Hero.Hp = Stats.Of(loadout, _condition).MaxHp;
+            _attackAt = 22 * Length / 60;
+            Goal = SetGoal();
             Now = CurrentStats();
         }
 
+        public int Round => _climb.Round;
         /// <summary>How long the round lasts, in seconds.</summary>
-        public double Length => 30;
+        public double Length => _climb.RoundLength;
         public double Time { get; private set; }
         public FightPhase Phase { get; private set; }
-        public int Variant { get; }
+        public Climb Climb => _climb;
         public Arena Arena { get; }
+        public Goal Goal { get; }
         public HeroBody Hero { get; }
-        public Loadout Loadout => _loadout;
         /// <summary>The hero's numbers as they were at the start of this step.</summary>
         public Stats Now { get; private set; }
-        public double Gold { get; private set; }
-        public int Kills { get; private set; }
-        public Chest? Chest { get; private set; }
         public IReadOnlyList<FoeBody> Foes => _foes;
         public IReadOnlyList<Arrival> Arrivals => _arrivals;
         public IReadOnlyList<Coin> Coins => _coins;
@@ -76,29 +66,41 @@ namespace Suret.Core
             const double dt = StepTime;
             Time += dt;
 
-            OpenTheDen(dt);
-            Surround();
+            WorkOnGoal(dt);
+            LetThePlaceAct(dt);
+            PlanAttack();
             PlaceChest(dt);
             MoveHero(input, dt);
-            TakeCoins(dt);
             SendFoes(dt);
+            FireLines(dt);
             LetFoesArrive(dt);
             MoveFoes(dt);
-            StrikeSecondCuts(dt);
+            SpreadMud(dt);
+            StrikeLater(dt);
+            DropRocks(dt);
+            FlyShots(dt);
 
-            _foes.RemoveAll(foe => foe.Hp <= 0);
-            if (Hero.Dead) Phase = FightPhase.Lost;
+            _foes.RemoveAll(foe => !foe.Alive);
+            if (Hero.Dead)
+            {
+                Phase = FightPhase.Lost;
+                _climb.Phase = ClimbPhase.Lost;
+            }
             else if (Time >= Length) Win();
         }
 
         private void Win()
         {
-            foreach (var coin in _coins) Gold += coin.Value * GoldScale;   // nobody has to run for the last coins
+            Phase = FightPhase.Won;
+            _climb.Rest(this);
             _coins.Clear();
             _foes.Clear();
             _arrivals.Clear();
-            Gold = Math.Floor(Gold + _loadout.Mods["purse"]);
-            Phase = FightPhase.Won;
+            _shots.Clear();
+            _foeShots.Clear();
+            _rocks.Clear();
+            _lines.Clear();
+            _mud.Clear();
         }
 
         private Stats CurrentStats()
@@ -108,13 +110,20 @@ namespace Suret.Core
             _condition.Vigil = Hero.Vigil;
             _condition.StillFor = Hero.StillFor;
             _condition.WalkingFor = Hero.WalkingFor;
-            _condition.Purse = Gold;
+            _condition.KillRushTime = Hero.KillRushFor;
+            _condition.KillRush = Hero.KillRush;
+            _condition.Purse = Hero.Purse;
             return Stats.Of(_loadout, _condition);
         }
 
-        private void Say(HappeningKind kind, double x, double y, double value = 0, double angle = 0) =>
-            _happenings.Add(new Happening { Kind = kind, X = x, Y = y, Value = value, Angle = angle });
+        private void Say(HappeningKind kind, double x, double y, double value = 0, double angle = 0, string? blow = null) =>
+            _happenings.Add(new Happening { Kind = kind, X = x, Y = y, Value = value, Angle = angle, Blow = blow });
 
         private double AwayFromHero(double x, double y) => Geometry.Distance(x, y, Hero.X, Hero.Y);
+        private double AngleFromHero(FoeBody foe) => Geometry.Angle(Hero.X, Hero.Y, foe.X, foe.Y);
+
+        /// <summary>Everyone alive who is touched by a circle.</summary>
+        private List<FoeBody> FoesNear(double x, double y, double radius) =>
+            _foes.FindAll(foe => foe.Alive && Geometry.Distance(foe.X, foe.Y, x, y) < radius + foe.Radius);
     }
 }

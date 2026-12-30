@@ -1,23 +1,68 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 
 namespace Suret.Core
 {
     public enum Road { Tank, Fighter, Caster }
 
-    /// <summary>One worn item: which one, how rare, and the element it rolled (or none).</summary>
+    /// <summary>One worn item: which one, how rare, the element it carries (or none) and what was paid for it.</summary>
     public sealed class GearPiece
     {
-        public GearPiece(string id, int rarity, string? element = null)
+        public GearPiece(string id, int rarity, string? element = null, double paid = 0)
         {
             Id = id;
             Rarity = rarity;
             Element = element;
+            Paid = paid;
         }
 
         public string Id { get; }
-        public int Rarity { get; }
-        public string? Element { get; }
+        public int Rarity { get; internal set; }
+        public string? Element { get; internal set; }
+        public double Paid { get; internal set; }
+    }
+
+    /// <summary>
+    /// What is worn, in the order it was put on. A plain Dictionary does not promise an order once something was taken off,
+    /// and here the order matters: it decides which element strikes first, and so which dice are thrown first.
+    /// </summary>
+    public sealed class WornGear : IEnumerable<KeyValuePair<string, GearPiece>>
+    {
+        private readonly List<KeyValuePair<string, GearPiece>> _worn = new List<KeyValuePair<string, GearPiece>>();
+
+        public int Count => _worn.Count;
+
+        public IEnumerable<GearPiece> Values
+        {
+            get { foreach (var pair in _worn) yield return pair.Value; }
+        }
+
+        public GearPiece? At(string slot)
+        {
+            var place = Find(slot);
+            return place < 0 ? null : _worn[place].Value;
+        }
+
+        public GearPiece this[string slot]
+        {
+            get => At(slot) ?? throw new KeyNotFoundException(slot);
+            set
+            {
+                var pair = new KeyValuePair<string, GearPiece>(slot, value);
+                var place = Find(slot);
+                if (place < 0) _worn.Add(pair);
+                else _worn[place] = pair;
+            }
+        }
+
+        public void Add(string slot, GearPiece piece) => this[slot] = piece;
+        public bool Has(string slot) => Find(slot) >= 0;
+        public void Remove(string slot) => _worn.RemoveAll(pair => pair.Key == slot);
+        public IEnumerator<KeyValuePair<string, GearPiece>> GetEnumerator() => _worn.GetEnumerator();
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+
+        private int Find(string slot) => _worn.FindIndex(pair => pair.Key == slot);
     }
 
     /// <summary>
@@ -50,13 +95,20 @@ namespace Suret.Core
 
         public string WeaponId { get; set; }
         public int WeaponRarity { get; set; }
+        /// <summary>An element worked into the weapon. Weapons born with one keep their own.</summary>
+        public string? WeaponElement { get; set; }
+        /// <summary>Gold in the weapon: its price and all work done on it.</summary>
+        public double WeaponPaid { get; set; }
+        public int WorksDone { get; set; }
         public WeaponDef Weapon => _rules.Weapons[WeaponId];
         public RarityDef WeaponRarityDef => _rules.Rarities[WeaponRarity];
         /// <summary>Work done on the weapon in the shop, in percent: dmg, rate, area, crit.</summary>
         public Dictionary<string, double> WeaponWork { get; } = new Dictionary<string, double>();
 
         /// <summary>Slot name to worn item. The key is the slot, so a slot can never hold two things.</summary>
-        public Dictionary<string, GearPiece> Gear { get; } = new Dictionary<string, GearPiece>();
+        public WornGear Gear { get; } = new WornGear();
+        /// <summary>What the road gave or took for good: gifts, curses, risks.</summary>
+        public Mods Blessings { get; } = new Mods();
         public Dictionary<string, int> TreeRanks { get; } = new Dictionary<string, int>();
         public string? RuneId { get; set; }
         public int RuneRarity { get; set; }
@@ -69,6 +121,8 @@ namespace Suret.Core
 
         public int CountOf(Road road) => _roads[(int)road];
         public bool Walks(Road road, int pieces) => CountOf(road) >= pieces;
+        /// <summary>"cut", "crush"... or "spell:fire" for a weapon of magic.</summary>
+        public string Blow => Weapon.Style == "spell" ? "spell:" + (Weapon.InnateElement ?? "dark") : Weapon.Style;
         public double Work(string id) => WeaponWork.TryGetValue(id, out var percent) ? percent / 100 : 0;
 
         /// <summary>Count everything again. Call it after any change to the weapon, the gear, the tree or the rune.</summary>
@@ -77,6 +131,7 @@ namespace Suret.Core
             Mods = new Mods();
             AddTree();
             AddRune();
+            Mods.Add(Blessings.All);
             AddGear();
             CountElements();
             CountRoads();
@@ -111,7 +166,7 @@ namespace Suret.Core
         private void CountElements()
         {
             _elements.Clear();
-            AddElement(Weapon.InnateElement);
+            AddElement(WeaponElement ?? Weapon.InnateElement);
             foreach (var piece in Gear.Values) AddElement(piece.Element);
         }
 

@@ -2,146 +2,272 @@ using System;
 
 namespace Suret.Core
 {
+    /// <summary>What each kind of foe does with its time. Every danger shows itself first: a crouch, a line, a hiss.</summary>
     public sealed partial class Fight
     {
-        /// <summary>New foes per second. The crowd is thin at the start of a round and three or four times thicker at the end.</summary>
-        private double FoesPerSecond() =>
-            (.75 + .2 * Round) * (.45 + 1.5 * Time / Length) * Math.Pow(60 / Length, .55);
+        private const double TotemCallsEvery = 5.5;
 
-        private void SendFoes(double dt)
+        /// <summary>Where a foe wants to go in this step, and how fast.</summary>
+        private struct Intent
         {
-            _foesDue += FoesPerSecond() * dt;
-            while (_foesDue >= 1)
-            {
-                _foesDue--;
-                if (_foes.Count + _arrivals.Count >= MostFoes) continue;
-                _rng.Next();   // which kind comes: only goblins climb this early, but the draw keeps the dice in step with the web game
-                var (x, y) = PlaceAtTheEdge();
-                Announce(x, y, FirstWarning);
+            public double X, Y;
+            public double Speed;
 
-                // Goblins like company: a third of them bring two friends, paid from the same budget.
-                if (_rng.Next() >= .33) continue;
-                for (var i = 0; i < 2; i++)
+            public void Toward(FoeBody foe, double x, double y)
+            {
+                var distance = Geometry.Distance(x, y, foe.X, foe.Y);
+                if (distance < 4)
                 {
-                    _foesDue--;
-                    var nearX = x + (_rng.Next() - .5) * 36;
-                    var nearY = y + (_rng.Next() - .5) * 36;
-                    Announce(nearX, nearY, FirstWarning);
+                    Speed = 0;
+                    return;
                 }
+                X = (x - foe.X) / distance;
+                Y = (y - foe.Y) / distance;
             }
-        }
-
-        private (double X, double Y) PlaceAtTheEdge()
-        {
-            for (var i = 0; i < 12; i++)
-            {
-                var side = _rng.Below(4);
-                var along = _rng.Next();
-                var x = side < 2 ? along * Arena.Width : side == 2 ? 10 : Arena.Width - 10;
-                var y = side >= 2 ? along * Arena.Height : side == 0 ? 10 : Arena.Height - 10;
-                x = Geometry.Clamp(x, 10, Arena.Width - 10);
-                y = Geometry.Clamp(y, 10, Arena.Height - 10);
-                if (AwayFromHero(x, y) > 85) return (x, y);
-            }
-            return (Hero.X < Arena.Width / 2 ? Arena.Width - 12 : 12, Arena.Height / 2);
-        }
-
-        private void Announce(double x, double y, double warning, double margin = 10) =>
-            _arrivals.Add(new Arrival
-            {
-                Kind = "goblin",
-                X = Geometry.Clamp(x, margin, Arena.Width - margin),
-                Y = Geometry.Clamp(y, margin, Arena.Height - margin),
-                TimeLeft = warning,
-            });
-
-        /// <summary>One of the villages has a house that goblins come out of.</summary>
-        private void OpenTheDen(double dt)
-        {
-            var den = Arena.Def.Den;
-            if (den == null || (_denIn -= dt) > 0 || Time >= Length - 6) return;
-            _denIn = den.Every;
-            for (var i = 0; i < den.Count; i++)
-                _arrivals.Add(new Arrival
-                {
-                    Kind = "goblin",
-                    X = Geometry.Clamp(den.X + (i - (den.Count - 1) / 2.0) * 24, 12, Arena.Width - 12),
-                    Y = den.Y,
-                    TimeLeft = .9 + i * .15,
-                });
-        }
-
-        /// <summary>Once in the round a whole ring of goblins closes in, so the steady stream is broken by one real scare.</summary>
-        private void Surround()
-        {
-            if (Time <= _surroundAt || Time >= Length - 10) return;
-            _surroundAt = double.PositiveInfinity;
-            _rng.Next();   // which attack: the first round knows only this one
-            PlaceAtTheEdge();
-            const int count = 5 + Round;
-            for (var i = 0; i < count; i++)
-            {
-                var angle = i * 2 * Math.PI / count;
-                Announce(Hero.X + Math.Cos(angle) * 150, Hero.Y + Math.Sin(angle) * 130, 1.1);
-            }
-            Say(HappeningKind.Surrounded, Hero.X, Hero.Y);
-        }
-
-        private void LetFoesArrive(double dt)
-        {
-            foreach (var arrival in _arrivals)
-            {
-                arrival.TimeLeft -= dt;
-                if (arrival.TimeLeft <= 0) Spawn(arrival);
-            }
-            _arrivals.RemoveAll(arrival => arrival.TimeLeft <= 0);
-        }
-
-        private void Spawn(Arrival arrival)
-        {
-            var def = _rules.Foes[arrival.Kind];
-            _rng.Next();   // a power of its own, from the third round on
-            const double grown = 1.15 + .6 * (Round - 1) + .5 * (Round - 1) * (Round - 1);
-            var hp = def.Hp * (1 + _loadout.Mods["foeHp"]) * grown;
-            _foes.Add(new FoeBody(arrival.Kind, def)
-            {
-                X = arrival.X,
-                Y = arrival.Y,
-                Radius = def.Radius,
-                Hp = hp,
-                MaxHp = hp,
-                Speed = def.Speed * (1 + _loadout.Mods["foeSpeed"]) * (.9 + _rng.Next() * .2),   // nobody walks in step
-                Damage = def.Damage,
-                Gold = def.Gold,
-            });
         }
 
         private void MoveFoes(double dt)
         {
-            var hero = Hero;
-            var fade = 1 - Math.Min(1, 8 * dt);
             _crowd.Fill(_foes);
             foreach (var foe in _foes)
             {
-                if (foe.Hp <= 0) continue;
-                var distance = AwayFromHero(foe.X, foe.Y);
-                if (distance == 0) distance = 1;
-                var toX = (hero.X - foe.X) / distance;
-                var toY = (hero.Y - foe.Y) / distance;
-                var speed = foe.Speed * (Arena.IsWet(foe.X, foe.Y) ? .68 : 1);
-
-                var (apartX, apartY) = _crowd.PushApart(foe);
-                foe.X = Geometry.Clamp(foe.X + (toX * speed + foe.PushX + apartX * 7) * dt, 5, Arena.Width - 5);
-                foe.Y = Geometry.Clamp(foe.Y + (toY * speed + foe.PushY + apartY * 7) * dt, 5, Arena.Height - 5);
-                if (Arena.PushOut(ref foe.X, ref foe.Y, foe.Radius * .8, out var normalX, out var normalY))
+                if (!foe.Alive || !Suffer(foe, dt)) continue;
+                if (foe.IsTotem)
                 {
-                    var side = normalX * toY - normalY * toX > 0 ? 1 : -1;   // slide around the house on the shorter side
-                    foe.X -= normalY * side * speed * dt;
-                    foe.Y += normalX * side * speed * dt;
+                    CallGoblins(foe, dt);
+                    continue;
                 }
-                foe.PushX *= fade;
-                foe.PushY *= fade;
-                if (AwayFromHero(foe.X, foe.Y) < foe.Radius + 6) HurtHero(foe.Damage);
+
+                // In "guard" some of them care more about the fire than about the hero.
+                var toFire = foe.HuntsTheFire && Goal.Hp > 0 && AwayFromHero(foe.X, foe.Y) > 60;
+                var targetX = toFire ? Goal.X : Hero.X;
+                var targetY = toFire ? Goal.Y : Hero.Y;
+                var distance = Geometry.Distance(foe.X, foe.Y, targetX, targetY);
+                if (distance == 0) distance = 1;
+                var intent = new Intent { X = (targetX - foe.X) / distance, Y = (targetY - foe.Y) / distance, Speed = SpeedOf(foe) };
+
+                switch (foe.Kind)
+                {
+                    case "bomber":
+                        if (!BurnFuse(foe, distance, dt)) continue;
+                        if (foe.FuseFor > 0 && _fuseHeld) intent.Speed = 0;
+                        break;
+                    case "archer": DrawBow(foe, ref intent, distance, !toFire, dt); break;
+                    case "ram": AimCharge(foe, intent, distance, dt); break;
+                    case "wraith" when distance < 120: intent.Speed *= distance < 95 ? -.6 : 0; break;   // keeps its distance
+                }
+                ShootAt(foe, intent, distance, dt);
+                if (foe.Kind == "wolf" && foe.RushFor <= 0 && foe.WaitFor <= 0) Crouch(foe, distance, dt);
+                if (foe.Rages && foe.Hp < foe.MaxHp * .45) intent.Speed *= 1.75;
+                if (foe.Flank is double flank && foe.RestFor > 0 && foe.RushFor <= 0 && foe.WaitFor <= 0 && !toFire)
+                {
+                    var angle = flank + Time * .55;
+                    intent.Speed *= 1.35;
+                    intent.Toward(foe, Geometry.Clamp(targetX + Math.Cos(angle) * 74, 8, Arena.Width - 8), Geometry.Clamp(targetY + Math.Sin(angle) * 74, 8, Arena.Height - 8));
+                }
+                if (foe.Kind == "ghoul" && foe.StunFor <= 0) Feed(foe, ref intent, dt);
+
+                if (foe.StunFor > 0)
+                {
+                    foe.StunFor -= dt;
+                    intent.Speed = 0;
+                    if (foe.ShootIn != 0) foe.ShootIn = Math.Max(foe.ShootIn, .4);
+                }
+                else if (foe.WaitFor > 0)
+                {
+                    foe.WaitFor -= dt;
+                    intent.Speed = 0;
+                    if (foe.WaitFor <= 0 && foe.Jumps) Leap(foe, intent);
+                }
+                Move(foe, intent, dt);
+                if (foe.Kind != "bomber" && AwayFromHero(foe.X, foe.Y) < foe.Radius + 6) HurtHero(foe.Damage, foe);
+            }
+        }
+
+        private double SpeedOf(FoeBody foe)
+        {
+            var ground = foe.Kind != "wraith" && Arena.IsWet(foe.X, foe.Y) ? .68 : 1;
+            var slowed = Math.Min(foe.SlowFor > 0 ? .5 : 1, foe.VenomFor > 0 ? 1 - (foe.VenomPower == 0 ? .3 : foe.VenomPower) : 1);
+            return foe.Speed * ground * slowed * (1 - Math.Min(.4, _loadout.Mods["chill"]));
+        }
+
+        private void Move(FoeBody foe, Intent intent, double dt)
+        {
+            var charges = false;
+            if (foe.RushFor > 0)
+            {
+                foe.RushFor -= dt;
+                intent.Speed *= foe.Kind == "wolf" ? 4.4 : foe.Kind == "ram" ? 8 : 3;
+                charges = foe.RushFor > 0 && (foe.Kind == "wolf" || foe.Kind == "ram");
+            }
+            var x = charges ? foe.RushX : intent.X;
+            var y = charges ? foe.RushY : intent.Y;
+            var (apartX, apartY) = _crowd.PushApart(foe);
+            foe.X = Geometry.Clamp(foe.X + (x * intent.Speed + foe.PushX + apartX * 7) * dt, 5, Arena.Width - 5);
+            foe.Y = Geometry.Clamp(foe.Y + (y * intent.Speed + foe.PushY + apartY * 7) * dt, 5, Arena.Height - 5);
+            if (foe.Kind != "wraith" && Arena.PushOut(ref foe.X, ref foe.Y, foe.Radius * .8, out var normalX, out var normalY))
+            {
+                if (foe.Kind == "ram" && foe.RushFor > 0)
+                {
+                    foe.RushFor = 0;   // ran into a wall: the best moment to strike it
+                    Stun(foe, 1.8);
+                    Say(HappeningKind.Blast, foe.X - normalX * foe.Radius, foe.Y - normalY * foe.Radius, 26, 0, "crush");
+                }
+                else
+                {
+                    var side = normalX * intent.Y - normalY * intent.X > 0 ? 1 : -1;   // slide around the house on the shorter side
+                    foe.X -= normalY * side * intent.Speed * dt;
+                    foe.Y += normalX * side * intent.Speed * dt;
+                }
+            }
+            var fade = 1 - Math.Min(1, 8 * dt);
+            foe.PushX *= fade;
+            foe.PushY *= fade;
+        }
+
+        private void CallGoblins(FoeBody totem, double dt)
+        {
+            if ((totem.CallIn -= dt) > 0 || totem.StunFor > 0) return;
+            totem.CallIn = TotemCallsEvery;
+            if (_foes.Count >= MostFoes) return;
+            _arrivals.Add(new Arrival
+            {
+                Kind = "goblin",
+                X = Geometry.Clamp(totem.X + (_rng.Next() - .5) * 50, 12, Arena.Width - 12),
+                Y = Geometry.Clamp(totem.Y + 24, 12, Arena.Height - 12),
+                TimeLeft = .7,
+            });
+        }
+
+        private bool _fuseHeld;
+
+        /// <summary>A bomber that is close enough stops and hisses. Returns false if it blew up.</summary>
+        private bool BurnFuse(FoeBody foe, double distance, double dt)
+        {
+            _fuseHeld = foe.FuseFor > 0;
+            if (!_fuseHeld)
+            {
+                if (distance < 30) foe.FuseFor = .65;
+                return true;
+            }
+            if (foe.StunFor > 0 || (foe.FuseFor -= dt) > 0) return true;
+            Say(HappeningKind.Blast, foe.X, foe.Y, 44, 0, "bomb");
+            foreach (var other in _foes)
+                if (other != foe && Geometry.Distance(other.X, other.Y, foe.X, foe.Y) < 44 + other.Radius)
+                    HitFoe(other, 20 + 9 * Round, 90, Geometry.Angle(foe.X, foe.Y, other.X, other.Y));
+            if (AwayFromHero(foe.X, foe.Y) < 48) HurtHero(foe.Damage, null);
+            HitFoe(foe, foe.Hp * 2);
+            return false;
+        }
+
+        private void DrawBow(FoeBody foe, ref Intent intent, double distance, bool atHero, double dt)
+        {
+            const double range = 200, draws = .75;
+            foe.NockIn = (foe.NockIn ?? 1 + _rng.Next() * 1.5) - dt;
+            if (foe.StunFor > 0) foe.DrawFor = 0;
+            if (foe.DrawFor > 0)
+            {
+                foe.DrawFor -= dt;
+                intent.Speed = 0;
+            }
+            else if (foe.NockIn <= 0 && distance < range && atHero && foe.StunFor <= 0)
+            {
+                foe.DrawFor = draws;
+                foe.NockIn = 3.2;
+                Warn(foe, foe.Y - 6, Math.Atan2(intent.Y, intent.X), 280, 10, draws, foe.Damage * 1.1);
+                intent.Speed = 0;
+            }
+            else if (distance < 150) intent.Speed *= distance < 105 ? -.7 : 0;
+        }
+
+        private void AimCharge(FoeBody foe, Intent intent, double distance, double dt)
+        {
+            if (foe.StunFor > 0) return;
+            foe.RestFor -= dt;
+            if (foe.RushFor > 0 || foe.WaitFor > 0 || distance >= 200 || foe.RestFor > 0) return;
+            foe.WaitFor = .7;
+            foe.Jumps = true;
+            foe.RestFor = 4.2;
+            foe.ChargeX = intent.X;
+            foe.ChargeY = intent.Y;
+            Warn(foe, foe.Y, Math.Atan2(intent.Y, intent.X), 195, 22, .7, 0);
+        }
+
+        private void Warn(FoeBody foe, double y, double angle, double length, double width, double lasts, double damage) =>
+            _lines.Add(new WarningLine
+            {
+                X = foe.X,
+                Y = y,
+                Angle = angle,
+                Length = Arena.Reach(foe.X, foe.Y, angle, length),
+                Width = width,
+                TimeLeft = lasts,
+                Lasts = lasts,
+                Damage = damage,
+                By = foe,
+            });
+
+        private void ShootAt(FoeBody foe, Intent intent, double distance, double dt)
+        {
+            if (foe.ShootIn == 0 || (foe.ShootIn -= dt) > 0) return;
+            foe.ShootIn = foe.Def.ShootsEvery;
+            if (distance >= 230) return;
+            var angle = Math.Atan2(intent.Y, intent.X);
+            _foeShots.Add(new Shot { X = foe.X, Y = foe.Y, SpeedX = Math.Cos(angle) * 95, SpeedY = Math.Sin(angle) * 95, TimeLeft = 4, Damage = foe.Damage });
+        }
+
+        /// <summary>A wolf stops, crouches and jumps. The pause is the warning.</summary>
+        private static void Crouch(FoeBody foe, double distance, double dt)
+        {
+            foe.RestFor -= dt;
+            if (distance >= 78 || foe.RestFor > 0) return;
+            foe.WaitFor = .38;
+            foe.Jumps = true;
+            foe.RestFor = 2.4;
+        }
+
+        private static void Leap(FoeBody foe, Intent intent)
+        {
+            foe.Jumps = false;
+            foe.RushFor = foe.Kind == "ram" ? .7 : .32;
+            foe.RushX = foe.ChargeX ?? intent.X;
+            foe.RushY = foe.ChargeY ?? intent.Y;
+        }
+
+        private void TellTheGhouls(FoeBody dead)
+        {
+            foreach (var ghoul in _foes)
+                if (ghoul.Kind == "ghoul" && ghoul != dead && ghoul.Alive && ghoul.Smells == null && ghoul.Meals < 3 && Geometry.Distance(ghoul.X, ghoul.Y, dead.X, dead.Y) < 140)
+                    ghoul.Smells = new Meal { X = dead.X, Y = dead.Y, TimeLeft = 3.5 };
+        }
+
+        /// <summary>A ghoul runs to the dead and grows with every meal.</summary>
+        private void Feed(FoeBody foe, ref Intent intent, double dt)
+        {
+            if (foe.EatFor > 0)
+            {
+                intent.Speed = 0;
+                if ((foe.EatFor -= dt) > 0) return;
+                foe.Smells = null;
+                foe.Meals++;
+                foe.MaxHp *= 1.3;
+                foe.Hp = Math.Min(foe.MaxHp, foe.Hp + foe.MaxHp * .4);
+                foe.Damage *= 1.13;
+                foe.Speed *= 1.08;
+                foe.Radius += 1.3;
+                Say(HappeningKind.Fed, foe.X, foe.Y);
+            }
+            else if (foe.Smells != null)
+            {
+                if ((foe.Smells.TimeLeft -= dt) <= 0)
+                {
+                    foe.Smells = null;
+                    return;
+                }
+                intent.Speed *= 1.6;
+                var distance = Geometry.Distance(foe.X, foe.Y, foe.Smells.X, foe.Smells.Y);
+                intent.Toward(foe, foe.Smells.X, foe.Smells.Y);
+                if (distance < 9) foe.EatFor = .9;
             }
         }
     }

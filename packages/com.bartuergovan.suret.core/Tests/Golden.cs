@@ -12,7 +12,9 @@ namespace Suret.Tests
     {
         public static Rules ReadRules() => RulesJson.Read(File.ReadAllText(Path.Combine(Here(), "..", "Runtime", "Resources", "suret-rules.json")));
 
-        public static List<T> Read<T>(string file) => JsonConvert.DeserializeObject<List<T>>(File.ReadAllText(Path.Combine(Here(), "Golden", file)))!;
+        public static List<T> Read<T>(string file) => ReadOne<List<T>>(file);
+
+        public static T ReadOne<T>(string file) => JsonConvert.DeserializeObject<T>(File.ReadAllText(Path.Combine(Here(), "Golden", file)))!;
 
         private static string Here([CallerFilePath] string path = "") => Path.GetDirectoryName(Path.GetFullPath(path))!;
     }
@@ -71,16 +73,15 @@ namespace Suret.Tests
         }
     }
 
-    internal sealed class FightHands
+    internal sealed class EffectCase
     {
-        public double X { get; set; }
-        public double Y { get; set; }
-        public double? Aim { get; set; }
-        public bool Skill { get; set; }
-        public bool Dash { get; set; }
+        public string Blow { get; set; } = "";
+        public string Place { get; set; } = "";
+        public int Round { get; set; }
+        public double Effect { get; set; }
     }
 
-    internal sealed class FightFrame
+    internal sealed class ClimbFrame
     {
         public int Step { get; set; }
         public double X { get; set; }
@@ -88,27 +89,116 @@ namespace Suret.Tests
         public double Hp { get; set; }
         public int Face { get; set; }
         public double Vigil { get; set; }
+        public double Shell { get; set; }
         public double Gold { get; set; }
         public int Kills { get; set; }
         public int Foes { get; set; }
         public double FoeX { get; set; }
         public double FoeHp { get; set; }
         public int Coins { get; set; }
+        public int Shots { get; set; }
+        public bool Done { get; set; }
+        public int Have { get; set; }
     }
 
-    internal sealed class FightCase
+    internal sealed class ClimbCard
     {
-        /// <summary>The bot changes its mind every seventh step, so only those are written down.</summary>
+        public string Key { get; set; } = "";
+        public int Rarity { get; set; }
+        public string? Element { get; set; }
+        public double Price { get; set; }
+        public double Cost { get; set; }
+    }
+
+    internal sealed class ClimbGear
+    {
+        public string Slot { get; set; } = "";
+        public string Id { get; set; } = "";
+        public int Rarity { get; set; }
+        public string? Element { get; set; }
+        public double Paid { get; set; }
+    }
+
+    /// <summary>Everything one can see in a shop.</summary>
+    internal sealed class ClimbRest
+    {
+        public double Gold { get; set; }
+        public string? Penalty { get; set; }
+        public string? Talk { get; set; }
+        public List<string>? Smith { get; set; }
+        public List<RoadChoice> Roads { get; set; } = new List<RoadChoice>();
+        public List<ClimbCard?> Shop { get; set; } = new List<ClimbCard?>();
+
+        // Only at the end of the rest.
+        public string? Weapon { get; set; }
+        public int WeaponRarity { get; set; }
+        public string? Element { get; set; }
+        public Dictionary<string, double> Work { get; set; } = new Dictionary<string, double>();
+        public List<ClimbGear> Gear { get; set; } = new List<ClimbGear>();
+        public Dictionary<string, int> Elements { get; set; } = new Dictionary<string, int>();
+        public List<string> Risks { get; set; } = new List<string>();
+        public double MaxHp { get; set; }
+        public int Souls { get; set; }
+    }
+
+    internal sealed class ClimbRound
+    {
+        /// <summary>The bot changes its mind every seventh step, so only those are written down: x, y, aim, skill, dash.</summary>
         public const int StepsPerInput = 7;
 
+        public int Round { get; set; }
+        public List<List<double?>> Inputs { get; set; } = new List<List<double?>>();
+        public List<ClimbFrame> Frames { get; set; } = new List<ClimbFrame>();
+        /// <summary>What the bot did in the shop, each with its details: "buy 2", "sell head", "go 1".</summary>
+        public List<List<string>> Actions { get; set; } = new List<List<string>>();
+        public ClimbRest? After { get; set; }
+        /// <summary>Gold the bot was handed for shopping.</summary>
+        public double Gift { get; set; }
+        public ClimbRest? End { get; set; }
+    }
+
+    internal sealed class EncounterCases
+    {
+        public List<PlanCase> Plans { get; set; } = new List<PlanCase>();
+        public List<MeetingCase> Meetings { get; set; } = new List<MeetingCase>();
+    }
+
+    internal sealed class PlanCase
+    {
+        public int Seed { get; set; }
+        public List<int> At { get; set; } = new List<int>();
+    }
+
+    internal sealed class MeetingCase
+    {
+        public string Talk { get; set; } = "";
+        public int Choice { get; set; }
+        public int Seed { get; set; }
+        public double Start { get; set; }
+        public string Weapon { get; set; } = "";
+        public int Rarity { get; set; }
+        public string Says { get; set; } = "";
+        public double Gold { get; set; }
+        public int Souls { get; set; }
+        public string? Penalty { get; set; }
+        public bool Smith { get; set; }
+        public bool Treat { get; set; }
+        public List<string>? Ambush { get; set; }
+        public int WeaponRarity { get; set; }
+        public Dictionary<string, double> Blessings { get; set; } = new Dictionary<string, double>();
+        public List<string> Gear { get; set; } = new List<string>();
+        public List<string> Risks { get; set; } = new List<string>();
+        public double Next { get; set; }
+    }
+
+    internal sealed class ClimbCase
+    {
         public int Seed { get; set; }
         public string Way { get; set; } = "";
         public string Weapon { get; set; } = "";
-        /// <summary>Extra health of the goblins: 0 is usual, 3 is four times as much.</summary>
-        public double Tough { get; set; }
-        public int Variant { get; set; }
-        public List<FightHands> Inputs { get; set; } = new List<FightHands>();
-        public List<FightFrame> Frames { get; set; } = new List<FightFrame>();
-        public bool Won { get; set; }
+        public double ExtraHealth { get; set; }
+        public List<int> TalkAt { get; set; } = new List<int>();
+        public List<ClimbRound> Rounds { get; set; } = new List<ClimbRound>();
+        public bool Lost { get; set; }
     }
 }

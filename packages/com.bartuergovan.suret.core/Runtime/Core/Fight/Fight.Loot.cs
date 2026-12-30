@@ -6,6 +6,10 @@ namespace Suret.Core
     {
         private const double ChestStays = 18;
 
+        private double _chestAt;
+
+        public Chest? Chest { get; private set; }
+
         private void PlaceChest(double dt)
         {
             if (Time > _chestAt)
@@ -36,7 +40,8 @@ namespace Suret.Core
             else if (luck < .8)
             {
                 Say(HappeningKind.ChestHealing, chest.X, chest.Y);
-                Hero.Hp = Math.Min(Now.MaxHp, Hero.Hp + Now.MaxHp * .3);
+                var whole = Stats.MaxHpOf(_loadout);
+                Hero.Hp = Math.Min(whole, Hero.Hp + whole * .3);
             }
             else
             {
@@ -68,7 +73,7 @@ namespace Suret.Core
                 }
                 if (distance >= 9) continue;
                 coin.Taken = true;
-                Gold += coin.Value * GoldScale * (1 + _loadout.Mods["goldx"]);
+                _climb.Gold += _climb.GoldFrom(coin.Value) * (1 + _loadout.Mods["goldx"]);
                 Say(HappeningKind.CoinTaken, coin.X, coin.Y);
             }
             _coins.RemoveAll(coin => coin.Taken);
