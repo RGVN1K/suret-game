@@ -37,7 +37,7 @@ That makes one useful thing possible. The web version already answers every ques
 
 Whole climbs are checked the same way. A bot climbed 60 times in the web game, up to five rounds each, and every key it pressed and every card it bought was written down. The C# climb gets the same hands. The hero, the crowd, the health and the coins must be where they were in the browser to one part in a million, and every shop must offer the same cards at the same price. A second set of eighteen fights puts a stronger knight straight in front of each boss, so that every move of all three is seen, wounded or not; those long fights must agree to a ten-thousandth of a pixel. The three on the summit are tested in the same way, and so are 48 rounds from the upper half of the mountain.
 
-Up there something interesting happens. Sixty foes push each other so hard that a difference in the last digit of one sine doubles again and again until somebody stands elsewhere, and two correct programs part ways. So the exporter plays each of those rounds twice in the web game, the second time with the last digit pushed on purpose, and keeps only the part where the web game still agrees with itself. What is left, 36 minutes of fighting, is a fair question to ask C#.
+Up there something interesting happens. Sixty foes push each other so hard that a difference in the last digit of one sine doubles again and again until somebody stands elsewhere, and two correct programs part ways. So the exporter plays each of those rounds twice in the web game, the second time with the last digit pushed on purpose, and keeps only the part where the web game still agrees with itself. What is left, half an hour of fighting, is a fair question to ask C#.
 
  The strangers on the road are asked too: every answer to every one of them, twelve throws of the dice each, down to the words they say.
 
@@ -51,6 +51,7 @@ Up there something interesting happens. Sixty foes push each other so hard that 
 | `Runtime/Core/Fight/` | One round, sixty steps a second: hero, blows, elements, foes, tasks, coins |
 | `Runtime/Core/SoulTree.cs`, `Saves.cs` | What outlives a climb: souls, learned steps, runes, the climb that was left |
 | `Runtime/Data/` | Reads the tables, writes and reads the save |
+| `Runtime/Data/Wardrobe.cs` | Puts every frame of a hero together from cut-outs, so what he wears is seen on him. 240 random outfits must match the web game's pixel by pixel |
 | `Tests/` | The web game's answers, and small tests for single rules |
 
 A save also holds the state of the dice, so a climb that was left goes on exactly as if it had never stopped. The tests prove it: every recorded climb is written down and read back at each stop, and must still end like the web game's.

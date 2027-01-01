@@ -1,4 +1,5 @@
 using Suret.Core;
+using Suret.Data;
 using UnityEngine;
 
 namespace Suret.Game
@@ -6,14 +7,13 @@ namespace Suret.Game
     /// <summary>Chooses which drawing of the knight fits the moment. The rules do not know that drawings exist.</summary>
     public sealed class HeroView : MonoBehaviour
     {
-        // Rows of the sheet.
-        private const int Idle = 0, Walk = 1, Attack = 2, AttackWalking = 5, Charge = 8, Hurt = 9, Death = 10;
         private const int FeetBelowMiddle = 15;
         private const float PixelsPerStride = 34;
-        private const float SwingShows = .34f;
+        private const float SwingShows = .34f, SkillShows = .44f;
         private const int GhostCount = 5;
 
-        private Sheet _sheet;
+        private HeroDrawings _drawings;
+        private HeroDrawings.Drawing _now;
         private SpriteRenderer _body, _ring, _ringBed;
         private SpriteRenderer _shadow;
         private SpriteRenderer _watch;
@@ -27,11 +27,15 @@ namespace Suret.Game
         private float _stride;
         private float _swungAt = -9, _diedAt = -1, _ghostAt;
         private int _swing;
+        private string _skillPose = "";
+        private float _skilledAt = -9;
+        private int _skills;
+        private bool _backwards;
         private int _nextGhost;
 
-        public void Show(HeroBody hero, string weapon, SheetShelf shelf)
+        public void Show(HeroBody hero, HeroDrawings drawings)
         {
-            _sheet = shelf.Take("knight_" + weapon, 136, 112, 56, 86, 21);
+            _drawings = drawings;
             _post = Stage.NewSprite("Watch circle", transform, Stage.OnGround, Shapes.Ring(48, 1.5f));
             _watch = Stage.NewSprite("Watch", transform, Stage.OnGround - 1, Shapes.Disc(48));
             _act = Stage.NewSprite("Act", transform, Stage.Overlay + 6, Shapes.Ring(30, 2));
@@ -70,6 +74,18 @@ namespace Suret.Game
             _swing = (casts - 1) % 3;
         }
 
+        /// <summary>The first skill takes turns between three poses, so it does not look the same each time.</summary>
+        public void SkillNow(float time) => Pose(_drawings.Shape.FirstSkill[++_skills % _drawings.Shape.FirstSkill.Count], time);
+        public void SecondNow(int road, float time) => Pose(_drawings.Shape.SecondSkill[road], time);
+
+        private void Pose(string pose, float time)
+        {
+            _skillPose = pose;
+            _skilledAt = time;
+        }
+
+        private void OnDestroy() => _drawings?.Destroy();
+
         public void Draw(HeroBody hero, double fullHealth, float between, float time)
         {
             var place = Vector2.Lerp(_before, new Vector2((float)hero.X, (float)hero.Y), between);
@@ -80,7 +96,8 @@ namespace Suret.Game
             var shake = hero.HurtFor > .1 ? Mathf.Sin(time * 60) * 2 : 0;
             _body.transform.localPosition = feet + new Vector3(shake, 0, 0);
             _body.flipX = hero.Face < 0;
-            _body.sprite = Pick(hero, time);
+            _now = Pick(hero, time);
+            _body.sprite = _now.Body;
             _body.sortingOrder = Stage.Depth(place.y);
             _body.color = hero.HurtFor > 0 ? new Color(1, .55f, .5f) : Color.white;
             _shadow.transform.localPosition = feet;
@@ -103,7 +120,7 @@ namespace Suret.Game
             void Follow(SpriteRenderer ring, bool thick)
             {
                 ring.enabled = !hero.Dead;
-                ring.sprite = _sheet.RingOf(_body.sprite, thick);
+                ring.sprite = thick ? _now.Thick : _now.Thin;
                 ring.flipX = _body.flipX;
                 ring.transform.localPosition = _body.transform.localPosition;
             }
@@ -150,35 +167,39 @@ namespace Suret.Game
         {
             var way = place - _drawnAt;
             if (way.magnitude > 40) return;
-            var backwards = Mathf.Abs(way.x) > way.magnitude * .35f && way.x * face < 0;
-            _stride = Mathf.Repeat(_stride + way.magnitude / PixelsPerStride * (backwards ? -1 : 1), 1);
+            if (way.magnitude > .05f) _backwards = Mathf.Abs(way.x) > way.magnitude * .35f ? way.x * face < 0 : _backwards && Mathf.Abs(way.x) > .02f;
+            _stride = Mathf.Repeat(_stride + way.magnitude / PixelsPerStride * (_backwards ? -1 : 1), 1);
         }
 
-        private Sprite Pick(HeroBody hero, float time)
+        private HeroDrawings.Drawing Pick(HeroBody hero, float time)
         {
             if (hero.Dead)
             {
                 if (_diedAt < 0) _diedAt = time;
-                return _sheet.Frame(Death, Mathf.Min(4, (int)((time - _diedAt) * 8)));
+                return _drawings.Take("death", Mathf.Min(4, (int)((time - _diedAt) * 8)), -1);
             }
-            var leg = (int)(_stride * 12) % 12;
+            var legs = hero.Walking ? (int)(_stride * Wardrobe.StepsOfAWalk) % Wardrobe.StepsOfAWalk : -1;
+            HeroDrawings.Drawing Take(string pose, int frame) => _drawings.Take(pose, frame, legs);
+
             if (hero.Act == Act.Whirl)
             {
                 _body.flipX = (int)(time * 12) % 2 == 0;
-                return Swing(0, 2 + (int)(time * 14) % 4, false, leg);
+                return Take("spin", 1 + (int)(time * 14) % 3);
             }
-            if (hero.Dash != null) return _sheet.Frame(Charge, hero.Dash.IsStep ? 1 : (int)(time * 14) % 2);
+            var since = time - _skilledAt;
+            var holds = hero.Act == Act.Wall;
+            if (_skillPose != "" && since >= 0 && (since < SkillShows || holds))
+                return Take(_skillPose, holds && since > .24f ? 2 + (int)(time * 3) % 2 : Mathf.Min(4, (int)(since * (since < .1f ? 11 : 12))));
+            if (hero.Dash != null) return Take("skill", hero.Dash.IsStep ? 1 : (int)(time * 12) % 2);
 
-            var since = time - _swungAt;
-            if (since < SwingShows) return Swing(_swing, 2 + Mathf.Min(3, (int)(since * 12)), hero.Walking, leg);
-            if (hero.HurtFor > 0) return _sheet.Frame(Hurt, hero.HurtFor > .1 ? 0 : 1);
+            since = time - _swungAt;
+            if (since < SwingShows) return Take(_drawings.Style + _swing, 2 + Mathf.Min(3, (int)(since * 12)));
+            if (hero.HurtFor > 0) return Take("hurt", hero.HurtFor > .1 ? 0 : 1);
             // The arm goes up just before the blow, so the blade comes down exactly when the hit lands.
-            if (hero.AttackIn > 0 && hero.AttackIn < .2 && since < 2.5f) return Swing(hero.Casts % 3, hero.AttackIn < .11 ? 1 : 0, hero.Walking, leg);
-            return hero.Walking ? _sheet.Frame(Walk, leg) : _sheet.Frame(Idle, (int)(time * 4) % 4);
+            if (hero.AttackIn > 0 && hero.AttackIn < .2 && since < 2.5f) return Take(_drawings.Style + hero.Casts % 3, hero.AttackIn < .11 ? 1 : 0);
+            if (!hero.Walking) return Take("idle", (int)(time * 4) % 4);
+            return _backwards ? Take("idle", (int)(_stride * 4) % 4) : Take("walk", (int)(_stride * 6) % 6);
         }
-
-        private Sprite Swing(int which, int frame, bool walking, int leg) =>
-            walking ? _sheet.Frame(AttackWalking + which, frame * 2 + leg % 2) : _sheet.Frame(Attack + which, frame);
 
         private void DrawGhosts(HeroBody hero, Vector3 feet, float time)
         {

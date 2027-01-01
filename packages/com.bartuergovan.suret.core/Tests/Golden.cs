@@ -12,6 +12,8 @@ namespace Suret.Tests
     {
         public static Rules ReadRules() => RulesJson.Read(File.ReadAllText(Path.Combine(Here(), "..", "Runtime", "Resources", "suret-rules.json")));
 
+        public static byte[] ReadResource(string file) => File.ReadAllBytes(Path.Combine(Here(), "..", "Runtime", "Resources", file));
+
         public static List<T> Read<T>(string file) => ReadOne<List<T>>(file);
 
         public static T ReadOne<T>(string file) => JsonConvert.DeserializeObject<T>(File.ReadAllText(Path.Combine(Here(), "Golden", file)))!;
@@ -255,6 +257,26 @@ namespace Suret.Tests
         public int Start { get; set; }
         public RoadChoice Road { get; set; } = new RoadChoice();
         public ClimbRound Round { get; set; } = new ClimbRound();
+    }
+
+    internal sealed class OutfitCase
+    {
+        public sealed class Piece
+        {
+            public string Slot { get; set; } = "";
+            public string Id { get; set; } = "";
+            public int Rarity { get; set; }
+            public string? Element { get; set; }
+        }
+
+        public string Hero { get; set; } = "";
+        public string Weapon { get; set; } = "";
+        public List<Piece> Gear { get; set; } = new List<Piece>();
+        public string Pose { get; set; } = "";
+        public int Frame { get; set; }
+        public int Leg { get; set; }
+        public int Pixels { get; set; }
+        public uint Hash { get; set; }
     }
 
     internal sealed class GateCase

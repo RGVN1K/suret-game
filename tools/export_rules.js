@@ -222,9 +222,9 @@ function climbHigh(n) {
   Object.assign(p.base, { hp: C.extraHealth, dmg: C.extraDamage }); en.rebuild(p); G.round = 5; en.nextRound(G, road);
   climbOn(G, p, way, hand, C, 10); C.lost = G.phase === 'lost'; C.won = G.phase === 'won'; C.souls = en.soulsOf(G); return C;
 }
-function pushed(play) {
+function pushed(play, by = 4e-16) {
   const { sin, cos } = Math;
-  Math.sin = x => sin(x) * (1 + 4e-16); Math.cos = x => cos(x) * (1 - 4e-16);
+  Math.sin = x => sin(x) * (1 + by); Math.cos = x => cos(x) * (1 - by);
   try { return play(); } finally { Object.assign(Math, { sin, cos }); }
 }
 const alike = (a, b, near = 1e-5) => a.length === b.length && a.every((v, i) => typeof v === 'number' ? Math.abs(v - b[i]) < near : v === b[i]);
@@ -250,7 +250,7 @@ function climbSlope(n) {
 }
 let seconds = 0;
 for (let n = 0; n < 48; n++) {
-  const C = climbSlope(n), twin = pushed(() => climbSlope(n)).round.frames, frames = C.round.frames;
+  const C = climbSlope(n), twin = pushed(() => climbSlope(n), 1e-14).round.frames, frames = C.round.frames;
   const parts = frames.findIndex((f, i) => !twin[i] || !alike(Object.values(f), Object.values(twin[i]), 1e-7));
   if (parts >= 0) { C.round.frames = frames.slice(0, parts); C.round.inputs.length = Math.ceil((parts ? frames[parts - 1].step : 0) / 7); }
   seconds += C.round.frames.at(-1)?.step / 60 || 0; slopes.push(C);

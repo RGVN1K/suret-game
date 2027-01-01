@@ -44,10 +44,10 @@ namespace Suret.Game
         }
 
         /// <summary>Lets the body grow by some pixels, first sideways, then up and down, and cuts the body itself out again.</summary>
-        private static Texture2D Ring(Texture2D picture, int width)
+        private static Texture2D Ring(Texture2D picture, int width) => Shapes.Picture(picture.width, picture.height, Outline(picture.GetPixels32(), picture.width, picture.height, width));
+
+        public static Color32[] Outline(Color32[] pixels, int w, int h, int width)
         {
-            var pixels = picture.GetPixels32();
-            int w = picture.width, h = picture.height;
             var wide = new bool[pixels.Length];
             var grown = new Color32[pixels.Length];
             for (var i = 0; i < pixels.Length; i++)
@@ -63,7 +63,7 @@ namespace Suret.Game
                 for (var up = Mathf.Max(-width, -y); up <= width && y + up < h; up++)
                     if (pixels[i + up * w].a < 128) grown[i + up * w] = new Color32(255, 255, 255, 255);
             }
-            return Shapes.Picture(w, h, grown);
+            return grown;
         }
 
         private static Texture2D Whiten(Texture2D picture)

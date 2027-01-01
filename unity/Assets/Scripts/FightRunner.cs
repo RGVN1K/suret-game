@@ -1,3 +1,4 @@
+using System.Linq;
 using Suret.Core;
 using Suret.Data;
 using UnityEngine;
@@ -22,6 +23,7 @@ namespace Suret.Game
         private enum Screen { Home, Tree, Fight, Shop, Road, End }
 
         private Rules _rules;
+        private Wardrobe _wardrobe;
         private SaveFile _file;
         private Saves _saves;
         private Climb _climb;
@@ -61,6 +63,7 @@ namespace Suret.Game
         private void Start()
         {
             _rules = RulesJson.Read(Resources.Load<TextAsset>("suret-rules").text);
+            _wardrobe = WardrobeFile.Read();
             _input = new PlayerInput();
             _camera = new CameraRig(Camera.main);
             _ui = new Ui();
@@ -138,7 +141,7 @@ namespace Suret.Game
             _water = View<WaterView>("Water");
             _arena.Show(_fight);
             _ground.Show(_fight);
-            _hero.Show(_fight.Hero, _climb.Loadout.WeaponId, _shelf);
+            _hero.Show(_fight.Hero, new HeroDrawings(_wardrobe.Dress(_rules, _climb.Loadout.HeroId, _climb.Loadout.WeaponId, _climb.Loadout.Gear.ToDictionary(worn => worn.Key, worn => worn.Value))));
             _foes.Show(_shelf, _fight);
             _effects.Show();
             _water.Show(_fight);
@@ -303,6 +306,8 @@ namespace Suret.Game
                     _hud.Say("Its weak spot is open! Hits land 60% harder", _clock);
                     break;
                 case HappeningKind.BossEnraged: _hud.Say(RageText(what.Blow, what.Foe.Phase), _clock); break;
+                case HappeningKind.DashStarted when what.Value > 0: _hero.SkillNow(_clock); break;
+                case HappeningKind.SecondUsed: _hero.SecondNow(_climb.Loadout.Path ?? 0, _clock); break;
                 case HappeningKind.OathBroken: _hud.Say("You broke its watch!", _clock); break;
                 case HappeningKind.CircleCloses: _hud.Say("Time is up, the circle is closing", _clock); break;
                 case HappeningKind.AttackPlanned: _hud.Say(AttackText(what), _clock); break;
