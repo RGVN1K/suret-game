@@ -31,6 +31,9 @@ namespace Suret.Editor
         [InitializeOnLoadMethod]
         private static void Listen() => EditorApplication.playModeStateChanged += change =>
         {
+            // New code arriving in the middle of a game would wipe the running fight, so it waits for the game to end.
+            if (change == PlayModeStateChange.EnteredPlayMode) EditorApplication.LockReloadAssemblies();
+            if (change == PlayModeStateChange.ExitingPlayMode) EditorApplication.UnlockReloadAssemblies();
             if (change != PlayModeStateChange.EnteredPlayMode || !SessionState.GetBool(BotAsked, false)) return;
             SessionState.SetBool(BotAsked, false);
             Object.FindAnyObjectByType<FightRunner>().LetTheBotPlay();

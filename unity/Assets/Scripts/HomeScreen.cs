@@ -36,6 +36,7 @@ namespace Suret.Game
             _ui.Backdrop(_page, Ui.Ink);
             _ui.Title(_page, 72, 10, 500, 52, 42, Ui.Paper, "Suret");
             if (_saves.BestRound > 0) _ui.Body(_page, 190, 30, 400, 22, 15, Ui.Dim, "Highest stop: " + _saves.BestRound);
+            LoudnessButtons.Draw(_ui, _page, 768, 14, _saves, () => { _changed(); Draw(); });
             _ui.Button(_page, 1080, 12, 128, 40, "Quit", Application.Quit);
             _ui.Box(_page, 72, 64, 1136, 2, Ui.Gold);
 

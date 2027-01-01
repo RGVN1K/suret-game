@@ -301,6 +301,8 @@ namespace Suret.Core
         /// <summary>0 for a charge: there the foe itself does the harm.</summary>
         public double Damage;
         internal FoeBody? By;
+        /// <summary>What strikes there: arrow, spear, pike, bell or vow.</summary>
+        public string What = "arrow";
     }
 
     public enum BossPose { Walk, Warn, Strike, Open, Bare }
@@ -396,6 +398,8 @@ namespace Suret.Core
         /// <summary>Half the width of a swing, in radians.</summary>
         public double HalfArc;
         public bool Critical;
+        /// <summary>Much of the blow was stopped by armor.</summary>
+        public bool Held;
         /// <summary>The element or the way of the blow, for its color.</summary>
         public string? Blow;
         /// <summary>For a planned attack: ring, flank or side. The kind of foe is in <see cref="Blow"/>.</summary>

@@ -32,7 +32,7 @@ namespace Suret.Core
                     continue;
                 }
                 if ((line.TimeLeft -= dt) > 0 || line.Damage == 0) continue;
-                _happenings.Add(new Happening { Kind = HappeningKind.LineFired, X = line.X, Y = line.Y, Angle = line.Angle, Value = line.Length });
+                _happenings.Add(new Happening { Kind = HappeningKind.LineFired, X = line.X, Y = line.Y, Angle = line.Angle, Value = line.Length, Blow = line.What });
                 var cos = Math.Cos(line.Angle);
                 var sin = Math.Sin(line.Angle);
                 var ahead = (Hero.X - line.X) * cos + (Hero.Y - line.Y) * sin;

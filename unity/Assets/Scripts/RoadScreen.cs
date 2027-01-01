@@ -81,6 +81,7 @@ namespace Suret.Game
         /// <param name="outcome">Null: the question is still open.</param>
         private void DrawEncounter(TalkDef talk, RoadChoice road, string outcome)
         {
+            if (outcome != null) _ui.Sounds.Play("talk");
             _first = outcome == null ? () => DrawEncounter(talk, road, _climb.Answer(0)) : (Action)(() => _go(road));
             Ui.Clear(_page);
             _ui.Backdrop(_page, Ui.Ink);

@@ -7,8 +7,8 @@ Ranked by what the game needs most. After every step the game can still be playe
 | 1 | Souls, skill tree with second skills, home screen, saving, save and leave | done |
 | 2 | The upper half of the mountain: stops 6 to 10, the remaining foes and places, the knight's three keepers on the summit, victory | done |
 | 3 | The knight's gaps: items with a power of their own, worn gear visible on him | done |
-| 4 | Sound and music | next |
-| 5 | The other eleven heroes: weapons, sin, step, skills, three keepers each | |
+| 4 | Sound and music | done |
+| 5 | The other eleven heroes: weapons, sin, step, skills, three keepers each | next |
 | 6 | The underground and the twelve aspects | |
 | 7 | Sacrifice, story pages, the opening book | |
 | 8 | The Chosen One, the Void, the last scene | |

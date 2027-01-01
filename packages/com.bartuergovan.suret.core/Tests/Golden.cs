@@ -259,6 +259,14 @@ namespace Suret.Tests
         public ClimbRound Round { get; set; } = new ClimbRound();
     }
 
+    internal sealed class SoundCase
+    {
+        public string Name { get; set; } = "";
+        public List<SoundLayer> Layers { get; set; } = new List<SoundLayer>();
+        /// <summary>How loud each fiftieth of a second is.</summary>
+        public List<double> Loud { get; set; } = new List<double>();
+    }
+
     internal sealed class OutfitCase
     {
         public sealed class Piece

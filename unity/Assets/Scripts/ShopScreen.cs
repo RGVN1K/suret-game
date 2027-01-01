@@ -108,7 +108,7 @@ namespace Suret.Game
             if (fit.Taken.Count > 0) _choosing = _choosing == place ? -1 : place;
             else
             {
-                _climb.Buy(place);
+                if (_climb.Buy(place)) _ui.Sounds.Play("buy", 1 + _climb.Loadout.Gear.Count * .02f);
                 _choosing = -1;
             }
             Draw();
@@ -252,7 +252,7 @@ namespace Suret.Game
             var item = Rules.Item(piece.Id);
             _ui.Body(_page, x, y, 300, 60, 14, Ui.Paper, "<b>" + item.Name.En + "</b>: " + item.TextAt(piece.Rarity).En + "." + (piece.Element == null ? "" : " " + Rules.Element(piece.Element).Name.En + "."));
             var slot = _picked;
-            _ui.Button(_page, x + 306, y, 90, 34, "Sell +" + _climb.MoneyBackFor(slot), () => { _climb.Sell(slot); _picked = null; Draw(); }, false, 14);
+            _ui.Button(_page, x + 306, y, 90, 34, "Sell +" + _climb.MoneyBackFor(slot), () => { _climb.Sell(slot); _ui.Sounds.Play("buy", .7f); _picked = null; Draw(); }, false, 14);
         }
 
         /// <summary>The slot of the card is full: which one goes?</summary>
@@ -275,7 +275,7 @@ namespace Suret.Game
                 var rest = _climb.CostOf(card) - _climb.MoneyBackFor(slot);
                 var sold = slot;
                 _ui.Button(box.transform, 16, y, 680, 46, "Sell " + item.Name.En + " (" + item.TextAt(piece.Rarity).En + "): +" + _climb.MoneyBackFor(slot) + ". " + (rest >= 0 ? "Pay " + rest + " gold on top" : -rest + " gold left over"),
-                    _climb.Gold >= rest ? () => { var place = _choosing; _choosing = -1; _climb.Sell(sold); _climb.Buy(place); Draw(); } : (Action)null, false, 15);
+                    _climb.Gold >= rest ? () => { var place = _choosing; _choosing = -1; _climb.Sell(sold); _climb.Buy(place); _ui.Sounds.Play("buy"); Draw(); } : (Action)null, false, 15);
                 y += 50;
             }
             _ui.Button(box.transform, 16, y, 130, 34, "Never mind", () => { _choosing = -1; Draw(); }, false, 15);
@@ -303,7 +303,7 @@ namespace Suret.Game
                 var element = smith.Offer[i];
                 Hero.Elements.TryGetValue(element, out var level);
                 _ui.Body(box.transform, 14, 78 + i * 38, 590, 38, 14, Ui.Paper, ElementLine(element, Math.Min(3, level + 1)));
-                _ui.Button(box.transform, 610, 76 + i * 38, 90, 32, "Work it", now != element && _climb.Gold >= price ? () => { _climb.Forge(_forgeAt, element); Draw(); } : (Action)null, false, 14);
+                _ui.Button(box.transform, 610, 76 + i * 38, 90, 32, "Work it", now != element && _climb.Gold >= price ? () => { _climb.Forge(_forgeAt, element); _ui.Sounds.Play("buy", 1.3f); Draw(); } : (Action)null, false, 14);
             }
         }
 

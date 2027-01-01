@@ -33,7 +33,7 @@ namespace Suret.Core
             _pikesIn = _pikesEvery;
             var across = _rng.Next() < .5;
             var at = Geometry.Clamp((across ? Hero.Y : Hero.X) + (_rng.Next() - .5) * 110, 20, (across ? Arena.Height : Arena.Width) - 20);
-            Point(across ? 0 : at, across ? at : 0, across ? 0 : Math.PI / 2, across ? Arena.Width : Arena.Height, 22, 1.1, 22);
+            Point("spear", across ? 0 : at, across ? at : 0, across ? 0 : Math.PI / 2, across ? Arena.Width : Arena.Height, 22, 1.1, 22);
         }
 
         /// <summary>The sound comes back from a corner, always with one gap.</summary>
@@ -65,8 +65,8 @@ namespace Suret.Core
 
         // ---- what the three have in common
 
-        private void Point(double x, double y, double angle, double length, double width, double lasts, double damage) =>
-            _lines.Add(new WarningLine { X = x, Y = y, Angle = angle, Length = length, Width = width, TimeLeft = lasts, Lasts = lasts, Damage = damage });
+        private void Point(string what, double x, double y, double angle, double length, double width, double lasts, double damage) =>
+            _lines.Add(new WarningLine { X = x, Y = y, Angle = angle, Length = length, Width = width, TimeLeft = lasts, Lasts = lasts, Damage = damage, What = what });
 
         private void Ring(double x, double y, double angle, double speed, double lasts, double damage) =>
             _foeShots.Add(new Shot { X = x, Y = y, SpeedX = Math.Cos(angle) * speed, SpeedY = Math.Sin(angle) * speed, TimeLeft = lasts, Damage = damage, IsSound = true });
@@ -93,7 +93,7 @@ namespace Suret.Core
                 var ahead = Hero.Walking ? 26 : 0;
                 var last = move.Count == count;
                 var angle = Geometry.Angle(boss.X, boss.Y - 8, Hero.X + Hero.LastX * ahead, Hero.Y + Hero.LastY * ahead);
-                Point(boss.X, boss.Y - 8, angle, last ? 210 : 330, last ? 34 : 24, every, last ? 36 : 30);
+                Point("pike", boss.X, boss.Y - 8, angle, last ? 210 : 330, last ? 34 : 24, every, last ? 36 : 30);
             }
             return move.Time > count * every + .25 ? MoveEnd.Open : MoveEnd.NotYet;
         }
@@ -113,7 +113,7 @@ namespace Suret.Core
                 for (var i = 0; i < (boss.Phase > 1 ? 2 : 1); i++)
                 {
                     var angle = move.Angle + i * Math.PI;
-                    Point(boss.X + Math.Cos(angle) * 74, boss.Y + Math.Sin(angle) * 74, angle, 175, 36, .46, 28);
+                    Point("pike", boss.X + Math.Cos(angle) * 74, boss.Y + Math.Sin(angle) * 74, angle, 175, 36, .46, 28);
                 }
             }
             return move.Time > 3.1 ? MoveEnd.Done : MoveEnd.NotYet;
@@ -184,7 +184,7 @@ namespace Suret.Core
             if (IsDue(move, count, .55))
             {
                 var side = move.Count % 2 == 0 ? 1 : -1;
-                foreach (var turn in new[] { .24, .72 }) Point(boss.X, boss.Y, AngleToHero(boss) + side * turn, 215, 58, .75, 30);
+                foreach (var turn in new[] { .24, .72 }) Point("bell", boss.X, boss.Y, AngleToHero(boss) + side * turn, 215, 58, .75, 30);
             }
             return move.Time > count * .55 + .6 ? MoveEnd.Done : MoveEnd.NotYet;
         }
@@ -270,7 +270,7 @@ namespace Suret.Core
                 for (var i = 0; i < 2; i++)
                 {
                     var angle = (move.Count % 2 == 0 ? Math.PI / 4 : 0) + i * Math.PI / 2;
-                    Point(x - Math.Cos(angle) * 110, y - Math.Sin(angle) * 110, angle, 220, 30, .75, 29);
+                    Point("vow", x - Math.Cos(angle) * 110, y - Math.Sin(angle) * 110, angle, 220, 30, .75, 29);
                 }
             }
             return move.Time > count * .7 + .5 ? MoveEnd.Done : MoveEnd.NotYet;
@@ -280,7 +280,7 @@ namespace Suret.Core
         {
             var count = 3 + boss.Phase;
             boss.Pose = move.Time % .6 < .4 ? BossPose.Warn : BossPose.Strike;
-            if (IsDue(move, count, .6)) Point(boss.X, boss.Y - 10, Geometry.Angle(boss.X, boss.Y - 10, Hero.X, Hero.Y), 250, 32, .55, 30);
+            if (IsDue(move, count, .6)) Point("vow", boss.X, boss.Y - 10, Geometry.Angle(boss.X, boss.Y - 10, Hero.X, Hero.Y), 250, 32, .55, 30);
             return move.Time > count * .6 + .3 ? MoveEnd.Done : MoveEnd.NotYet;
         }
 
@@ -312,7 +312,7 @@ namespace Suret.Core
             {
                 move.NextIn = .13;
                 move.Angle += move.Side * .16;
-                for (var i = 0; i < 2; i++) Point(boss.X, boss.Y - 8, move.Angle + i * Math.PI, 190, 30, .46, 28);
+                for (var i = 0; i < 2; i++) Point("vow", boss.X, boss.Y - 8, move.Angle + i * Math.PI, 190, 30, .46, 28);
             }
             return move.Time > 3 ? MoveEnd.Done : MoveEnd.NotYet;
         }

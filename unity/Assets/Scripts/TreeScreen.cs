@@ -146,7 +146,9 @@ namespace Suret.Game
 
         private void Learn(TreeNode step)
         {
-            if (_tree.Learn(step.Id)) _changed();
+            if (!_tree.Learn(step.Id)) return;
+            _ui.Sounds.Play("buy", 1.2f);
+            _changed();
         }
     }
 }

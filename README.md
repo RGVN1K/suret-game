@@ -52,6 +52,7 @@ Up there something interesting happens. Sixty foes push each other so hard that 
 | `Runtime/Core/SoulTree.cs`, `Saves.cs` | What outlives a climb: souls, learned steps, runes, the climb that was left |
 | `Runtime/Data/` | Reads the tables, writes and reads the save |
 | `Runtime/Data/Wardrobe.cs` | Puts every frame of a hero together from cut-outs, so what he wears is seen on him. 240 random outfits must match the web game's pixel by pixel |
+| `Runtime/Data/Synth.cs` | Renders every sound and the music from recipes and notes. There is not one sound file in this repository |
 | `Tests/` | The web game's answers, and small tests for single rules |
 
 A save also holds the state of the dice, so a climb that was left goes on exactly as if it had never stopped. The tests prove it: every recorded climb is written down and read back at each stop, and must still end like the web game's.

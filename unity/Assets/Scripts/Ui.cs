@@ -96,6 +96,9 @@ namespace Suret.Game
         public Text Bold(Transform parent, float x, float y, float width, float height, int size, Color color, string text = "", TextAnchor align = TextAnchor.UpperLeft) =>
             Write(_bold, parent, x, y, width, height, size, color, text, align);
 
+        /// <summary>What a press may be heard with.</summary>
+        public Speakers Sounds { get; set; }
+
         /// <summary>A button. Null for the action: it shows, but cannot be pressed now.</summary>
         public Button Button(Transform parent, float x, float y, float width, float height, string label, Action press, bool main = false, int size = 17)
         {

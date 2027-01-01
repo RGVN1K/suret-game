@@ -257,7 +257,8 @@ namespace Suret.Core
             if (!foe.Alive || foe.IsUnder) return;   // nobody reaches a digger under the ground
             var mods = _loadout.Mods;
             blow ??= _loadout.Blow;
-            damage *= 1 - Armor.Stops(foe, blow, mods);
+            var stopped = Armor.Stops(foe, blow, mods);
+            damage *= 1 - stopped;
             var struck = push != 0;
             if (blow == "crush" && struck) foe.Dent = Math.Min(30, foe.Dent + 6);
             if (foe.Kind == "shield" && struck && foe.StunFor <= 0 && Math.Cos(angle - foe.LooksAt) < -.35)
@@ -296,7 +297,7 @@ namespace Suret.Core
                 foe.PushX += Math.Cos(angle) * push / (foe.Radius / 6);
                 foe.PushY += Math.Sin(angle) * push / (foe.Radius / 6);
             }
-            _happenings.Add(new Happening { Kind = HappeningKind.FoeHit, X = foe.X, Y = foe.Y, Value = damage, Angle = angle, Critical = critical, Foe = foe, Blow = blow });
+            _happenings.Add(new Happening { Kind = HappeningKind.FoeHit, X = foe.X, Y = foe.Y, Value = damage, Angle = angle, Critical = critical, Held = stopped > .3, Foe = foe, Blow = blow });
             if (!foe.Alive) Bury(foe);
         }
 

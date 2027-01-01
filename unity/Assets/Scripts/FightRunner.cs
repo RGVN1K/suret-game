@@ -24,6 +24,8 @@ namespace Suret.Game
 
         private Rules _rules;
         private Wardrobe _wardrobe;
+        private Speakers _sounds;
+        private MusicPlayer _music;
         private SaveFile _file;
         private Saves _saves;
         private Climb _climb;
@@ -66,7 +68,11 @@ namespace Suret.Game
             _wardrobe = WardrobeFile.Read();
             _input = new PlayerInput();
             _camera = new CameraRig(Camera.main);
-            _ui = new Ui();
+            var book = SoundBook.Read(Resources.Load<TextAsset>("suret-sounds").text);
+            _sounds = Speakers.Put(book);
+            _music = MusicPlayer.Put(book);
+            FindAnyObjectByType<AudioListener>().gameObject.AddComponent<Ears>();
+            _ui = new Ui { Sounds = _sounds };
             _cursor = Shapes.Cursor();
             _hud = new Hud(_ui);
             _page = Ui.NewPage("Screens", 1);
@@ -194,6 +200,7 @@ namespace Suret.Game
                     break;
             }
             if (_fight != null) DrawTheArena();
+            MakeMusic();
         }
 
         private void Open(Screen screen)
@@ -201,6 +208,18 @@ namespace Suret.Game
             _screen = screen;
             SetCursor(screen == Screen.Fight);
             _waited = 0;
+        }
+
+        private void MakeMusic()
+        {
+            var fights = _screen == Screen.Fight;
+            _sounds.Volume = (float)_saves.Sound;
+            _sounds.Listen(fights && !_paused ? _fight : null, fights && !_paused ? _climb.Road.Place : null);
+            _music.Volume = (float)_saves.Music;
+            _music.Muffled = _paused;
+            _music.Drums = Mathf.Clamp(_climb?.Round / 5f ?? 1, .2f, 1);
+            // On the summit it is still until the keeper stands.
+            _music.Wanted = !fights ? "camp" : _fight.Boss != null && _fight.Boss.Alive ? _fight.IsSummit ? "guard" : "boss" : _fight.IsSummit ? null : _climb.Round > 5 ? "high" : "peak";
         }
 
         private void DrawTheArena()
@@ -230,7 +249,11 @@ namespace Suret.Game
                 _foes.Remember(_fight.Foes);
                 var casts = _fight.Hero.Casts;
                 _fight.Step(_botPlays ? Bot.Play(_fight) : _input.Take(_fight.Hero, _camera));
-                if (_fight.Hero.Casts != casts) _hero.SwingNow(_fight.Hero.Casts, _clock);
+                if (_fight.Hero.Casts != casts)
+                {
+                    _hero.SwingNow(_fight.Hero.Casts, _clock);
+                    _sounds.Swing(_climb.Loadout.WeaponId);
+                }
                 foreach (var happening in _fight.Happenings) Tell(happening);
             }
             if (_fight.Phase == FightPhase.Lost || _climb.Phase == ClimbPhase.Won) End();
@@ -293,6 +316,7 @@ namespace Suret.Game
         private void Tell(Happening what)
         {
             _effects.Tell(what, _fight, _clock);
+            _sounds.Hear(what, _climb.Loadout.WeaponId);
             switch (what.Kind)
             {
                 case HappeningKind.FoeHit: _foes.Flash(what.Foe, _clock); break;
@@ -361,11 +385,12 @@ namespace Suret.Game
             Ui.Clear(_page);
             if (!paused) return;
             _ui.Backdrop(_page, new Color(.05f, .04f, .07f, .6f));
-            var box = _ui.Framed(_page, 400, 210, 480, 270, Ui.Gold, new Color32(20, 16, 25, 255)).transform;
+            var box = _ui.Framed(_page, 400, 200, 480, 300, Ui.Gold, new Color32(20, 16, 25, 255)).transform;
             _ui.Title(box, 20, 16, 436, 56, 44, Ui.Paper, "Paused", TextAnchor.UpperCenter);
             _ui.Button(box, 88, 84, 300, 50, "Go on (P)", () => Pause(false), true, 19);
             _ui.Button(box, 88, 146, 300, 50, "Save and leave", SaveAndLeave, false, 19);
-            _ui.Body(box, 20, 208, 436, 44, 14, Ui.Dim, "This fight will begin again from its start.", TextAnchor.UpperCenter);
+            _ui.Body(box, 20, 200, 436, 24, 14, Ui.Dim, "This fight will begin again from its start.", TextAnchor.UpperCenter);
+            LoudnessButtons.Draw(_ui, box, 88, 230, _saves, () => { Save(); Pause(true); });
         }
     }
 }

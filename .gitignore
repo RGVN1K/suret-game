@@ -24,3 +24,5 @@ runs/
 *.mp3
 *.wav
 *.ogg
+/unity/Assets/Music/
+/unity/Assets/Music.meta

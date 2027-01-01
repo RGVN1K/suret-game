@@ -11,6 +11,9 @@ namespace Suret.Core
         /// <summary>The rune that is carried.</summary>
         public string? Rune { get; set; }
         public int BestRound { get; set; }
+        /// <summary>How loud, 0 to 1.</summary>
+        public double Sound { get; set; } = 1;
+        public double Music { get; set; } = 1;
         public string LastHero { get; set; } = "knight";
         /// <summary>A climb that was left and can be gone on with.</summary>
         public ClimbRecord? Run { get; set; }
