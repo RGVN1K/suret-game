@@ -14,8 +14,8 @@ from pathlib import Path
 from PIL import Image
 
 ART = Path(__file__).parent.parent / "unity/Assets/Art/Resources/Art"
-FOES = "goblin wolf orc bomber wraith archer ghoul ram shield gargoyle spider troll weaver bull".split()
-PLACES = "village forest mine ruins circle glacier lairtroll lairweaver lairbull".split()
+FOES = "goblin wolf orc bomber wraith archer ghoul ram shield gargoyle spider digger shaman troll weaver bull lancer bell sentry".split()
+PLACES = "village forest mine ruins circle glacier lavas ash lairtroll lairweaver lairbull lairlancer lairbell lairsentry".split()
 LAYERS = ["ground", "props", "frame"]
 
 

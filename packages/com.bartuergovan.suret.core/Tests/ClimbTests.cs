@@ -18,11 +18,51 @@ namespace Suret.Tests
         private const double Tolerance = 1e-6;
         // At the gate 90 seconds pass in one fight, with a crowd that pushes each other all the time.
         private const double LongFightTolerance = 1e-4;
+        // Sixty foes and more, and what is compared is the sum of all their places. The real mistakes this test has found were a thousand times bigger.
+        private const double ThickCrowdTolerance = 1e-3;
 
         [Test]
         public void Every_climb_goes_as_in_the_web_game()
         {
             foreach (var expected in Golden.Read<ClimbCase>("climbs.json")) Replay(expected);
+        }
+
+        [Test]
+        public void The_upper_half_of_the_mountain_goes_as_in_the_web_game()
+        {
+            foreach (var expected in Golden.Read<ClimbCase>("heights.json")) Replay(expected);
+        }
+
+        [Test]
+        public void Every_place_above_the_gate_fights_as_in_the_web_game()
+        {
+            foreach (var expected in Golden.Read<SlopeCase>("slopes.json"))
+            {
+                var knight = new Loadout(_rules, "knight") { WeaponId = expected.Weapon };
+                knight.Blessings.Add("hp", 2500);
+                knight.Blessings.Add("dmg", expected.Damage);
+                knight.Rebuild();
+                var climb = new Climb(_rules, knight, expected.Seed, Array.Empty<int>(), "troll", "bell");
+                climb.Climbs(expected.Road, expected.Start);
+                Fight(climb, expected.Round, "slope " + expected.Seed + " (" + expected.Way + ", " + expected.Weapon + ") round " + expected.Start + " in " + expected.Road.Place + ", " + expected.Road.Task + ": ", ThickCrowdTolerance);
+            }
+        }
+
+        [Test]
+        public void Every_keeper_of_the_summit_fights_as_in_the_web_game()
+        {
+            foreach (var expected in Golden.Read<GateCase>("summits.json"))
+            {
+                var knight = new Loadout(_rules, "knight") { WeaponId = expected.Weapon };
+                knight.Blessings.Add("hp", 2500);
+                knight.Blessings.Add("dmg", expected.Damage);
+                if (expected.Leech > 0) knight.Blessings.Add("leech", expected.Leech);
+                knight.Rebuild();
+                var climb = new Climb(_rules, knight, expected.Seed, Array.Empty<int>(), "troll", expected.Boss);
+                climb.Climbs(new RoadChoice { Place = "summit", Variant = 0 }, Climb.LastStop);
+                Fight(climb, expected.Round, expected.Boss + " " + expected.Seed + ": ", LongFightTolerance);
+                Assert.That(climb.Phase, Is.EqualTo(expected.Won ? ClimbPhase.Won : ClimbPhase.Lost), expected.Boss + " " + expected.Seed);
+            }
         }
 
         [Test]
@@ -68,16 +108,19 @@ namespace Suret.Tests
         {
             var knight = new Loadout(_rules, "knight") { WeaponId = expected.Weapon };
             knight.Blessings.Add("hp", expected.ExtraHealth);
+            if (expected.ExtraDamage > 0) knight.Blessings.Add("dmg", expected.ExtraDamage);
             knight.Rebuild();
-            var climb = new Climb(_rules, knight, expected.Seed, expected.TalkAt, expected.Boss);
+            var climb = new Climb(_rules, knight, expected.Seed, expected.TalkAt, expected.Boss, expected.Summit);
+            if (expected.Road != null) climb.Climbs(expected.Road, expected.Start);
             foreach (var round in expected.Rounds)
             {
                 var name = "climb " + expected.Seed + " (" + expected.Way + ", " + expected.Weapon + ") round " + round.Round + " in " + climb.Road.Place + ", " + climb.Road.Task + ": ";
                 Assert.That(climb.Round, Is.EqualTo(round.Round), name);
-                Fight(climb, round, name);
+                Fight(climb, round, name, expected.Road != null ? LongFightTolerance : Tolerance);
                 if (round.After == null)
                 {
-                    Assert.That(climb.Phase, Is.EqualTo(ClimbPhase.Lost), name);
+                    Assert.That(climb.Phase, Is.EqualTo(expected.Won ? ClimbPhase.Won : ClimbPhase.Lost), name);
+                    if (expected.Souls is int souls) Assert.That(climb.SoulsEarned, Is.EqualTo(souls), name + "souls");
                     return;
                 }
                 Assert.That(climb.Phase, Is.EqualTo(ClimbPhase.Resting), name);
@@ -99,7 +142,7 @@ namespace Suret.Tests
         {
             var fight = climb.StartFight();
             var frames = round.Frames.ToDictionary(f => f.Step);
-            for (var step = 0; fight.Phase == FightPhase.Fighting; step++)
+            for (var step = 0; fight.Phase == FightPhase.Fighting && step / ClimbRound.StepsPerInput < round.Inputs.Count; step++)
             {
                 var hands = round.Inputs[step / ClimbRound.StepsPerInput];
                 var pressed = step % ClimbRound.StepsPerInput == 0;   // buttons are pressed once, walking goes on

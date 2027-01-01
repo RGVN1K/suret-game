@@ -71,17 +71,18 @@ namespace Suret.Game
             _message.text = "";
         }
 
-        /// <summary>The gate is named after the one who holds it.</summary>
+        /// <summary>The gate and the summit are named after the one who holds them.</summary>
         public string PlaceName(Climb climb) =>
-            climb.Round == Climb.GateStop ? climb.Rules.GateBoss(climb.GateBoss).Place.En : climb.Rules.Places[climb.Road.Place].Name.En;
+            climb.BossAt(climb.Round) is string boss ? climb.Rules.Boss(boss).Place.En : climb.Rules.Places[climb.Road.Place].Name.En;
 
         private void DrawBossBar(Fight fight)
         {
-            if (!fight.IsBossRound) return;
+            if (!(fight.Climb.BossAt(fight.Round) is string boss)) return;
             var bar = _ui.Framed(_page, 240, 80, BossBarWidth + 4, 14, Ui.Edge, new Color32(12, 23, 22, 255));
             _bossBar = _ui.Box(bar.transform, 0, 0, BossBarWidth, 10, new Color32(229, 72, 77, 255)).rectTransform;
-            _ui.Box(bar.transform, BossBarWidth / 2, 0, 2, 10, new Color32(12, 23, 22, 255));   // here it loses its temper
-            _bossName = _ui.Title(_page, 240, 94, BossBarWidth, 28, 22, Ui.Paper, fight.Climb.Rules.GateBoss(fight.Climb.GateBoss).Name.En, TextAnchor.UpperCenter);
+            foreach (var part in fight.IsSummit ? new[] { .33f, .66f } : new[] { .5f })   // here it loses its temper
+                _ui.Box(bar.transform, BossBarWidth * part, 0, 2, 10, new Color32(12, 23, 22, 255));
+            _bossName = _ui.Title(_page, 240, 94, BossBarWidth, 28, 22, Ui.Paper, fight.Climb.Rules.Boss(boss).Name.En, TextAnchor.UpperCenter);
             var edge = _bossName.gameObject.AddComponent<Outline>();
             edge.effectColor = new Color(.05f, .03f, .05f, .9f);
             _bossFrame = bar.transform.parent.gameObject;

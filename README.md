@@ -4,7 +4,7 @@ An arena roguelite with twelve heroes, each called up the same mountain by a voi
 
 ![Round four in the ruined temple](docs/fight.png)
 
-**Status: early.** The knight can climb the first half of the mountain: five weapons, eleven kinds of foes, six places with three maps each, the shop, the blacksmith, the choice of road with its tasks, and nine strangers who may be standing on it, and at the fifth stop one of three bosses. Souls are kept between climbs and spent in a skill tree with three roads, each with a second skill of its own, and a climb can be left and taken up again. Everything above the gate and the other eleven heroes still exist only in the web version. [docs/PORTING.md](docs/PORTING.md) lists what is done and what is next.
+**Status: early.** The knight can climb the whole mountain: ten stops, five weapons, thirteen kinds of foes, eight places with three maps each, the shop, the blacksmith, the choice of road with its tasks, and nine strangers who may be standing on it. One of three bosses holds the gate half way up, and one of the knight's own three keepers waits on the summit. Souls are kept between climbs and spent in a skill tree with three roads, each with a second skill of its own, and a climb can be left and taken up again. The other eleven heroes and the way underground still exist only in the web version. [docs/PORTING.md](docs/PORTING.md) lists what is done and what is next.
 
 | Between two rounds | Then the next road |
 |---|---|
@@ -35,7 +35,11 @@ That makes one useful thing possible. The web version already answers every ques
 2. The C# rules get the same 720 questions.
 3. The tests pass only if every number agrees to one part in a billion.
 
-Whole climbs are checked the same way. A bot climbed 60 times in the web game, up to five rounds each, and every key it pressed and every card it bought was written down. The C# climb gets the same hands. The hero, the crowd, the health and the coins must be where they were in the browser to one part in a million, and every shop must offer the same cards at the same price. A second set of eighteen fights puts a stronger knight straight in front of each boss, so that every move of all three is seen, wounded or not; those long fights must agree to a ten-thousandth of a pixel. The strangers on the road are asked too: every answer to every one of them, twelve throws of the dice each, down to the words they say.
+Whole climbs are checked the same way. A bot climbed 60 times in the web game, up to five rounds each, and every key it pressed and every card it bought was written down. The C# climb gets the same hands. The hero, the crowd, the health and the coins must be where they were in the browser to one part in a million, and every shop must offer the same cards at the same price. A second set of eighteen fights puts a stronger knight straight in front of each boss, so that every move of all three is seen, wounded or not; those long fights must agree to a ten-thousandth of a pixel. The three on the summit are tested in the same way, and so are 48 rounds from the upper half of the mountain.
+
+Up there something interesting happens. Sixty foes push each other so hard that a difference in the last digit of one sine doubles again and again until somebody stands elsewhere, and two correct programs part ways. So the exporter plays each of those rounds twice in the web game, the second time with the last digit pushed on purpose, and keeps only the part where the web game still agrees with itself. What is left, 36 minutes of fighting, is a fair question to ask C#.
+
+ The strangers on the road are asked too: every answer to every one of them, twelve throws of the dice each, down to the words they say.
 
 | Part | What it does |
 |---|---|

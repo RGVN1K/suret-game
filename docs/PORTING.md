@@ -5,8 +5,8 @@ Ranked by what the game needs most. After every step the game can still be playe
 | | Step | State |
 |---|---|---|
 | 1 | Souls, skill tree with second skills, home screen, saving, save and leave | done |
-| 2 | The upper half of the mountain: stops 6 to 10, the remaining foes and places, the knight's three keepers on the summit, victory | next |
-| 3 | The knight's gaps: items with a power of their own, worn gear visible on him | |
+| 2 | The upper half of the mountain: stops 6 to 10, the remaining foes and places, the knight's three keepers on the summit, victory | done |
+| 3 | The knight's gaps: items with a power of their own, worn gear visible on him | next |
 | 4 | Sound and music | |
 | 5 | The other eleven heroes: weapons, sin, step, skills, three keepers each | |
 | 6 | The underground and the twelve aspects | |
@@ -19,8 +19,8 @@ Ranked by what the game needs most. After every step the game can still be playe
 |---|---|---|
 | Heroes | 1 | 12 and the Chosen One |
 | Weapons | 5 | 60 |
-| Bosses | 3 | 57 |
-| Ordinary foes | 11 | about 20 |
-| Places | 6 | 16 and the boss rooms |
+| Bosses | 6 | 57 |
+| Ordinary foes | 13 | about 20 |
+| Places | 8 and six boss rooms | 16 and the boss rooms |
 | Items | 300 | 300 |
 | Strangers on the road | 9 | 12 |

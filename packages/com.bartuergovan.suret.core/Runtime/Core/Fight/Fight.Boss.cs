@@ -3,7 +3,7 @@ using System;
 namespace Suret.Core
 {
     /// <summary>
-    /// The gate in the middle of the mountain is held by one of three. A boss makes one move at a time: a warning,
+    /// The gate in the middle of the mountain is held by one of three, the summit by one of the hero's own keepers. A boss makes one move at a time: a warning,
     /// the move itself, and after the big ones its weak spot stays open for a moment. That moment is the fight.
     /// </summary>
     public sealed partial class Fight
@@ -22,14 +22,15 @@ namespace Suret.Core
 
         /// <summary>The keeper of the gate, from the moment it stands. It stays here after its death.</summary>
         public FoeBody? Boss { get; private set; }
-        public bool IsBossRound => Round == Climb.GateStop;
+        public bool IsBossRound => _climb.BossAt(Round) != null;
+        public bool IsSummit => Round == Climb.LastStop;
 
         private void CallTheBoss()
         {
-            if (!IsBossRound || _bossCalled || Time <= BossComesAt) return;
+            if (_bossCalled || Time <= BossComesAt || !(_climb.BossAt(Round) is string boss)) return;
             _bossCalled = true;
-            _arrivals.Add(new Arrival { Kind = _climb.GateBoss, X = Arena.Width / 2, Y = BossTop, TimeLeft = BossRisesFor });
-            _happenings.Add(new Happening { Kind = HappeningKind.BossCalled, X = Arena.Width / 2, Y = BossTop, Blow = _climb.GateBoss });
+            _arrivals.Add(new Arrival { Kind = boss, X = Arena.Width / 2, Y = BossTop, TimeLeft = BossRisesFor });
+            _happenings.Add(new Happening { Kind = HappeningKind.BossCalled, X = Arena.Width / 2, Y = BossTop, Blow = boss });
         }
 
         /// <summary>Returns how fast it walks now, as a share of its speed.</summary>
@@ -37,8 +38,15 @@ namespace Suret.Core
         {
             if (boss.Kind == "troll") SwingClub(boss, intent, distance, dt);
             boss.OpenFor -= dt;
-            if (boss.Phase == 0 && boss.Hp / boss.MaxHp < .5) Enrage(boss);
-            if (boss.Kind != "troll" && boss.StunFor <= 0) return Think(boss, dt);
+            var left = boss.Hp / boss.MaxHp;
+            var phase = !IsSummit ? left < .5 ? 1 : 0 : left < .33 ? 2 : left < .66 ? 1 : 0;
+            if (phase > boss.Phase)
+            {
+                boss.Phase = phase;
+                Enrage(boss);
+            }
+            if (boss.Kind == "sentry") KeepOath(boss, dt);
+            if (boss.Kind != "troll" && boss.StunFor <= 0) return Think(boss, intent, dt);
             boss.Pose = boss.OpenFor > 0 ? BossPose.Open : boss.WaitFor > 0 ? BossPose.Warn : BossPose.Walk;
             return boss.OpenFor > 0 ? 0 : 1;
         }
@@ -61,14 +69,27 @@ namespace Suret.Core
             });
         }
 
-        private double Think(FoeBody boss, double dt)
+        private static string[] MovesOf(string boss)
+        {
+            switch (boss)
+            {
+                case "weaver": return new[] { "spit", "leap", "eggs", "leap" };
+                case "bull": return new[] { "charge", "stomp", "charge", "charge" };
+                case "lancer": return new[] { "thrust", "sweep", "shove", "fence", "sweep" };
+                case "bell": return new[] { "toll", "drop", "swing", "toll", "drop" };
+                case "sentry": return new[] { "cross", "lunge", "judge", "wheel", "judge" };
+                default: throw new InvalidOperationException(boss + " has no moves yet.");
+            }
+        }
+
+        private double Think(FoeBody boss, Intent intent, double dt)
         {
             if (boss.OpenFor > 0) return 0;
             boss.Pose = BossPose.Walk;
             if (boss.Move == null)
             {
                 if ((boss.NextMoveIn -= dt) > 0) return 1;
-                var order = boss.Kind == "weaver" ? new[] { "spit", "leap", "eggs", "leap" } : new[] { "charge", "stomp", "charge", "charge" };
+                var order = MovesOf(boss.Kind);
                 boss.Move = new BossMove { Name = order[boss.Turn++ % order.Length] };
             }
             var move = boss.Move;
@@ -79,7 +100,18 @@ namespace Suret.Core
                 "leap" => LeapAt(boss, move),
                 "eggs" => LayEggs(boss, move),
                 "charge" => ChargeAtWall(boss, move, dt),
-                _ => Stomp(boss, move),
+                "stomp" => Stomp(boss, move),
+                "thrust" => Thrust(boss, move),
+                "sweep" => SweepPike(boss, move, dt),
+                "shove" => Shove(boss, move),
+                "fence" => Fence(boss, move, dt),
+                "toll" => Toll(boss, move, Math.Atan2(intent.Y, intent.X)),
+                "drop" => DropBell(boss, move),
+                "swing" => SwingBell(boss, move),
+                "cross" => Cross(boss, move),
+                "lunge" => Lunge(boss, move),
+                "judge" => Judge(boss, move),
+                _ => Wheel(boss, move, dt),
             };
             if (end == MoveEnd.Open)
             {
@@ -248,7 +280,6 @@ namespace Suret.Core
         /// <summary>A wounded boss changes the ground both of them stand on.</summary>
         private void Enrage(FoeBody boss)
         {
-            boss.Phase = 1;
             _happenings.Add(new Happening { Kind = HappeningKind.BossEnraged, X = boss.X, Y = boss.Y, Foe = boss, Blow = boss.Kind });
             switch (boss.Kind)
             {
@@ -258,6 +289,8 @@ namespace Suret.Core
                         _patches.Add(new Patch { Kind = PatchKind.Web, X = x, Y = y, Radius = 62, TimeLeft = 1000 });
                     break;
                 case "bull": SplitTheGround(3, 20); break;
+                case "lancer": _pikesEvery = boss.Phase > 1 ? 1.7 : 2.6; break;
+                case "bell": _echoesEvery = boss.Phase > 1 ? 2.4 : 3.6; break;
             }
         }
 
@@ -314,7 +347,7 @@ namespace Suret.Core
 
         private void ScorchFoe(FoeBody foe, double dt)
         {
-            if (foe.IsBoss || foe.Kind == "wraith" || !Arena.IsLava(foe.X, foe.Y) || (foe.ScorchIn -= dt) > 0) return;
+            if (foe.IsBoss || foe.IsUnder || foe.Kind == "wraith" || !Arena.IsLava(foe.X, foe.Y) || (foe.ScorchIn -= dt) > 0) return;
             foe.ScorchIn = .4;
             HitFoe(foe, (4 + 4 * Round) * .35);
         }

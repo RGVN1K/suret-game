@@ -19,7 +19,7 @@ namespace Suret.Core
                 {
                     var x = 40 + _rng.Next() * (Arena.Width - 80);
                     var y = 54 + _rng.Next() * (Arena.Height - 90);
-                    if (!Arena.IsFree(x, y, 14) || AwayFromHero(x, y) <= 120) continue;
+                    if (Arena.IsLava(x, y) || !Arena.IsFree(x, y, 14) || AwayFromHero(x, y) <= 120) continue;
                     Chest = new Chest { X = x, Y = y, TimeLeft = ChestStays };
                     Say(HappeningKind.ChestAppeared, x, y);
                 }

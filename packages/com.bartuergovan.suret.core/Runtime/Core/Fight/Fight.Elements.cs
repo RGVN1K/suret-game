@@ -93,7 +93,7 @@ namespace Suret.Core
         {
             foreach (var foe in _foes)
             {
-                if (!foe.Alive || Geometry.Distance(foe.X, foe.Y, dead.X, dead.Y) >= 50) continue;
+                if (!foe.Alive || foe.IsUnder || Geometry.Distance(foe.X, foe.Y, dead.X, dead.Y) >= 50) continue;
                 foe.BurnDamage = Math.Max(foe.BurnFor > 0 ? foe.BurnDamage : 0, dead.BurnDamage);
                 foe.BurnFor = 3;
             }

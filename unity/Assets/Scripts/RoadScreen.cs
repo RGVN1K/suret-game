@@ -35,13 +35,11 @@ namespace Suret.Game
             _ui.Title(_page, 72, 14, 700, 44, 34, Ui.Paper, "Stop " + stop);
             _ui.Button(_page, 1000, 12, 208, 44, "Back to the shop", _back);
             _ui.Box(_page, 72, 64, 1136, 2, Ui.Gold);
-            var ends = stop > Climb.LastStop;
-            var gate = stop == Climb.GateStop;
-            _ui.Bold(_page, 72, 76, 900, 24, 17, Ui.Paper, ends ? "The gate is behind you." : gate ? "There is only one pass, and its owner is awake." : "There are two roads.");
+            var boss = _climb.BossAt(stop);
+            _ui.Bold(_page, 72, 76, 900, 24, 17, Ui.Paper, stop == Climb.LastStop ? "There is no road above this one." : boss != null ? "There is only one pass, and its owner is awake." : "There are two roads.");
             _ui.Framed(_page, 72, 104, 1136, 256, Ui.Paper, Ui.Ink);
-            _ui.Picture(_page, 74, 106, 1132, 252, "road_" + (ends ? stop - 1 : stop)).uvRect = new Rect(0, .07f, 1, .86f);
-            if (ends) DrawEnd();
-            else if (gate) DrawGate();
+            _ui.Picture(_page, 74, 106, 1132, 252, "road_" + stop).uvRect = new Rect(0, .07f, 1, .86f);
+            if (boss != null) DrawKeeper(_climb.Rules.Boss(boss), stop == Climb.LastStop ? "To the summit" : "Into the pass");
             else for (var i = 0; i < _climb.Roads.Count; i++) DrawRoad(_climb.Roads[i], 72 + i * 576);
         }
 
@@ -66,21 +64,12 @@ namespace Suret.Game
                 + "\n<color=#ffd25e><b>Reward: " + (road.Task == "curse" ? "double gold this round" : GiftText(road.Gift, _climb.Round + 1)) + "</b></color>");
         }
 
-        private void DrawGate()
+        private void DrawKeeper(BossDef boss, string onward)
         {
-            var boss = _climb.Rules.GateBoss(_climb.GateBoss);
             var box = _ui.Framed(_page, 72, 372, 1136, 200, Ui.Paper, Ui.Panel);
             _ui.Title(box.transform, 20, 14, 900, 36, 30, Ui.Paper, boss.Place.En);
             _ui.Body(box.transform, 20, 54, 1080, 70, 17, Ui.Paper, "<i>" + boss.Story.En + "</i>\nDanger: " + boss.Name.En + ". " + boss.Tip.En + ".");
-            _ui.Button(box.transform, 20, 138, 260, 44, "Into the pass", () => _go(_climb.Roads[0]), true);
-        }
-
-        private void DrawEnd()
-        {
-            var box = _ui.Framed(_page, 72, 372, 1136, 200, Ui.Paper, Ui.Panel);
-            _ui.Title(box.transform, 20, 14, 900, 36, 30, Ui.Paper, "The upper half of the mountain");
-            _ui.Body(box.transform, 20, 54, 1080, 70, 17, Ui.Paper, "It has not been brought to this version yet. This climb ends here.");
-            _ui.Button(box.transform, 20, 138, 260, 44, "End the climb here", () => _go(_climb.Roads[0]), true);
+            _ui.Button(box.transform, 20, 138, 260, 44, onward, () => Choose(_climb.Roads[0]), true);
         }
 
         private void Choose(RoadChoice road)
@@ -103,7 +92,7 @@ namespace Suret.Game
             if (outcome != null)
             {
                 _ui.Body(_page, 160, 500, 960, 24, 16, Ui.Gold, "Your gold: " + Math.Floor(_climb.Gold));
-                _ui.Button(_page, 160, 534, 420, 50, "On to: " + (_climb.Round + 1 == Climb.GateStop ? _climb.Rules.GateBoss(_climb.GateBoss).Place : _climb.Rules.Places[road.Place].Name).En, () => _go(road), true, 18);
+                _ui.Button(_page, 160, 534, 420, 50, "On to: " + (_climb.BossAt(_climb.Round + 1) is string boss ? _climb.Rules.Boss(boss).Place : _climb.Rules.Places[road.Place].Name).En, () => _go(road), true, 18);
                 return;
             }
             for (var i = 0; i < talk.Answers.Count; i++)

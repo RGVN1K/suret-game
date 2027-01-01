@@ -201,6 +201,14 @@ namespace Suret.Tests
         public List<int> TalkAt { get; set; } = new List<int>();
         public List<ClimbRound> Rounds { get; set; } = new List<ClimbRound>();
         public bool Lost { get; set; }
+
+        // Only for those that begin above the gate.
+        public string? Summit { get; set; }
+        public int Start { get; set; }
+        public RoadChoice? Road { get; set; }
+        public double ExtraDamage { get; set; }
+        public bool Won { get; set; }
+        public int? Souls { get; set; }
     }
 
     internal sealed class PowerCase
@@ -237,6 +245,18 @@ namespace Suret.Tests
         public int Held { get; set; }
     }
 
+    /// <summary>One round of the upper half, up to the moment where the web game no longer agrees with itself when the last digit of a sine changes.</summary>
+    internal sealed class SlopeCase
+    {
+        public int Seed { get; set; }
+        public string Way { get; set; } = "";
+        public string Weapon { get; set; } = "";
+        public double Damage { get; set; }
+        public int Start { get; set; }
+        public RoadChoice Road { get; set; } = new RoadChoice();
+        public ClimbRound Round { get; set; } = new ClimbRound();
+    }
+
     internal sealed class GateCase
     {
         public int Seed { get; set; }
@@ -244,6 +264,7 @@ namespace Suret.Tests
         public string Weapon { get; set; } = "";
         public double Damage { get; set; }
         public double Leech { get; set; }
+        public bool Won { get; set; }
         public ClimbRound Round { get; set; } = new ClimbRound();
     }
 }

@@ -207,6 +207,8 @@ namespace Suret.Core
         /// <summary>One bit for every 4x4 pixels, in base64. On the path the hero is faster, in water slower.</summary>
         public string? Path { get; set; }
         public string? Wet { get; set; }
+        /// <summary>Lava that belongs to the place.</summary>
+        public string? Hot { get; set; }
         public DenDef? Den { get; set; }
         public RingDef? Ring { get; set; }
         /// <summary>What drifts through the air, only for the picture.</summary>
@@ -260,7 +262,13 @@ namespace Suret.Core
         public Dictionary<string, double> Likes { get; set; } = new Dictionary<string, double>();
     }
 
-    /// <summary>One of those who hold the gate.</summary>
+    public sealed class FarewellDef
+    {
+        public int FromRound { get; set; }
+        public LocalizedText Text { get; set; } = new LocalizedText();
+    }
+
+    /// <summary>One of those who hold the gate or the summit.</summary>
     public sealed class BossDef
     {
         public string Id { get; set; } = "";
@@ -268,6 +276,8 @@ namespace Suret.Core
         public LocalizedText Tip { get; set; } = new LocalizedText();
         public LocalizedText Place { get; set; } = new LocalizedText();
         public LocalizedText Story { get; set; } = new LocalizedText();
+        /// <summary>What is told when it falls. Only the keepers of the summit have one.</summary>
+        public LocalizedText? Epitaph { get; set; }
         public ArenaDef Arena { get; set; } = new ArenaDef();
     }
 
@@ -319,7 +329,11 @@ namespace Suret.Core
         /// <summary>Places that can come at each stop, the first one first.</summary>
         public List<List<string>> Roads { get; set; } = new List<List<string>>();
         public Dictionary<string, PlaceDef> Places { get; set; } = new Dictionary<string, PlaceDef>();
-        public List<BossDef> GateBosses { get; set; } = new List<BossDef>();
+        public List<BossDef> Bosses { get; set; } = new List<BossDef>();
+        /// <summary>Who can hold the gate, for every hero the same.</summary>
+        public List<string> GateBosses { get; set; } = new List<string>();
+        /// <summary>Each hero has keepers of his own. One of them waits on the summit.</summary>
+        public Dictionary<string, List<string>> SummitBosses { get; set; } = new Dictionary<string, List<string>>();
         public List<ElementDef> Elements { get; set; } = new List<ElementDef>();
         /// <summary>Chance that a weapon or a ring carries an element, by rarity.</summary>
         public List<double> WeaponElementOdds { get; set; } = new List<double>();
@@ -352,7 +366,11 @@ namespace Suret.Core
             return _itemsById[id];
         }
 
-        public BossDef GateBoss(string id) => GateBosses.Find(boss => boss.Id == id) ?? throw new KeyNotFoundException(id);
+        /// <summary>What is told when a climb is lost, by how high it came. The highest that fits counts.</summary>
+        public List<FarewellDef> Farewells { get; set; } = new List<FarewellDef>();
+        public LocalizedText FarewellAt(int round) => Farewells.FindLast(farewell => round >= farewell.FromRound)!.Text;
+
+        public BossDef Boss(string id) => Bosses.Find(boss => boss.Id == id) ?? throw new KeyNotFoundException(id);
         public ElementDef Element(string id) => Elements.Find(element => element.Id == id) ?? throw new KeyNotFoundException(id);
     }
 }

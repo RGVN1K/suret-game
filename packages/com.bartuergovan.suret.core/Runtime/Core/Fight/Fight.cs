@@ -35,7 +35,7 @@ namespace Suret.Core
             Hero = climb.Hero;
 
             SpringTheTrap();
-            if (IsBossRound) Arena = new Arena(_rules.GateBoss(climb.GateBoss).Arena);
+            if (climb.BossAt(Round) is string boss) Arena = new Arena(_rules.Boss(boss).Arena);
             else
             {
                 var maps = _rules.Arenas[climb.Road.Place];
@@ -80,6 +80,7 @@ namespace Suret.Core
             SendFoes(dt);
             LetTheGroundBite(dt);
             FireLines(dt);
+            LetTheSummitAct(dt);
             CallTheBoss();
             LetFoesArrive(dt);
             MoveFoes(dt);
@@ -96,7 +97,7 @@ namespace Suret.Core
                 Phase = FightPhase.Lost;
                 _climb.Phase = ClimbPhase.Lost;
             }
-            else if (Time >= Length) Win();
+            else if (IsSummit ? Boss != null && !Boss.Alive || Time >= Length && Boss == null : Time >= Length) Win();
         }
 
         private void Win()
@@ -138,6 +139,6 @@ namespace Suret.Core
 
         /// <summary>Everyone alive who is touched by a circle.</summary>
         private List<FoeBody> FoesNear(double x, double y, double radius) =>
-            _foes.FindAll(foe => foe.Alive && Geometry.Distance(foe.X, foe.Y, x, y) < radius + foe.Radius);
+            _foes.FindAll(foe => foe.Alive && !foe.IsUnder && Geometry.Distance(foe.X, foe.Y, x, y) < radius + foe.Radius);
     }
 }

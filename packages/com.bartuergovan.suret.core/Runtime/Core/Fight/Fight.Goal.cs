@@ -81,7 +81,7 @@ namespace Suret.Core
                 var spot = new Solid { X = 50 + _rng.Next() * (Arena.Width - 100), Y = 56 + _rng.Next() * (Arena.Height - 104), Radius = size };
                 _rng.Next();   // the web game also draws a size, although here every size is the same
                 if (taken.Exists(other => Geometry.Distance(other.X, other.Y, spot.X, spot.Y) <= other.Radius + size + 26)) continue;
-                if (Arena.IsWaterAt(spot.X, spot.Y)) continue;
+                if (Arena.IsWaterAt(spot.X, spot.Y) || Arena.IsHotAt(spot.X, spot.Y)) continue;
                 taken.Add(spot);
                 spots.Add(spot);
             }
@@ -107,7 +107,7 @@ namespace Suret.Core
             {
                 Goal.PreyAt.Dequeue();
                 var (x, y) = PlaceAtTheEdge();
-                var kind = Round < 3 || _rng.Below(2) == 1 ? "wolf" : "orc";
+                var kind = Round < 3 ? "wolf" : new[] { "orc", "wolf", "shield" }[_rng.Below(Round >= 5 ? 3 : 2)];
                 _arrivals.Add(new Arrival { Kind = kind, X = x, Y = y, TimeLeft = FirstWarning, Prey = true });
             }
             foreach (var stone in Goal.Stones) LightStone(stone, dt);
@@ -126,7 +126,7 @@ namespace Suret.Core
             if (!stone.Lit) return;
             Say(HappeningKind.StoneLit, stone.X, stone.Y);
             foreach (var foe in _foes)
-                if (Geometry.Distance(foe.X, foe.Y, stone.X, stone.Y) < 70)
+                if (!foe.IsUnder && Geometry.Distance(foe.X, foe.Y, stone.X, stone.Y) < 70)
                     HitFoe(foe, 20 + 10 * Round, 120, Geometry.Angle(stone.X, stone.Y, foe.X, foe.Y));
             CountTowardsGoal("stones");
         }
@@ -135,7 +135,7 @@ namespace Suret.Core
         {
             foreach (var foe in _foes)
             {
-                if (foe.IsTotem || Geometry.Distance(foe.X, foe.Y, Goal.X, Goal.Y) >= foe.Radius + 16 || (foe.GnawIn -= dt) > 0) continue;
+                if (foe.IsTotem || foe.IsUnder || Geometry.Distance(foe.X, foe.Y, Goal.X, Goal.Y) >= foe.Radius + 16 || (foe.GnawIn -= dt) > 0) continue;
                 foe.GnawIn = .6;
                 Goal.Hp -= foe.Damage * .4;
                 Goal.HurtFor = .15;
@@ -161,6 +161,12 @@ namespace Suret.Core
                     AimRock(90, 70);     // one close to the hero
                     AimRock(300, 200);   // and one anywhere around
                     break;
+                case "ash" when _placeActsIn <= 0:
+                    _placeActsIn = 1.5;
+                    var x = 30 + _rng.Next() * (Arena.Width - 60);
+                    var y = 30 + _rng.Next() * (Arena.Height - 60);
+                    Threaten(x, y, 23, .95, 9 + 1.5 * Round, FallKind.Ember, ember => ember.HitsFoes = ember.Burns = true);
+                    break;
                 case "glacier" when Hero.Dash == null:
                     Hero.X = Geometry.Clamp(Hero.X + Math.Sin(Time * .5) * 16 * dt, 10, Arena.Width - 10);
                     break;
@@ -179,7 +185,7 @@ namespace Suret.Core
             var den = Arena.Def.Den;
             if (den == null || (_denIn -= dt) > 0 || Time >= Length - 6) return;
             _denIn = den.Every;
-            for (var i = 0; i < den.Count; i++)
+            for (var i = 0; i < den.Count + (Round > 5 ? 1 : 0); i++)
                 _arrivals.Add(new Arrival
                 {
                     Kind = den.Kind,

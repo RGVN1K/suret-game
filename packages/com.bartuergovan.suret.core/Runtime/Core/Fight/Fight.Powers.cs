@@ -25,7 +25,7 @@ namespace Suret.Core
             foreach (var foe in _foes)
             {
                 var distance = AwayFromHero(foe.X, foe.Y);
-                if (foe.IsBoss || foe.IsTotem || distance >= 150) continue;
+                if (foe.IsBoss || foe.IsTotem || foe.IsUnder || distance >= 150) continue;
                 var angle = Geometry.Angle(foe.X, foe.Y, Hero.X, Hero.Y);
                 var way = Math.Max(0, distance - 34) * .8;
                 foe.X += Math.Cos(angle) * way;
@@ -53,6 +53,7 @@ namespace Suret.Core
                 var place = _rng.Below(_foes.Count);
                 if (_foes.Count == 0) continue;
                 var foe = _foes[place];
+                if (foe.IsUnder) continue;
                 _later.Add(new Later { TimeLeft = .2 + .15 * i, Kind = LaterKind.Blast, X = foe.X, Y = foe.Y, Radius = 40 * stats.Area, Damage = (22 + 8 * Round) * SkillScale, Blow = "spell:fire" });
             }
         }

@@ -159,8 +159,17 @@ namespace Suret.Core
         internal bool HuntsTheFire;
         /// <summary>Wolves of a ring keep this place around the hero until their turn comes.</summary>
         internal double? Flank;
+        /// <summary>Its place in a squad: -1, 0 and 1 for the shields in front, 0 for those who hide behind them.</summary>
+        internal int? Rank;
 
         // What it is doing.
+        /// <summary>A digger under the ground. Nobody can hit it there, and it can hit nobody.</summary>
+        public bool IsUnder;
+        /// <summary>A digger that breaks through the ground within a moment.</summary>
+        public double RisesFor;
+        internal double StaysUpFor;
+        /// <summary>A shaman: when it heals again.</summary>
+        internal double CastIn = 2;
         /// <summary>Stands still before a jump, a charge or an explosion.</summary>
         public double WaitFor;
         public double RushFor;
@@ -201,7 +210,7 @@ namespace Suret.Core
 
         // Only for a boss.
         public BossPose Pose;
-        /// <summary>1 once it is half dead: faster, and with one more trick.</summary>
+        /// <summary>Grows as it is wounded. The gate has one step, the summit two: faster, and with one more trick each time.</summary>
         public int Phase;
         /// <summary>Its weak spot is open while this is above zero.</summary>
         public double OpenFor;
@@ -210,6 +219,15 @@ namespace Suret.Core
         internal int Turn;
         internal double ClubIn;
         internal bool Flies;
+        /// <summary>The Black Sentry swears to a spot, as the knight does. Pushed out of it, he has nothing left to hold.</summary>
+        public bool HasPost;
+        public double PostX, PostY;
+        /// <summary>0 to 1. The longer he stands there, the less harm he takes.</summary>
+        public double Oath;
+        internal double SwearsIn = 1;
+        /// <summary>Where the Bell lies after it was thrown.</summary>
+        public bool BellIsDown;
+        public double BellX, BellY;
         internal double FlyX, FlyY;
         internal void Fly(double x, double y)
         {
@@ -244,6 +262,7 @@ namespace Suret.Core
         public double TimeLeft;
         internal bool Prey, Small;
         internal double? Flank;
+        internal int? Rank;
         internal double RestFor;
     }
 
@@ -268,6 +287,8 @@ namespace Suret.Core
         public double SpeedX, SpeedY;
         public double TimeLeft;
         public double Damage;
+        /// <summary>A piece of a ring of sound, from the Bell.</summary>
+        public bool IsSound;
         internal int FoesLeft;
         internal readonly List<FoeBody> Seen = new List<FoeBody>();
     }
@@ -282,7 +303,7 @@ namespace Suret.Core
         internal FoeBody? By;
     }
 
-    public enum BossPose { Walk, Warn, Strike, Open }
+    public enum BossPose { Walk, Warn, Strike, Open, Bare }
 
     /// <summary>What a boss is in the middle of.</summary>
     internal sealed class BossMove
@@ -291,6 +312,11 @@ namespace Suret.Core
         public double Time;
         public bool Begun, Repeated;
         public double X, Y, Angle, Length, DropIn;
+        /// <summary>How many of its blows have fallen, and when the next may.</summary>
+        public int Count;
+        public double NextIn, LastAt = -1;
+        public int Side;
+        public bool Heavy;
     }
 
     public enum PatchKind { Web, Fire }
@@ -317,7 +343,7 @@ namespace Suret.Core
         public double X, Y, Radius;
     }
 
-    public enum FallKind { Rock, Club, Web, Leap }
+    public enum FallKind { Rock, Club, Web, Leap, Ember, Dig, Pikes, Bell, Verdict }
 
     /// <summary>A circle on the ground where something will fall.</summary>
     public sealed class FallingRock
@@ -326,7 +352,7 @@ namespace Suret.Core
         public const double Falls = 1;
         public double Lasts = Falls;
         public FallKind Kind;
-        internal bool HitsFoes, BreaksStone, LeavesWeb;
+        internal bool HitsFoes, BreaksStone, LeavesWeb, Burns;
         /// <summary>The boss whose weapon gets stuck here.</summary>
         internal FoeBody? By;
     }
@@ -351,7 +377,7 @@ namespace Suret.Core
         AttackPlanned, ChestAppeared, ChestGold, ChestHealing, ChestLightning, CoinTaken,
         Blast, Bolt, LineFired, RockLanded, Healed, Fed, Enraged, StoneLit, GoalDone, FireWentOut,
         SecondUsed, LineThrown, CameBack,
-        BossCalled, BossEnraged, WeakSpotOpen, WallHit,
+        BossCalled, BossEnraged, WeakSpotOpen, WallHit, BellRang, OathBroken, CircleCloses, HealedFoes,
     }
 
     /// <summary>

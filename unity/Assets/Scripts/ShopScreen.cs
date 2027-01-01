@@ -37,7 +37,7 @@ namespace Suret.Game
         private Rules Rules => _climb.Rules;
 
         private string PlaceBehind =>
-            (_climb.Round == Climb.GateStop ? Rules.GateBoss(_climb.GateBoss).Place : Rules.Places[_climb.Road.Place].Name).En.ToLowerInvariant();
+            (_climb.BossAt(_climb.Round) is string boss ? Rules.Boss(boss).Place : Rules.Places[_climb.Road.Place].Name).En.ToLowerInvariant();
 
         public void Draw()
         {

@@ -45,7 +45,8 @@ namespace Suret.Game
 
         private readonly List<Pool> _pools = new List<Pool>();
         private readonly List<(RuneStone Stone, SpriteRenderer Picture, SpriteRenderer Ring)> _stones = new List<(RuneStone, SpriteRenderer, SpriteRenderer)>();
-        private Pool _coins, _marks, _strips, _rocks, _mud, _balls, _skulls, _shots, _links, _boxes, _webs, _flames, _lava, _stonePool, _pillars;
+        private Pool _coins, _marks, _strips, _rocks, _mud, _balls, _skulls, _shots, _links, _boxes, _webs, _flames, _lava, _stonePool, _pillars, _rings, _bells;
+        private ClosingCircle _closing;
         private SpriteRenderer _chest, _chestLid, _fire, _fireGlow, _fireBack, _fireBar;
         private Sprite _litStone, _deadStone;
 
@@ -63,6 +64,9 @@ namespace Suret.Game
             _stonePool = NewPool(Shapes.Disc(16, .85f), Stage.OnGround + 3);
             _balls = NewPool(Shapes.Disc(12), Stage.Overlay - 1);
             _skulls = NewPool(Shapes.Skull(), Stage.Overlay - 1);
+            _rings = NewPool(Shapes.Ring(5, 3), Stage.Overlay - 1);
+            _bells = NewPool(FoesView.PropSprite("bell"), 0);
+            _closing = ClosingCircle.In(transform);
             _shots = NewPool(Shapes.Disc(4), Stage.Overlay - 1);
             _links = NewPool(Shapes.Box(), Stage.Overlay - 2);
             _boxes = NewPool(Shapes.Box(), Stage.Overlay - 1);
@@ -131,6 +135,13 @@ namespace Suret.Game
             DrawOrbs(fight);
             foreach (var shot in fight.FoeShots)
             {
+                if (shot.IsSound)
+                {
+                    Put(_rings, shot.X, shot.Y, new Color32(26, 14, 8, 255), 1.35f);
+                    Put(_rings, shot.X, shot.Y, new Color32(216, 154, 74, 255), 1);
+                    Put(_shots, shot.X - 2, shot.Y - 4, new Color32(255, 233, 176, 255), .35f);
+                    continue;
+                }
                 // The same dark bed and red rim for everything that flies at the hero.
                 Put(_shots, shot.X, shot.Y, new Color32(20, 6, 10, 255), 2);
                 Put(_shots, shot.X, shot.Y, new Color32(255, 90, 60, 255), 1.65f);
@@ -152,6 +163,8 @@ namespace Suret.Game
         private void DrawTornGround(Fight fight, float time)
         {
             DrawZones(fight, time);
+            DrawMounds(fight, time);
+            DrawKeeper(fight, time);
             foreach (var pool in fight.Arena.Lava)
             {
                 var size = (float)pool.Radius / 30;
@@ -184,6 +197,44 @@ namespace Suret.Game
                 Put(_stonePool, stone.X, stone.Y + 2, new Color32(20, 16, 22, 255), size * 1.12f);
                 Put(_stonePool, stone.X, stone.Y, new Color32(108, 98, 92, 255), size);
                 Put(_stonePool, stone.X - 2, stone.Y - 3, new Color32(150, 138, 126, 255), size * .6f);
+            }
+        }
+
+        /// <summary>Earth that moves: a digger is below it.</summary>
+        private void DrawMounds(Fight fight, float time)
+        {
+            foreach (var foe in fight.Foes)
+            {
+                if (!foe.IsUnder) continue;
+                void Clod(double x, double y, Color color, float width, float height)
+                {
+                    var clod = Put(_strips, foe.X + x, foe.Y + y, color, 1);
+                    clod.transform.localScale = new Vector3(width, height, 1);
+                    clod.transform.localRotation = Quaternion.identity;
+                }
+                Clod(0, 4.5, new Color32(43, 29, 20, 255), 18, 5);
+                for (var i = 0; i < 4; i++) Clod(-6 + i * 4 + Mathf.Sin(time * 20 + i) * 1.5f, 1 - i % 2 * 3, new Color32(107, 74, 47, 255), 4, 4);
+            }
+        }
+
+        /// <summary>The circle a sentry swore to, a bell that lies where it fell, and the night that closes in at the end.</summary>
+        private void DrawKeeper(Fight fight, float time)
+        {
+            _closing.Draw(fight.CircleRadius, time);
+            var boss = fight.Boss;
+            if (boss == null || !boss.Alive) return;
+            if (boss.BellIsDown && boss.Pose != BossPose.Walk) Put(_bells, boss.BellX, boss.BellY + 14, Color.white, 1).sortingOrder = Stage.Depth(boss.BellY + 12);
+            if (!boss.HasPost) return;
+            const float reach = 66;
+            const int lamps = 48;
+            var near = Geometry.Distance(boss.X, boss.Y, boss.PostX, boss.PostY) / 54;
+            Put(_lava, boss.PostX, boss.PostY + 16, new Color(.9f, .25f, .35f, .13f), reach / 30);
+            for (var i = 0; i < lamps; i++)   // they light up one after the other while his oath grows
+            {
+                var angle = i * Math.PI * 2 / lamps - Math.PI / 2;
+                var on = i / (double)lamps < boss.Oath;
+                var color = near > .7 && Mathf.Sin(time * 22) > 0 ? Color.white : on ? new Color32(255, 90, 106, 255) : (Color)new Color32(138, 58, 74, 255);
+                Put(_strips, boss.PostX + Math.Cos(angle) * reach, boss.PostY + 16 + Math.Sin(angle) * reach * .8, color, on ? 4.5f : 2).transform.localRotation = Quaternion.identity;
             }
         }
 

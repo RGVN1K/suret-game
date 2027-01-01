@@ -11,7 +11,7 @@ namespace Suret.Core
             get
             {
                 var done = Phase == ClimbPhase.Lost || Phase == ClimbPhase.Fighting ? Round - 1 : Round;
-                return done * (done + 1) / 2 + (_felled.Contains(GateBoss) ? 8 : 0) + Souls + Kills / 36;
+                return done * (done + 1) / 2 + (_felled.Contains(GateBoss) ? 8 : 0) + (_felled.Contains(SummitBoss) ? 25 : 0) + Souls + Kills / 36;
             }
         }
 
@@ -31,6 +31,7 @@ namespace Suret.Core
             NextPenalty = NextPenalty,
             Ambush = Ambush?.ToList(),
             GateBoss = GateBoss,
+            SummitBoss = SummitBoss,
             Felled = _felled.ToList(),
             EncountersAt = EncountersAt.ToList(),
             TalkedTo = _talkedTo.ToList(),
@@ -85,7 +86,7 @@ namespace Suret.Core
             loadout.Blessings.Add(record.Blessings);
             loadout.Rebuild();
 
-            var climb = new Climb(rules, loadout, 0, record.EncountersAt, record.GateBoss)
+            var climb = new Climb(rules, loadout, 0, record.EncountersAt, record.GateBoss, record.SummitBoss)
             {
                 Round = record.Round,
                 Phase = record.Resting ? ClimbPhase.Resting : ClimbPhase.Fighting,

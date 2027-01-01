@@ -277,7 +277,7 @@ namespace Suret.Core
         {
             Blast(Hero.X, Hero.Y, 66, 14 + 8 * Round, "crush", 150);
             foreach (var foe in _foes)
-                if (AwayFromHero(foe.X, foe.Y) < 66) Stun(foe, 1);
+                if (!foe.IsUnder && AwayFromHero(foe.X, foe.Y) < 66) Stun(foe, 1);
         }
 
         private void TakeDamage(double damage)

@@ -78,7 +78,7 @@ namespace Suret.Core
             FoeBody? best = null;
             foreach (var foe in _foes)
             {
-                if (besides != null && (!foe.Alive || besides.Contains(foe))) continue;
+                if (foe.IsUnder || besides != null && (!foe.Alive || besides.Contains(foe))) continue;
                 var gap = Geometry.Distance(foe.X, foe.Y, x, y) - foe.Radius;
                 if (gap >= reach) continue;
                 reach = gap;
@@ -93,7 +93,7 @@ namespace Suret.Core
             var closest = double.MaxValue;
             foreach (var foe in _foes)
             {
-                if (!foe.Alive) continue;
+                if (!foe.Alive || foe.IsUnder) continue;
                 var distance = AwayFromHero(foe.X, foe.Y);
                 if (distance - foe.Radius >= reach || distance >= closest) continue;
                 if (Geometry.Turn(AngleFromHero(foe), aim) >= .42 && distance >= foe.Radius + 12) continue;
@@ -119,7 +119,7 @@ namespace Suret.Core
             foreach (var foe in _foes)
             {
                 var distance = AwayFromHero(foe.X, foe.Y);
-                if (!foe.Alive || distance >= reach + foe.Radius) continue;
+                if (!foe.Alive || foe.IsUnder || distance >= reach + foe.Radius) continue;
                 var turn = Math.Abs(AngleFromHero(foe) - angle);
                 if (turn > Math.PI) turn = 2 * Math.PI - turn;
                 if (turn <= half + .08 || distance < foe.Radius + 10) _caught.Add(foe);
@@ -254,7 +254,7 @@ namespace Suret.Core
         /// <param name="blow">Null: the way of the weapon.</param>
         private void HitFoe(FoeBody foe, double damage, double push = 0, double angle = 0, string? blow = null)
         {
-            if (!foe.Alive) return;
+            if (!foe.Alive || foe.IsUnder) return;   // nobody reaches a digger under the ground
             var mods = _loadout.Mods;
             blow ??= _loadout.Blow;
             damage *= 1 - Armor.Stops(foe, blow, mods);
@@ -271,6 +271,7 @@ namespace Suret.Core
                 push *= .01;
             }
             if (foe.OpenFor > 0) damage *= OpenBonus;
+            else damage *= 1 - .35 * foe.Oath;
             if (foe.GlowFor > 0) damage *= 1 + foe.GlowPower;
             if (blow == "crush" && struck && _rng.Next() < .2) Numb(foe, .4);
             if (blow == "crush") push *= 1.4;
@@ -289,6 +290,7 @@ namespace Suret.Core
                 }
                 if (mods.Has("hitSlow") && _rng.Next() < mods["hitSlow"]) foe.SlowFor = 1.5;
             }
+            if (struck && foe.HasPost) ShoveFromPost(foe, push, angle);
             if (struck && !foe.IsTotem && !foe.IsBoss)
             {
                 foe.PushX += Math.Cos(angle) * push / (foe.Radius / 6);

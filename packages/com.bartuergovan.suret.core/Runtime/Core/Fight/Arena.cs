@@ -13,6 +13,7 @@ namespace Suret.Core
 
         private readonly byte[]? _path;
         private readonly byte[]? _wet;
+        private readonly byte[]? _hot;
 
         public Arena(ArenaDef def)
         {
@@ -20,6 +21,7 @@ namespace Suret.Core
             Solids = new List<Solid>(def.Solids);
             _path = def.Path == null ? null : Convert.FromBase64String(def.Path);
             _wet = def.Wet == null ? null : Convert.FromBase64String(def.Wet);
+            _hot = def.Hot == null ? null : Convert.FromBase64String(def.Hot);
         }
 
         public ArenaDef Def { get; }
@@ -27,14 +29,15 @@ namespace Suret.Core
         public List<Solid> Solids { get; }
         /// <summary>Cracks a boss tore into the ground.</summary>
         public List<LavaPool> Lava { get; } = new List<LavaPool>();
-        public bool IsLava(double x, double y) => Lava.Exists(pool => Geometry.Length(x - pool.X, (y - pool.Y) * 1.25) < pool.Radius);
+        public bool IsLava(double x, double y) => Reads(_hot, (int)x, (int)(y + 8)) || Lava.Exists(pool => Geometry.Length(x - pool.X, (y - pool.Y) * 1.25) < pool.Radius);
 
         // Feet are ten pixels below the middle of a body, and it is the feet that get wet.
         public bool IsPath(double x, double y) => Reads(_path, (int)x, (int)(y + 10));
         public bool IsWet(double x, double y) => Reads(_wet, (int)x, (int)(y + 10));
         /// <summary>Is this foe slowed by water? Those that fly are not.</summary>
-        public bool Wades(FoeBody foe) => foe.Kind != "wraith" && foe.Kind != "gargoyle" && !foe.IsBoss && IsWet(foe.X, foe.Y);
+        public bool Wades(FoeBody foe) => foe.Kind != "wraith" && foe.Kind != "gargoyle" && foe.Kind != "shaman" && !foe.IsBoss && IsWet(foe.X, foe.Y);
         public bool IsWaterAt(double x, double y) => Reads(_wet, (int)x, (int)y);
+        public bool IsHotAt(double x, double y) => Reads(_hot, (int)x, (int)y);
 
         private static bool Reads(byte[]? mask, int x, int y)
         {
@@ -80,13 +83,13 @@ namespace Suret.Core
         /// <summary>Looks in a growing spiral for a free spot near the wanted one. Stays where it is if there is none.</summary>
         public void MoveToFree(ref double x, ref double y, double margin)
         {
-            for (var i = 0; i < 240 && !IsFree(x, y, margin); i++)
+            for (var i = 0; i < 240 && !(IsFree(x, y, margin) && !IsHotAt(x, y)); i++)
             {
                 var angle = i * 2.4;
                 var way = 6 + i * .8;
                 var newX = Geometry.Clamp(x + Math.Cos(angle) * way, 40, Width - 40);
                 var newY = Geometry.Clamp(y + Math.Sin(angle) * way * .7, 70, Height - 50);
-                if (!IsFree(newX, newY, margin)) continue;
+                if (!IsFree(newX, newY, margin) || IsHotAt(newX, newY)) continue;
                 x = newX;
                 y = newY;
                 return;

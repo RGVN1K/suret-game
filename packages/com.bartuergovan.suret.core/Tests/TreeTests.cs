@@ -50,5 +50,36 @@ namespace Suret.Tests
 
         private static string Word(StepState state) =>
             state == StepState.Open ? "yes" : state == StepState.TooDear ? "poor" : state == StepState.Full ? "full" : state == StepState.Closed ? "closed" : "locked";
+
+        [Test]
+        public void Whoever_takes_the_summit_brings_a_rune_down()
+        {
+            var rules = Golden.ReadRules();
+            var saves = new Saves();
+            int won = 0, broken = 0;
+            for (var seed = 1; seed <= 60; seed++)
+            {
+                var knight = new Loadout(rules, "knight");
+                knight.Blessings.Add("hp", 90000);
+                knight.Blessings.Add("dmg", 900);
+                knight.Rebuild();
+                var climb = new Climb(rules, knight, seed);
+                climb.Climbs(new RoadChoice { Place = "summit", Variant = 0 }, Climb.LastStop);
+                var fight = climb.StartFight();
+                while (fight.Phase == FightPhase.Fighting)
+                    fight.Step(fight.Boss == null ? new FightInput() : new FightInput { X = fight.Boss.X - fight.Hero.X, Y = fight.Boss.Y - fight.Hero.Y });
+                Assert.That(climb.Phase, Is.EqualTo(ClimbPhase.Won), "seed " + seed);
+                var before = new System.Collections.Generic.Dictionary<string, int>(saves.Runes);
+                var reward = saves.Close(rules, climb);
+                won++;
+                Assert.That(climb.SoulsEarned, Is.EqualTo(55 + 25));
+                Assert.That(saves.Runes[reward.Rune!], Is.GreaterThanOrEqualTo(reward.RuneRarity));
+                var hadBetter = before.TryGetValue(reward.Rune!, out var mine) && mine >= reward.RuneRarity;
+                if (hadBetter) broken++;
+                Assert.That(saves.Runes[reward.Rune!], Is.EqualTo(hadBetter ? mine : reward.RuneRarity));
+            }
+            Assert.That(saves.BestRound, Is.EqualTo(10));
+            Assert.That(broken, Is.GreaterThan(0).And.LessThan(won));
+        }
     }
 }

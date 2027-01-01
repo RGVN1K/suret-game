@@ -17,7 +17,7 @@ namespace Suret.Core
         public int? Variant { get; set; }
     }
 
-    public enum ClimbPhase { Fighting, Resting, RoadEnds, Lost }
+    public enum ClimbPhase { Fighting, Resting, Won, Lost }
 
     /// <summary>
     /// A whole run up the mountain: rounds, the rests between them and everything the hero carries from one to the next.
@@ -27,8 +27,8 @@ namespace Suret.Core
     {
         /// <summary>Half way up stands a gate, and somebody holds it.</summary>
         public const int GateStop = 5;
-        /// <summary>What lies above the gate is not ported yet.</summary>
-        public const int LastStop = GateStop;
+        /// <summary>The summit. One fight without a crowd, against somebody who waited for this hero.</summary>
+        public const int LastStop = 10;
         private const double GoldScale = 1.2;
 
         private readonly List<RoadChoice> _roads = new List<RoadChoice>();
@@ -38,7 +38,8 @@ namespace Suret.Core
 
         /// <param name="encountersAt">Before which stops somebody waits on the road. Null: chance decides.</param>
         /// <param name="gateBoss">Who holds the gate. Null: chance decides, with a die of its own, so the rest of the climb does not depend on it.</param>
-        public Climb(Rules rules, Loadout loadout, int seed, IReadOnlyList<int>? encountersAt = null, string? gateBoss = null)
+        /// <param name="summitBoss">Who waits at the top. Null: chance decides in the same way.</param>
+        public Climb(Rules rules, Loadout loadout, int seed, IReadOnlyList<int>? encountersAt = null, string? gateBoss = null, string? summitBoss = null)
         {
             Rules = rules;
             Loadout = loadout;
@@ -48,9 +49,12 @@ namespace Suret.Core
             Gold = loadout.Mods["startGold"];
             if (loadout.Mods.Has("startRar")) loadout.WeaponRarity = Math.Max(loadout.WeaponRarity, (int)loadout.Mods["startRar"]);
             Hero.Hp = Stats.Of(loadout, new Condition()).MaxHp;
-            GateBoss = gateBoss ?? rules.GateBosses[new Rng(seed ^ 0x5EED).Below(rules.GateBosses.Count)].Id;
+            GateBoss = gateBoss ?? OneOf(rules.GateBosses, seed ^ 0x5EED);
+            SummitBoss = summitBoss ?? OneOf(rules.SummitBosses[loadout.HeroId], seed ^ 0x70B);
             EncountersAt = encountersAt ?? PlanEncounters();
         }
+
+        private static string OneOf(IReadOnlyList<string> bosses, int seed) => bosses[new Rng(seed).Below(bosses.Count)];
 
         public Rules Rules { get; }
         public Loadout Loadout { get; }
@@ -74,6 +78,9 @@ namespace Suret.Core
         /// <summary>Foes that lie in wait at the next stop because of something the hero did on the road.</summary>
         internal List<string>? Ambush { get; set; }
         public string GateBoss { get; }
+        public string SummitBoss { get; }
+        /// <summary>Who holds this stop. Null: nobody does.</summary>
+        public string? BossAt(int stop) => stop == GateStop ? GateBoss : stop == LastStop ? SummitBoss : null;
         /// <summary>Before which stops somebody waits.</summary>
         internal IReadOnlyList<int> EncountersAt { get; }
         internal bool SmithIsComing { get; set; }
@@ -103,6 +110,11 @@ namespace Suret.Core
             NextPenalty = !goal.Done && goal.Task != "survive" ? new[] { "fast", "poor", "hurt" }[Rng.Below(3)] : null;
             GoalDone = goal.Done;
             foreach (var coin in fight.Coins) Gold += GoldFrom(coin.Value);   // nobody has to run for the last coins
+            if (Round >= LastStop)
+            {
+                Phase = ClimbPhase.Won;
+                return;
+            }
             Gold = Math.Floor(Gold + Loadout.Mods["purse"]);
             Phase = ClimbPhase.Resting;
 
@@ -112,16 +124,10 @@ namespace Suret.Core
             OpenShop();
         }
 
-        /// <summary>Walks on. After the last stop the road ends for now.</summary>
+        /// <summary>Walks on to the next stop.</summary>
         public void Go(RoadChoice road)
         {
-            if (Phase != ClimbPhase.Resting) return;
-            if (Round >= LastStop)
-            {
-                Phase = ClimbPhase.RoadEnds;
-                return;
-            }
-            Climbs(road, Round + 1);
+            if (Phase == ClimbPhase.Resting) Climbs(road, Round + 1);
         }
 
         /// <summary>Tests start in the middle of the mountain with this.</summary>
@@ -139,9 +145,9 @@ namespace Suret.Core
         private void LookUp(int stop)
         {
             _roads.Clear();
-            if (stop == GateStop)
+            if (BossAt(stop) != null)
             {
-                _roads.Add(new RoadChoice { Place = "pass", Variant = 0 });
+                _roads.Add(new RoadChoice { Place = Rules.Roads[stop - 1][0], Variant = 0 });
                 return;
             }
             var places = new List<string>(Rules.Roads[stop - 1]);

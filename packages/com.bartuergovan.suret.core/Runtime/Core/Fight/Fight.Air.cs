@@ -60,9 +60,10 @@ namespace Suret.Core
                 _happenings.Add(new Happening { Kind = HappeningKind.RockLanded, X = rock.X, Y = rock.Y, Value = rock.Radius, Fall = rock.Kind });
                 if (rock.By != null && rock.By.Alive) Expose(rock.By, 1.3);
                 if (rock.BreaksStone) ScatterStones(rock);
+                if (rock.Burns) _patches.Add(new Patch { Kind = PatchKind.Fire, X = rock.X, Y = rock.Y, Radius = rock.Radius * .85, TimeLeft = 3.6 });
                 if (rock.LeavesWeb) _patches.Add(new Patch { Kind = PatchKind.Web, X = rock.X, Y = rock.Y, Radius = rock.Radius * .9, TimeLeft = 7 });
                 foreach (var foe in _foes)   // a rock from the roof does not take sides
-                    if (rock.HitsFoes && !foe.IsBoss && Geometry.Distance(foe.X, foe.Y, rock.X, rock.Y) < rock.Radius + foe.Radius)
+                    if (rock.HitsFoes && !foe.IsBoss && !foe.IsUnder && Geometry.Distance(foe.X, foe.Y, rock.X, rock.Y) < rock.Radius + foe.Radius)
                         HitFoe(foe, 12 + 8 * Round, 60, Geometry.Angle(rock.X, rock.Y, foe.X, foe.Y));
                 if (AwayFromHero(rock.X, rock.Y) < rock.Radius + 4) HurtHero(rock.Damage, null);
             }

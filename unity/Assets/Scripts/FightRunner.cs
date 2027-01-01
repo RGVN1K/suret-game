@@ -230,8 +230,8 @@ namespace Suret.Game
                 if (_fight.Hero.Casts != casts) _hero.SwingNow(_fight.Hero.Casts, _clock);
                 foreach (var happening in _fight.Happenings) Tell(happening);
             }
-            if (_fight.Phase == FightPhase.Won) OpenShop();
-            else if (_fight.Phase == FightPhase.Lost) End("The knight has fallen", "At stop " + _climb.Round + ", " + _hud.PlaceName(_climb).ToLowerInvariant() + ".");
+            if (_fight.Phase == FightPhase.Lost || _climb.Phase == ClimbPhase.Won) End();
+            else if (_fight.Phase == FightPhase.Won) OpenShop();
         }
 
         private void OpenShop()
@@ -252,12 +252,6 @@ namespace Suret.Game
         private void Go(RoadChoice road)
         {
             _climb.Go(road);
-            if (_climb.Phase == ClimbPhase.RoadEnds)
-            {
-                Ui.Clear(_page);
-                End("The pass is open", "What waits higher up is not here yet.");
-                return;
-            }
             BeginFight();
         }
 
@@ -267,23 +261,30 @@ namespace Suret.Game
             GoHome();
         }
 
-        private void End(string title, string story)
+        private void End()
         {
             Open(Screen.End);
+            var won = _climb.Phase == ClimbPhase.Won;
             var earned = _climb.SoulsEarned;
-            var taken = _saves.Close(_rules, _climb);
+            var reward = _saves.Close(_rules, _climb);
             Save();
             Ui.Clear(_page);
-            _ui.Backdrop(_page, new Color(.05f, .04f, .07f, .72f));
-            var box = _ui.Framed(_page, 290, 190, 700, 310, Ui.Gold, new Color32(20, 16, 25, 255)).transform;
-            _ui.Title(box, 20, 18, 656, 60, 46, Ui.Paper, title, TextAnchor.UpperCenter);
-            _ui.Body(box, 20, 84, 656, 30, 20, Ui.Paper, story, TextAnchor.UpperCenter);
-            _ui.Body(box, 20, 118, 656, 30, 17, Ui.Dim, _climb.Kills + " foes     " + Mathf.FloorToInt((float)_climb.Gold) + " gold", TextAnchor.UpperCenter);
-            _ui.Title(box, 20, 150, 656, 44, 34, Ui.Soul, "+" + taken + " souls", TextAnchor.UpperCenter);
-            _ui.Body(box, 20, 194, 656, 24, 15, Ui.Dim, taken < earned ? "Your hero cannot hold more souls." : "You have " + _saves.Of(_climb.Loadout.HeroId).Souls + " to spend.", TextAnchor.UpperCenter);
-            _ui.Button(box, 30, 234, 200, 50, "Again", NewClimb, true, 19);
-            _ui.Button(box, 248, 234, 200, 50, "Spend souls", OpenTree, false, 19);
-            _ui.Button(box, 466, 234, 200, 50, "Home", GoHome, false, 19);
+            _ui.Backdrop(_page, new Color(.05f, .04f, .07f, .78f));
+            var top = won ? 236f : 0;
+            var box = _ui.Framed(_page, 290, won ? 30 : 150, 700, 400 + top, Ui.Gold, new Color32(20, 16, 25, 255)).transform;
+            if (won) _ui.Picture(box, 58, 12, 580, 230, "won_" + _climb.Loadout.HeroId);
+            var keeper = _rules.Boss(_climb.SummitBoss);
+            _ui.Title(box, 20, top + 16, 656, 56, 42, Ui.Paper, won ? keeper.Name.En + " is dead" : "The " + _hud.PlaceName(_climb).ToLowerInvariant() + " beat you", TextAnchor.UpperCenter);
+            _ui.Body(box, 60, top + 74, 576, 72, 19, Ui.Paper, (won ? keeper.Epitaph : _rules.FarewellAt(_climb.Round)).En, TextAnchor.UpperCenter);
+            _ui.Body(box, 20, top + 152, 656, 26, 17, Ui.Dim, (won ? "" : "Stop " + _climb.Round + "     ") + _climb.Kills + " foes     " + Mathf.FloorToInt((float)_climb.Gold) + " gold", TextAnchor.UpperCenter);
+            _ui.Title(box, 20, top + 180, 656, 44, 34, Ui.Soul, "+" + reward.Souls + " souls", TextAnchor.UpperCenter);
+            _ui.Body(box, 20, top + 224, 656, 24, 15, Ui.Dim, reward.Souls < earned ? "Your hero cannot hold more souls." : "You have " + _saves.Of(_climb.Loadout.HeroId).Souls + " to spend.", TextAnchor.UpperCenter);
+            if (reward.Rune != null)
+                _ui.Bold(box, 20, top + 256, 656, 26, 18, Ui.Rarity(reward.RuneRarity), _rules.Rarities[reward.RuneRarity].Name.En + ": " + _rules.Runes[reward.Rune].Name.En
+                    + (reward.SoulsForRune > 0 ? ". You have a better one, it broke into " + reward.SoulsForRune + " souls" : ". Choose it on the home screen"), TextAnchor.UpperCenter);
+            _ui.Button(box, 30, top + 318, 200, 50, "Again", NewClimb, true, 19);
+            _ui.Button(box, 248, top + 318, 200, 50, "Spend souls", OpenTree, false, 19);
+            _ui.Button(box, 466, top + 318, 200, 50, "Home", GoHome, false, 19);
         }
 
         private void Tell(Happening what)
@@ -294,14 +295,16 @@ namespace Suret.Game
                 case HappeningKind.FoeHit: _foes.Flash(what.Foe, _clock); break;
                 case HappeningKind.FoeDied: _foes.Fall(what.Foe, _clock); break;
                 case HappeningKind.BossCalled:
-                    var called = _rules.GateBoss(what.Blow);
+                    var called = _rules.Boss(what.Blow);
                     _hud.Say(called.Name.En + "! " + called.Tip.En, _clock, 5);
                     break;
                 case HappeningKind.WeakSpotOpen when !_toldWeakSpot:
                     _toldWeakSpot = true;
                     _hud.Say("Its weak spot is open! Hits land 60% harder", _clock);
                     break;
-                case HappeningKind.BossEnraged: _hud.Say(RageText(what.Blow), _clock); break;
+                case HappeningKind.BossEnraged: _hud.Say(RageText(what.Blow, what.Foe.Phase), _clock); break;
+                case HappeningKind.OathBroken: _hud.Say("You broke its watch!", _clock); break;
+                case HappeningKind.CircleCloses: _hud.Say("Time is up, the circle is closing", _clock); break;
                 case HappeningKind.AttackPlanned: _hud.Say(AttackText(what), _clock); break;
                 case HappeningKind.ChestAppeared: _hud.Say("A chest has appeared", _clock); break;
                 case HappeningKind.ChestGold: _hud.Say("There was gold in the chest", _clock); break;
@@ -315,10 +318,19 @@ namespace Suret.Game
             }
         }
 
-        private static string RageText(string boss) =>
-            boss == "troll" ? "The Troll has gone mad: every blow tears out rock"
-            : boss == "weaver" ? "The Weaver is closing the edges with webs"
-            : "Its furnace overflowed: the ground is splitting";
+        private static string RageText(string boss, int phase)
+        {
+            switch (boss)
+            {
+                case "troll": return "The Troll has gone mad: every blow tears out rock";
+                case "weaver": return "The Weaver is closing the edges with webs";
+                case "bull": return "Its furnace overflowed: the ground is splitting";
+                case "lancer": return phase > 1 ? "Spears come out of every side of the wall" : "The wall surrounds you: spears come from the edges";
+                case "bell": return phase > 1 ? "The bell cracked, the sound comes from everywhere" : "The bell's echo returns from the walls";
+                case "sentry": return phase > 1 ? "The Black Sentry renewed its oath in blood" : "Its oath has quickened: push it out of its circle";
+                default: return "";
+            }
+        }
 
         private static string AttackText(Happening what)
         {
@@ -328,6 +340,7 @@ namespace Suret.Game
                 case "flank wolf": return "Wolves are forming a ring";
                 case "side wolf": return "A pack of wolves";
                 case "side bomber": return "Firebombers are coming";
+                case "squad shield": return "Shields in front, a shaman behind";
                 case "side ram": return "Rams are stamping their hooves";
                 default: return "Archers have lined up";
             }

@@ -56,6 +56,8 @@ namespace Suret.Core
                     case "archer": DrawBow(foe, ref intent, distance, !toFire, dt); break;
                     case "ram": AimCharge(foe, intent, distance, dt); break;
                     case "gargoyle": TurnToStone(foe, ref intent, distance, dt); break;
+                    case "digger": Dig(foe, ref intent, distance, dt); break;
+                    case "shaman": HealTheOthers(foe, ref intent, distance, dt); break;
                     case "wraith" when distance < 120: intent.Speed *= distance < 95 ? -.6 : 0; break;   // keeps its distance
                 }
                 ScorchFoe(foe, dt);
@@ -69,6 +71,7 @@ namespace Suret.Core
                     intent.Toward(foe, Geometry.Clamp(targetX + Math.Cos(angle) * 74, 8, Arena.Width - 8), Geometry.Clamp(targetY + Math.Sin(angle) * 74, 8, Arena.Height - 8));
                 }
                 if (foe.Kind == "ghoul" && foe.StunFor <= 0) Feed(foe, ref intent, dt);
+                WalkInSquad(foe, ref intent, targetX, targetY, distance, toFire);
 
                 if (foe.IsBoss) intent.Speed *= LeadBoss(foe, intent, distance, dt);
 
@@ -86,7 +89,7 @@ namespace Suret.Core
                 }
                 if (foe.IsBoss) MoveBoss(foe, intent, dt);
                 else Move(foe, intent, dt);
-                if (foe.Kind != "bomber" && !foe.IsStone && AwayFromHero(foe.X, foe.Y) < foe.Radius + 6) HurtHero(foe.Damage, foe);
+                if (foe.Kind != "bomber" && !foe.IsStone && !foe.IsUnder && AwayFromHero(foe.X, foe.Y) < foe.Radius + 6) HurtHero(foe.Damage, foe);
             }
         }
 
@@ -111,7 +114,7 @@ namespace Suret.Core
             var (apartX, apartY) = _crowd.PushApart(foe);
             foe.X = Geometry.Clamp(foe.X + (x * intent.Speed + foe.PushX + apartX * 7) * dt, 5, Arena.Width - 5);
             foe.Y = Geometry.Clamp(foe.Y + (y * intent.Speed + foe.PushY + apartY * 7) * dt, 5, Arena.Height - 5);
-            if (foe.Kind != "wraith" && Arena.PushOut(ref foe.X, ref foe.Y, foe.Radius * .8, out var normalX, out var normalY))
+            if (foe.Kind != "wraith" && !foe.IsUnder && Arena.PushOut(ref foe.X, ref foe.Y, foe.Radius * .8, out var normalX, out var normalY))
             {
                 if (foe.Kind == "ram" && foe.RushFor > 0)
                 {
@@ -129,6 +132,66 @@ namespace Suret.Core
             var fade = 1 - Math.Min(1, 8 * dt);
             foe.PushX *= fade;
             foe.PushY *= fade;
+        }
+
+        /// <summary>Under the ground it is quick and safe. It rises right below the hero, and then it has to walk like everyone else.</summary>
+        private void Dig(FoeBody foe, ref Intent intent, double distance, double dt)
+        {
+            if (!foe.IsUnder)
+            {
+                intent.Speed *= .45;
+                if ((foe.StaysUpFor -= dt) <= 0 && foe.StunFor <= 0) foe.IsUnder = true;
+            }
+            else if (foe.RisesFor > 0)
+            {
+                intent.Speed = 0;
+                if ((foe.RisesFor -= dt) > 0) return;
+                foe.IsUnder = false;
+                foe.StaysUpFor = 3.4;
+            }
+            else if (distance < 20)
+            {
+                foe.RisesFor = .6;
+                Threaten(foe.X, foe.Y, 27, .6, foe.Damage, FallKind.Dig);
+            }
+        }
+
+        /// <summary>Weak alone, but everyone around it gets a third of their health back again and again. Kill it first.</summary>
+        private void HealTheOthers(FoeBody shaman, ref Intent intent, double distance, double dt)
+        {
+            const double reach = 85;
+            if (distance < 130) intent.Speed *= distance < 100 ? -.7 : 0;
+            if (shaman.StunFor > 0 || (shaman.CastIn -= dt) > 0) return;
+            shaman.CastIn = 3.6;
+            Say(HappeningKind.HealedFoes, shaman.X, shaman.Y, reach);
+            foreach (var foe in _foes)
+                if (!foe.IsBoss && foe != shaman && Geometry.Distance(foe.X, foe.Y, shaman.X, shaman.Y) < reach)
+                    foe.Hp = Math.Min(foe.MaxHp, foe.Hp + foe.MaxHp * .3);
+        }
+
+        /// <summary>Shields walk shoulder to shoulder, healers and shades hide behind them.</summary>
+        private void WalkInSquad(FoeBody foe, ref Intent intent, double targetX, double targetY, double distance, bool toFire)
+        {
+            if (foe.Kind == "shield" && foe.Rank is int rank && rank != 0 && distance > 60)
+            {
+                var across = Math.Atan2(intent.Y, intent.X) + Math.PI / 2;
+                intent.Toward(foe, targetX + Math.Cos(across) * rank * 30, targetY + Math.Sin(across) * rank * 30);
+            }
+            if (toFire || foe.Kind != "shaman" && !(foe.Kind == "wraith" && foe.Rank != null)) return;
+            FoeBody? shield = null;
+            var closest = 210.0;
+            foreach (var other in _foes)
+            {
+                if (other.Kind != "shield" || !other.Alive) continue;
+                var away = Geometry.Distance(other.X, other.Y, foe.X, foe.Y);
+                if (away >= closest) continue;
+                closest = away;
+                shield = other;
+            }
+            if (shield == null) return;
+            var behind = AngleFromHero(shield);
+            intent.Speed = foe.Speed * 1.15 * (foe.SlowFor > 0 ? .5 : 1);
+            intent.Toward(foe, Geometry.Clamp(shield.X + Math.Cos(behind) * 30, 8, Arena.Width - 8), Geometry.Clamp(shield.Y + Math.Sin(behind) * 30, 8, Arena.Height - 8));
         }
 
         /// <summary>It turns slower than a hero can run around it.</summary>

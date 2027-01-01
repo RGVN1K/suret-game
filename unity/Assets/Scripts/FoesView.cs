@@ -25,7 +25,7 @@ namespace Suret.Game
         private sealed class Look
         {
             public Sheet Sheet;
-            public Clip Walk, Act, Wait, Open, Death;
+            public Clip Walk, Act, Wait, Open, Bare, Death;
             public float Size = 1;
         }
 
@@ -52,7 +52,7 @@ namespace Suret.Game
 
         public void Show(SheetShelf shelf, Fight fight)
         {
-            if (fight.IsBossRound) LoadTheGate(shelf, fight.Climb.GateBoss);
+            if (fight.Climb.BossAt(fight.Round) is string boss) LoadBoss(shelf, boss);
             _looks.Add("goblin", new Look { Sheet = shelf.Take("goblin", 52, 46, 17, 37, 1), Walk = Frames(0, 6, 10), Act = Frames(6, 5, 16), Death = Frames(11, 3, 10) });
             _looks.Add("wolf", new Look { Sheet = shelf.Take("wolf", 50, 47, 25, 35, 2), Walk = Frames(0, 6, 14), Wait = Frames(6, 2, 8), Act = Frames(8, 2, 10), Death = Frames(10, 2, 10) });
             _looks.Add("orc", new Look { Sheet = shelf.Take("orc", 81, 71, 31, 56, 1), Walk = Frames(0, 6, 10), Act = Frames(6, 6, 18), Death = Frames(12, 3, 10) });
@@ -63,6 +63,8 @@ namespace Suret.Game
             _looks.Add("ram", new Look { Sheet = shelf.Take("ram", 50, 43, 25, 31, 1), Walk = Frames(0, 4, 11), Wait = Frames(4, 2, 9), Act = Frames(6, 3, 14), Death = Frames(9, 2, 10) });
             _looks.Add("shield", new Look { Sheet = shelf.Take("shield", 64, 54, 28, 46, 1), Walk = Frames(0, 6, 10), Act = Frames(6, 3, 8), Death = Frames(9, 3, 10) });
             _looks.Add("gargoyle", new Look { Sheet = shelf.Take("gargoyle", 69, 66, 34, 61, 1), Walk = Frames(0, 4, 9), Wait = Frames(4, 1, 2), Act = Frames(5, 2, 9), Death = Frames(7, 3, 8) });
+            _looks.Add("digger", new Look { Sheet = shelf.Take("digger", 47, 37, 15, 31, 1), Walk = Frames(0, 6, 10), Act = Frames(6, 4, 12), Death = Frames(10, 3, 10) });
+            _looks.Add("shaman", new Look { Sheet = shelf.Take("shaman", 55, 65, 32, 59, 1), Walk = Frames(0, 6, 10), Act = Frames(6, 2, 8), Death = Frames(8, 3, 10) });
             _totem = PropSprite("totem");
             _guard = Shapes.Arc(17, 2, .9f);
             _crown = Shapes.Crown();
@@ -71,7 +73,7 @@ namespace Suret.Game
         }
 
         /// <summary>The pictures of a boss are big, so only the one who stands here is loaded.</summary>
-        private void LoadTheGate(SheetShelf shelf, string boss)
+        private void LoadBoss(SheetShelf shelf, string boss)
         {
             switch (boss)
             {
@@ -84,6 +86,15 @@ namespace Suret.Game
                     break;
                 case "bull":
                     _looks.Add(boss, new Look { Size = 1.2f, Sheet = shelf.Take(boss, 154, 135, 58, 110, 1), Walk = Frames(0, 4, 9), Wait = Frames(4, 2, 10), Act = Frames(6, 4, 16), Open = Frames(10, 2, 6), Death = Frames(12, 3, 5) });
+                    break;
+                case "lancer":
+                    _looks.Add(boss, new Look { Sheet = shelf.Take(boss, 168, 170, 63, 140, 1), Walk = Frames(0, 4, 6), Wait = Frames(4, 2, 7), Act = Frames(6, 2, 9), Open = Frames(8, 2, 5), Death = Frames(10, 3, 5) });
+                    break;
+                case "bell":
+                    _looks.Add(boss, new Look { Sheet = shelf.Take(boss, 114, 180, 45, 150, 1), Walk = Frames(0, 4, 7), Wait = Frames(4, 2, 7), Act = Frames(6, 4, 10), Open = Frames(10, 2, 5), Bare = Frames(12, 2, 7), Death = Frames(14, 3, 5) });
+                    break;
+                case "sentry":
+                    _looks.Add(boss, new Look { Sheet = shelf.Take(boss, 133, 168, 35, 138, 1), Walk = Frames(0, 4, 6), Wait = Frames(4, 2, 7), Act = Frames(6, 2, 9), Open = Frames(8, 2, 5), Death = Frames(10, 3, 5) });
                     break;
             }
         }
@@ -133,6 +144,12 @@ namespace Suret.Game
         {
             var place = Vector2.Lerp(view.Before, new Vector2((float)foe.X, (float)foe.Y), between);
             var body = view.Body;
+            body.enabled = !foe.IsUnder;   // of a digger one only sees the earth move, and that is drawn on the ground
+            if (foe.IsUnder)
+            {
+                view.Mark.enabled = view.Ring.enabled = view.Guard.enabled = false;
+                return;
+            }
             body.sortingOrder = Stage.Depth(place.y);
             body.color = Tint(foe);
             var white = time - view.HitAt < FlashFor;
@@ -200,7 +217,7 @@ namespace Suret.Game
             var ready = foe.StunFor <= 0;
             var strikes = ready && (foe.FuseFor > 0 || foe.DrawFor > 0 || foe.WaitFor > 0 || foe.RushFor > 0 || foe.Kind == "wraith" && foe.ShootIn < .45);
             var hunted = foe.Prey || foe.Champion;
-            var far = ready && (foe.Kind == "archer" || foe.Kind == "bomber" || foe.Kind == "wraith" || foe.Kind == "gargoyle" && !foe.IsStone);
+            var far = ready && (foe.Kind == "archer" || foe.Kind == "bomber" || foe.Kind == "wraith" || foe.Kind == "shaman" || foe.Kind == "digger" || foe.Kind == "gargoyle" && !foe.IsStone);
             ring.enabled = strikes || hunted || far;
             if (!ring.enabled) return;
             ring.color = strikes ? new Color32(255, 58, 42, 255) : hunted ? new Color32(255, 210, 94, 255) : new Color32(255, 144, 64, 255);
@@ -213,6 +230,14 @@ namespace Suret.Game
         private static int Pick(FoeBody foe, Look look, HeroBody hero, float clock)
         {
             if (foe.StunFor > 0) return look.Walk.First;
+            switch (foe.Pose)
+            {
+                case BossPose.Open: return look.Open.At(clock);
+                case BossPose.Warn: return look.Wait.At(clock);
+                case BossPose.Strike: return look.Act.At(clock);
+                case BossPose.Bare: return look.Bare.At(clock);
+            }
+            if (foe.IsBoss) return look.Walk.At(clock);
             switch (foe.Kind)
             {
                 case "wolf":
@@ -220,10 +245,6 @@ namespace Suret.Game
                 case "archer": return foe.DrawFor > 0 ? look.Wait.At(clock) : look.Walk.At(clock);
                 case "wraith": return foe.ShootIn < .4 ? look.Act.At(clock) : look.Walk.At(clock);
                 case "bomber": return foe.FuseFor > 0 ? look.Act.At(clock) : look.Walk.At(clock);
-                case "weaver":
-                case "bull":
-                    var pose = foe.Pose;
-                    return (pose == BossPose.Open ? look.Open : pose == BossPose.Warn ? look.Wait : pose == BossPose.Strike ? look.Act : look.Walk).At(clock);
                 case "gargoyle" when foe.IsStone: return look.Wait.First;
                 case "ghoul" when foe.EatFor > 0: return look.Wait.At(clock);
             }

@@ -100,6 +100,13 @@ namespace Suret.Game
                     Strip(hand, hand + way, Color.Lerp(beam, Color.white, .6f), time, 7, .26f);
                     ShakeFor(.12f);
                     break;
+                case HappeningKind.BellRang:
+                    Burst(_ring, what.X, what.Y, new Color32(255, 233, 176, 255), .5f, .4f, 2.75f, time);
+                    Burst(_ring, what.X, what.Y, new Color32(216, 154, 74, 255), .5f, .2f, 2.4f, time);
+                    ShakeFor(.15f);
+                    break;
+                case HappeningKind.OathBroken: ShakeFor(.4f); break;
+                case HappeningKind.HealedFoes: Burst(_ring, what.X, what.Y, new Color32(143, 208, 90, 255), .5f, .6f, 2.1f, time); break;
                 case HappeningKind.SecondUsed: Burst(_ring, what.X, what.Y, new Color32(201, 210, 216, 255), .35f, .3f, 1, time); break;
                 case HappeningKind.CameBack:
                     Burst(_ring, what.X, what.Y, new Color32(168, 230, 255, 255), .7f, .2f, 2.25f, time);

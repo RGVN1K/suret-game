@@ -35,13 +35,38 @@ namespace Suret.Core
             return loadout;
         }
 
-        /// <summary>The climb is over, won or lost. Its souls go to the hero. Returns how many he could take.</summary>
-        public int Close(Rules rules, Climb climb)
+        /// <summary>The climb is over, won or lost. Its souls go to the hero, and whoever took the summit brings a rune down.</summary>
+        public Reward Close(Rules rules, Climb climb)
         {
             Run = null;
             if (climb.Round > BestRound) BestRound = climb.Round;
-            return new SoulTree(rules, climb.Loadout.HeroId, Of(climb.Loadout.HeroId)).Gain(climb.SoulsEarned);
+            var tree = new SoulTree(rules, climb.Loadout.HeroId, Of(climb.Loadout.HeroId));
+            var reward = new Reward();
+            if (climb.Phase == ClimbPhase.Won) DrawRune(rules, climb.Rng, tree, reward);
+            reward.Souls = tree.Gain(climb.SoulsEarned);
+            return reward;
         }
+
+        private void DrawRune(Rules rules, Rng rng, SoulTree tree, Reward reward)
+        {
+            reward.Rune = new List<string>(rules.Runes.Keys)[rng.Below(rules.Runes.Count)];
+            var luck = rng.Next();
+            reward.RuneRarity = luck < .5 ? 0 : luck < .82 ? 1 : luck < .96 ? 2 : 3;
+            if (Runes.TryGetValue(reward.Rune, out var mine) && mine >= reward.RuneRarity) reward.SoulsForRune = tree.Gain(10 + reward.RuneRarity * 10);   // he has a better one
+            else Runes[reward.Rune] = reward.RuneRarity;
+        }
+    }
+
+    /// <summary>What a finished climb brought down the mountain.</summary>
+    public sealed class Reward
+    {
+        /// <summary>Souls the hero could take.</summary>
+        public int Souls;
+        /// <summary>Only from the summit.</summary>
+        public string? Rune;
+        public int RuneRarity;
+        /// <summary>He had this rune already, at least as good: it broke into souls instead.</summary>
+        public int SoulsForRune;
     }
 
     public sealed class GearRecord
@@ -85,6 +110,8 @@ namespace Suret.Core
         public string? NextPenalty { get; set; }
         public List<string>? Ambush { get; set; }
         public string GateBoss { get; set; } = "";
+        /// <summary>Null in a climb that was left before the summit could be reached. Then it is drawn again.</summary>
+        public string? SummitBoss { get; set; }
         public List<string> Felled { get; set; } = new List<string>();
         public List<int> EncountersAt { get; set; } = new List<int>();
         public List<string> TalkedTo { get; set; } = new List<string>();

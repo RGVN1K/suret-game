@@ -18,6 +18,7 @@ namespace Suret.Core
 
         private void SendFoes(double dt)
         {
+            if (IsSummit) return;   // up there it is only the two of them
             _foesDue += FoesPerSecond() * (IsBossRound ? CrowdBesideBoss : 1) * dt;
             while (_foesDue >= 1)
             {
@@ -89,16 +90,18 @@ namespace Suret.Core
             if (Round >= 4) plans.Add(("side", "bomber", 2 + Round / 4));
             if (Round >= 3) plans.Add(("side", "archer", 2 + Round / 4));
             if (Round >= 5) plans.Add(("side", "ram", 2 + Round / 8));
+            if (Round >= 6) plans.Add(("squad", "shield", 3));
             var (how, kind, count) = plans[_rng.Below(plans.Count)];
 
             var (x, y) = PlaceAtTheEdge();
             var fromTheSide = x < 20 || x > Arena.Width - 20;
             for (var i = 0; i < count; i++)
             {
-                if (how == "side")
+                if (how == "side" || how == "squad")
                 {
                     var along = (i - (count - 1) / 2.0) * 24;
-                    Announce(kind, x + (fromTheSide ? 0 : along), y + (fromTheSide ? along : 0), 1.1);
+                    var comes = Announce(kind, x + (fromTheSide ? 0 : along), y + (fromTheSide ? along : 0), 1.1);
+                    if (how == "squad") comes.Rank = i - 1;
                     continue;
                 }
                 var angle = i * 2 * Math.PI / count;
@@ -106,6 +109,11 @@ namespace Suret.Core
                 if (how != "flank") continue;
                 arrival.Flank = angle;
                 arrival.RestFor = 1.6 + i * .75;   // they jump one after the other
+            }
+            if (how == "squad")   // the shields in front, a healer and a shade behind them
+            {
+                Announce("shaman", x, y, 1.4).Rank = 0;
+                Announce("wraith", x, y, 1.6).Rank = 0;
             }
             _happenings.Add(new Happening { Kind = HappeningKind.AttackPlanned, X = x, Y = y, Plan = how, Blow = kind });
         }
@@ -151,6 +159,8 @@ namespace Suret.Core
                 Prey = arrival.Prey,
                 Small = arrival.Small,
                 Flank = arrival.Flank,
+                Rank = arrival.Rank,
+                IsUnder = kind == "digger",
                 RestFor = kind == "ram" ? 1.2 : arrival.RestFor,
             };
             double hp = def.Hp, speed = def.Speed, damage = def.Damage;
@@ -162,7 +172,7 @@ namespace Suret.Core
                 gold = 0;
                 foe.Radius = 4.5;
             }
-            else if (!foe.Prey && foe.Flank == null)
+            else if (!foe.Prey && foe.Flank == null && foe.Rank == null)
             {
                 // From the third round on some of them have a trick of their own.
                 var trick = _rng.Next();
