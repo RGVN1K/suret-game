@@ -84,11 +84,14 @@ namespace Suret.Game
             voice.PlayOneShot(clip, Loudness * Volume * Volume);
         }
 
+        private string _hero = "";
+
         /// <summary>The hero swings, throws or casts.</summary>
         public void Swing(string weapon) => Play("cast " + weapon, _book.Weapons[weapon].Cast, .04f);
 
-        public void Hear(Happening what, string weapon)
+        public void Hear(Happening what, string hero, string weapon)
         {
+            _hero = hero;
             switch (what.Kind)
             {
                 case HappeningKind.FoeHit: HearHit(what, weapon); break;
@@ -103,9 +106,24 @@ namespace Suret.Game
                 case HappeningKind.HeroHurt: Play("hurt"); break;
                 case HappeningKind.HeroDied: Play("fall"); break;
                 case HappeningKind.DashStarted: Play("aside"); break;
-                case HappeningKind.LineThrown: Play("thrown"); break;
+                case HappeningKind.LineThrown when what.Plan != "beam": Play("thrown"); break;
                 case HappeningKind.CoinTaken: Play("coin"); break;
+                case HappeningKind.SinFull: Play(_hero == "barbarian" ? "wild" : "full"); break;
                 case HappeningKind.WatchFull: Play("full"); break;
+                case HappeningKind.Dodged: Play("miss"); break;
+                case HappeningKind.Cut: Play(what.HalfArc > .55 ? "iai" : "cut"); break;
+                case HappeningKind.Howl: Play("howl"); break;
+                case HappeningKind.PreyChosen: Play("lock"); break;
+                case HappeningKind.Judged: Play("seal"); break;
+                case HappeningKind.Verdict: Play("verdict"); break;
+                case HappeningKind.PleaCame: Play("plea"); break;
+                case HappeningKind.PleaHeard: Play("verdict"); break;
+                case HappeningKind.Bloomed: Play("bloom"); break;
+                case HappeningKind.Joined: Play("union"); break;
+                case HappeningKind.Vanished: Play("shade"); break;
+                case HappeningKind.SkillUsed when _hero == "warlock": Play("pact"); break;
+                case HappeningKind.SinLost:
+                case HappeningKind.PleaLost: Play("torn"); break;
                 case HappeningKind.WatchLost:
                 case HappeningKind.OathBroken: Play("snap"); break;
                 case HappeningKind.Enraged:

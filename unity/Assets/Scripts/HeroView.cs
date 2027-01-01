@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Suret.Game
 {
-    /// <summary>Chooses which drawing of the knight fits the moment. The rules do not know that drawings exist.</summary>
+    /// <summary>Chooses which drawing of the hero fits the moment. The rules do not know that drawings exist.</summary>
     public sealed class HeroView : MonoBehaviour
     {
         private const int FeetBelowMiddle = 15;
@@ -17,7 +17,9 @@ namespace Suret.Game
         private SpriteRenderer _body, _ring, _ringBed;
         private SpriteRenderer _shadow;
         private SpriteRenderer _watch;
-        private SpriteRenderer _post, _act;
+        private SpriteRenderer _post;
+        private Color _stepColor;
+        private bool _isKnight;
         private readonly SpriteRenderer[] _ghosts = new SpriteRenderer[GhostCount];
         private SpriteRenderer _barBack, _bar, _shellBar, _shield;
         private readonly SpriteRenderer[] _arrows = new SpriteRenderer[2];
@@ -33,12 +35,17 @@ namespace Suret.Game
         private bool _backwards;
         private int _nextGhost;
 
-        public void Show(HeroBody hero, HeroDrawings drawings)
+        /// <summary>Where he is drawn, between two steps of the rules.</summary>
+        public Vector2 Place => _drawnAt;
+
+        public void Show(Fight fight, HeroDrawings drawings)
         {
+            var hero = fight.Hero;
+            _isKnight = fight.Climb.Loadout.HeroId == "knight";
+            ColorUtility.TryParseHtmlString(fight.Climb.Loadout.Hero.Step.Color, out _stepColor);
             _drawings = drawings;
             _post = Stage.NewSprite("Watch circle", transform, Stage.OnGround, Shapes.Ring(48, 1.5f));
             _watch = Stage.NewSprite("Watch", transform, Stage.OnGround - 1, Shapes.Disc(48));
-            _act = Stage.NewSprite("Act", transform, Stage.Overlay + 6, Shapes.Ring(30, 2));
             _shadow = Stage.NewSprite("Shadow", transform, Stage.OnGround + 2, Shapes.Disc(10, .4f));
             _shadow.color = new Color(0, 0, 0, .35f);
             for (var i = 0; i < GhostCount; i++) _ghosts[i] = Stage.NewSprite("Ghost", transform, 0);
@@ -105,9 +112,6 @@ namespace Suret.Game
 
             DrawGhosts(hero, feet, time);
             DrawWatch(hero);
-            _act.enabled = !hero.Dead && hero.Act == Act.Wall;
-            _act.transform.localPosition = Stage.At(place.x, place.y);
-            _act.color = new Color(.79f, .82f, .85f, .6f + .3f * Mathf.Sin(time * 12));
             DrawBars(hero, fullHealth, place);
             DrawAim(hero, place);
         }
@@ -157,7 +161,7 @@ namespace Suret.Game
             Fill(_barBack, 1, place.y - 38, 5);
             Fill(_bar, (float)(hero.Hp / fullHealth), place.y - 38, 3);
             Fill(_shellBar, (float)(hero.Shell / fullHealth), place.y - 42, 2);
-            _shield.enabled = !hero.Dead && hero.BlockIn <= 0;
+            _shield.enabled = _isKnight && !hero.Dead && hero.BlockIn <= 0;
             _shield.transform.localScale = new Vector3(4, 5, 1);
             _shield.transform.localPosition = Stage.At(place.x - width / 2 - 5, place.y - 38);
         }
@@ -187,7 +191,7 @@ namespace Suret.Game
                 return Take("spin", 1 + (int)(time * 14) % 3);
             }
             var since = time - _skilledAt;
-            var holds = hero.Act == Act.Wall;
+            var holds = hero.Act != Act.None && hero.Act != Act.Gust;
             if (_skillPose != "" && since >= 0 && (since < SkillShows || holds))
                 return Take(_skillPose, holds && since > .24f ? 2 + (int)(time * 3) % 2 : Mathf.Min(4, (int)(since * (since < .1f ? 11 : 12))));
             if (hero.Dash != null) return Take("skill", hero.Dash.IsStep ? 1 : (int)(time * 12) % 2);
@@ -211,7 +215,7 @@ namespace Suret.Game
                 ghost.flipX = _body.flipX;
                 ghost.sortingOrder = _body.sortingOrder - 1;
                 ghost.transform.localPosition = feet;
-                ghost.color = new Color(.56f, .72f, .85f, .5f);
+                ghost.color = new Color(_stepColor.r, _stepColor.g, _stepColor.b, .5f);
             }
             foreach (var ghost in _ghosts)
             {

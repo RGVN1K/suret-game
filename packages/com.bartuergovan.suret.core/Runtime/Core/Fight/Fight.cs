@@ -84,7 +84,6 @@ namespace Suret.Core
             CallTheBoss();
             LetFoesArrive(dt);
             MoveFoes(dt);
-            SpreadMud(dt);
             TendZones(dt);
             StrikeLater(dt);
             DropRocks(dt);
@@ -111,9 +110,9 @@ namespace Suret.Core
             _foeShots.Clear();
             _rocks.Clear();
             _lines.Clear();
-            _mud.Clear();
             _patches.Clear();
             _zones.Clear();
+            _pleas.Clear();
         }
 
         private Stats CurrentStats()
@@ -128,6 +127,16 @@ namespace Suret.Core
             _condition.Purse = Hero.Purse;
             _condition.Act = Hero.Act;
             _condition.FrenzyTime = Hero.FrenzyFor;
+            _condition.Brew = Hero.Brew;
+            _condition.Pack = Hero.Pack;
+            _condition.Chain = Hero.Chain;
+            _condition.FlowTime = Hero.FlowFor;
+            _condition.Debt = Hero.Debt;
+            _condition.PactTime = Hero.PactFor;
+            _condition.Fury = Hero.Fury;
+            _condition.WildTime = Hero.WildFor;
+            _condition.Guilty = Hero.Guilty;
+            _condition.Faith = Hero.Faith;
             return Stats.Of(_loadout, _condition);
         }
 

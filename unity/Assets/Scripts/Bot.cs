@@ -37,8 +37,13 @@ namespace Suret.Game
                 input.Y /= length;
             }
             else input.X = input.Y = 0;
-            if (nearest != null) input.Aim = Math.Atan2(nearest.Y - hero.Y, nearest.X - hero.X);
-            input.Skill = close > 3;
+            if (nearest != null)
+            {
+                input.Aim = Math.Atan2(nearest.Y - hero.Y, nearest.X - hero.X);
+                input.AimAt = Geometry.Distance(nearest.X, nearest.Y, hero.X, hero.Y);
+            }
+            input.Skill = close > 2;
+            input.Hold = hero.Brew < .9;
             input.Second = close > 1;
             input.Dash = close > 1;
             return input;
@@ -48,6 +53,8 @@ namespace Suret.Game
         private static (double X, double Y)? Wanted(Fight fight)
         {
             if (fight.Chest != null) return (fight.Chest.X, fight.Chest.Y);
+            foreach (var plea in fight.Pleas) return (plea.X, plea.Y);
+            foreach (var bud in fight.Hero.Buds) if (bud.Ripeness >= 1) return (bud.X, bud.Y);
             foreach (var stone in fight.Goal.Stones) if (!stone.Lit) return (stone.X, stone.Y);
             foreach (var foe in fight.Foes) if (foe.IsTotem || foe.Prey) return (foe.X, foe.Y);
             return null;

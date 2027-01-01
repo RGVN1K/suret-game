@@ -39,9 +39,15 @@ namespace Suret.Core
                 }
 
                 // In "guard" some of them care more about the fire than about the hero.
-                var toFire = foe.HuntsTheFire && Goal.Hp > 0 && AwayFromHero(foe.X, foe.Y) > 60;
-                var targetX = toFire ? Goal.X : Hero.X;
-                var targetY = toFire ? Goal.Y : Hero.Y;
+                var elsewhere = foe.HuntsTheFire && Goal.Hp > 0 && AwayFromHero(foe.X, foe.Y) > 60;
+                var targetX = elsewhere ? Goal.X : Hero.X;
+                var targetY = elsewhere ? Goal.Y : Hero.Y;
+                if (!foe.IsBoss && BaitFor(foe) is Zone bait)
+                {
+                    elsewhere = true;   // anything but the hero
+                    targetX = bait.X;
+                    targetY = bait.Y;
+                }
                 var distance = Geometry.Distance(foe.X, foe.Y, targetX, targetY);
                 if (distance == 0) distance = 1;
                 var intent = new Intent { X = (targetX - foe.X) / distance, Y = (targetY - foe.Y) / distance, Speed = SpeedOf(foe) };
@@ -53,7 +59,7 @@ namespace Suret.Core
                         if (!BurnFuse(foe, distance, dt)) continue;
                         if (foe.FuseFor > 0 && _fuseHeld) intent.Speed = 0;
                         break;
-                    case "archer": DrawBow(foe, ref intent, distance, !toFire, dt); break;
+                    case "archer": DrawBow(foe, ref intent, distance, !elsewhere, dt); break;
                     case "ram": AimCharge(foe, intent, distance, dt); break;
                     case "gargoyle": TurnToStone(foe, ref intent, distance, dt); break;
                     case "digger": Dig(foe, ref intent, distance, dt); break;
@@ -64,14 +70,14 @@ namespace Suret.Core
                 ShootAt(foe, intent, distance, dt);
                 if (foe.Kind == "wolf" && foe.RushFor <= 0 && foe.WaitFor <= 0) Crouch(foe, distance, dt);
                 if (foe.Rages && foe.Hp < foe.MaxHp * .45) intent.Speed *= 1.75;
-                if (foe.Flank is double flank && foe.RestFor > 0 && foe.RushFor <= 0 && foe.WaitFor <= 0 && !toFire)
+                if (foe.Flank is double flank && foe.RestFor > 0 && foe.RushFor <= 0 && foe.WaitFor <= 0 && !elsewhere)
                 {
                     var angle = flank + Time * .55;
                     intent.Speed *= 1.35;
                     intent.Toward(foe, Geometry.Clamp(targetX + Math.Cos(angle) * 74, 8, Arena.Width - 8), Geometry.Clamp(targetY + Math.Sin(angle) * 74, 8, Arena.Height - 8));
                 }
                 if (foe.Kind == "ghoul" && foe.StunFor <= 0) Feed(foe, ref intent, dt);
-                WalkInSquad(foe, ref intent, targetX, targetY, distance, toFire);
+                WalkInSquad(foe, ref intent, targetX, targetY, distance, elsewhere);
 
                 if (foe.IsBoss) intent.Speed *= LeadBoss(foe, intent, distance, dt);
 
@@ -170,14 +176,14 @@ namespace Suret.Core
         }
 
         /// <summary>Shields walk shoulder to shoulder, healers and shades hide behind them.</summary>
-        private void WalkInSquad(FoeBody foe, ref Intent intent, double targetX, double targetY, double distance, bool toFire)
+        private void WalkInSquad(FoeBody foe, ref Intent intent, double targetX, double targetY, double distance, bool elsewhere)
         {
             if (foe.Kind == "shield" && foe.Rank is int rank && rank != 0 && distance > 60)
             {
                 var across = Math.Atan2(intent.Y, intent.X) + Math.PI / 2;
                 intent.Toward(foe, targetX + Math.Cos(across) * rank * 30, targetY + Math.Sin(across) * rank * 30);
             }
-            if (toFire || foe.Kind != "shaman" && !(foe.Kind == "wraith" && foe.Rank != null)) return;
+            if (elsewhere || foe.Kind != "shaman" && !(foe.Kind == "wraith" && foe.Rank != null)) return;
             FoeBody? shield = null;
             var closest = 210.0;
             foreach (var other in _foes)

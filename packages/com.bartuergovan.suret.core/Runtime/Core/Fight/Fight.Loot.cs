@@ -73,6 +73,7 @@ namespace Suret.Core
                 }
                 if (distance >= 9) continue;
                 coin.Taken = true;
+                hero.Pack += coin.Value;
                 _climb.Gold += _climb.GoldFrom(coin.Value) * (1 + _loadout.Mods["goldx"]);
                 Say(HappeningKind.CoinTaken, coin.X, coin.Y);
             }

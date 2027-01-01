@@ -90,7 +90,8 @@ namespace Suret.Tests
         public double Y { get; set; }
         public double Hp { get; set; }
         public int Face { get; set; }
-        public double Vigil { get; set; }
+        /// <summary>How full the sin of the hero is: his watch, his debt, his rage.</summary>
+        public double Sin { get; set; }
         public double Shell { get; set; }
         public double Gold { get; set; }
         public int Kills { get; set; }
@@ -229,6 +230,22 @@ namespace Suret.Tests
         public ClimbRound Round { get; set; } = new ClimbRound();
         public int Souls { get; set; }
         public bool Revived { get; set; }
+    }
+
+    /// <summary>One round of any hero, as he comes from his tree, dressed or not.</summary>
+    internal sealed class HeroCase
+    {
+        public string Hero { get; set; } = "";
+        public int Seed { get; set; }
+        public string Way { get; set; } = "";
+        public Dictionary<string, int> Tree { get; set; } = new Dictionary<string, int>();
+        public string Weapon { get; set; } = "";
+        public int Rarity { get; set; }
+        public double Health { get; set; }
+        public List<ClimbGear> Gear { get; set; } = new List<ClimbGear>();
+        public string? Place { get; set; }
+        public int Start { get; set; }
+        public ClimbRound Round { get; set; } = new ClimbRound();
     }
 
     internal sealed class TreeCase

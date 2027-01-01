@@ -7,7 +7,6 @@ namespace Suret.Core
     public sealed partial class Fight
     {
         private const double FrenzyLasts = 3;
-        private const double WhirlReach = 66, WhirlEvery = .27;
         private const double PillarReach = 180, PillarEvery = .55;
 
         private readonly List<Zone> _zones = new List<Zone>();
@@ -36,10 +35,11 @@ namespace Suret.Core
         private void LeaveBehind(double x, double y, Stats stats)
         {
             var mods = _loadout.Mods;
+            if (mods.Has("decoy")) Lay(new Zone { Kind = ZoneKind.Decoy, X = x, Y = y, Radius = 70, TimeLeft = 3.5, Damage = (30 + 12 * Round) * SkillScale });
             if (mods.Has("turret"))
-                _zones.Add(new Zone { Kind = ZoneKind.Pillar, X = Geometry.Clamp(x + 14, 20, Arena.Width - 20), Y = y, TimeLeft = 8, ActsIn = .3, Damage = (9 + 4.5 * Round) * SkillScale * (1 + mods["dmg"]) });
+                Lay(new Zone { Kind = ZoneKind.Pillar, X = Geometry.Clamp(x + 14, 20, Arena.Width - 20), Y = y, TimeLeft = 8, ActsIn = .3, Damage = (9 + 4.5 * Round) * SkillScale * (1 + mods["dmg"]) });
             if (mods.Has("afterburn"))
-                _zones.Add(new Zone { Kind = ZoneKind.Fire, X = x, Y = y, Radius = 46 * stats.Area, TimeLeft = 5, Damage = (4 + 2.2 * Round) * SkillScale });
+                Lay(new Zone { Kind = ZoneKind.Fire, X = x, Y = y, Radius = 46 * stats.Area, TimeLeft = 5, Damage = (4 + 2.2 * Round) * SkillScale });
             if (mods.Has("skillWard")) Hero.Shell = Math.Min(stats.MaxHp * .5, Hero.Shell + stats.MaxHp * .2);
             if (mods.Has("skillHeal")) Heal(stats.MaxHp * .08);
             if (mods.Has("frenzy")) Hero.FrenzyFor = FrenzyLasts;
@@ -58,25 +58,6 @@ namespace Suret.Core
             }
         }
 
-        private void TendZones(double dt)
-        {
-            foreach (var zone in _zones)
-            {
-                zone.TimeLeft -= dt;
-                if ((zone.ActsIn -= dt) > 0) continue;
-                if (zone.Kind == ZoneKind.Fire) BurnAround(zone);
-                else ShootFromPillar(zone);
-            }
-            _zones.RemoveAll(zone => zone.TimeLeft <= 0);
-        }
-
-        private void BurnAround(Zone zone)
-        {
-            zone.ActsIn = .5;
-            foreach (var foe in _foes)
-                if (Geometry.Distance(foe.X, foe.Y, zone.X, zone.Y) < zone.Radius + foe.Radius) HitFoe(foe, zone.Damage, blow: "spell:fire");
-        }
-
         private void ShootFromPillar(Zone pillar)
         {
             var foe = NearestFoe(pillar.X, pillar.Y, PillarReach, null);
@@ -84,47 +65,6 @@ namespace Suret.Core
             pillar.ActsIn = PillarEvery;
             _happenings.Add(new Happening { Kind = HappeningKind.Bolt, X = pillar.X, Y = pillar.Y - 26, ToX = foe.X, ToY = foe.Y, Blow = _loadout.Blow });
             HitFoe(foe, pillar.Damage, 20, Geometry.Angle(pillar.X, pillar.Y, foe.X, foe.Y), _loadout.Blow);
-        }
-
-        private void UseSecond()
-        {
-            var hero = Hero;
-            var scale = SkillScale * (1 + _loadout.Mods["dmg"]);
-            double Grows(double from, double each) => (from + each * Round) * scale;
-            hero.SecondIn = SecondRests!.Value;
-            Say(HappeningKind.SecondUsed, hero.X, hero.Y, 0, 0, _second!.Id);
-            switch (_second.Id)
-            {
-                case "wall": Busy(Act.Wall, 3.5, Grows(10, 6)); break;
-                case "whirl": Busy(Act.Whirl, 2.4, Grows(11, 4)); break;
-                case "spear": ThrowLine(Pointer(), 260, 11, Grows(34, 13), "spell:light"); break;
-                default: throw new InvalidOperationException(_second.Id + " is not ported yet.");
-            }
-        }
-
-        private void Busy(Act act, double seconds, double damage)
-        {
-            Hero.Act = act;
-            Hero.ActFor = seconds;
-            Hero.ActTick = 0;
-            Hero.ActDamage = damage;
-        }
-
-        private void GoOnWithAct(Stats stats, double dt)
-        {
-            var hero = Hero;
-            hero.SecondIn -= dt;
-            if (hero.Act == Act.None) return;
-            hero.ActFor -= dt;
-            hero.ActTick -= dt;
-            if (hero.Act == Act.Whirl && hero.ActTick <= 0)
-            {
-                hero.ActTick = WhirlEvery;
-                var reach = WhirlReach * stats.Area;
-                _happenings.Add(new Happening { Kind = HappeningKind.Swing, X = hero.X, Y = hero.Y, Angle = Time * 9, Value = reach, HalfArc = 2.2 });
-                foreach (var foe in FoesNear(hero.X, hero.Y, reach)) HitFoe(foe, hero.ActDamage, 55, AngleFromHero(foe), "reap");
-            }
-            if (hero.ActFor <= 0) hero.Act = Act.None;
         }
 
         /// <summary>Where the hero points: at the mouse, at the nearest foe, or the way he walks.</summary>
@@ -136,17 +76,23 @@ namespace Suret.Core
         }
 
         /// <summary>Pierces everyone on a line.</summary>
-        private void ThrowLine(double angle, double length, double half, double damage, string blow)
+        /// <param name="then">What else happens to each of them.</param>
+        private int ThrowLine(double angle, double length, double half, double damage, string blow, double push = 60, Action<FoeBody>? then = null, bool beam = false)
         {
-            Say(HappeningKind.LineThrown, Hero.X, Hero.Y, length, angle, blow);
+            _happenings.Add(new Happening { Kind = HappeningKind.LineThrown, X = Hero.X, Y = Hero.Y, Value = length, Angle = angle, Blow = blow, HalfArc = half, Plan = beam ? "beam" : null });
+            var struck = 0;
             var x = Math.Cos(angle);
             var y = Math.Sin(angle);
             foreach (var foe in _foes)
             {
                 var along = (foe.X - Hero.X) * x + (foe.Y - Hero.Y) * y;
                 var aside = Math.Abs((foe.X - Hero.X) * y - (foe.Y - Hero.Y) * x);
-                if (foe.Alive && along > -4 && along < length && aside < half + foe.Radius) HitFoe(foe, damage, 60, angle, blow);
+                if (!foe.Alive || foe.IsUnder || along <= -4 || along >= length || aside >= half + foe.Radius) continue;
+                struck++;
+                HitFoe(foe, damage, push, angle, blow);
+                then?.Invoke(foe);
             }
+            return struck;
         }
 
         /// <summary>The last breath: once in a climb death is only a pause.</summary>

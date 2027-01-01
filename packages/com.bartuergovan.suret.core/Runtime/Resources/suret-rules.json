@@ -9,6 +9,7 @@
    "speed": 69,
    "skillCooldown": 7,
    "armor": 0,
+   "dodge": 0,
    "damageScale": 1.1,
    "family": "plate",
    "weapons": [
@@ -61,7 +62,13 @@
     "text": {
      "en": "Puts the shield forward and rams with the shoulder, pushing whatever is in front. Short enough to stay inside the watch circle.",
      "tr": "Kalkanını öne alıp omuz atar, önündekini iter. Kısadır, nöbet çemberinden çıkmaz."
-    }
+    },
+    "length": 46,
+    "lasts": 0.2,
+    "rests": 3.2,
+    "push": 1,
+    "look": "lean",
+    "color": "#8fb7d8"
    }
   },
   "mage": {
@@ -73,6 +80,7 @@
    "speed": 63,
    "skillCooldown": 9,
    "armor": 0,
+   "dodge": 0,
    "damageScale": 1.38,
    "family": "cloth",
    "weapons": [
@@ -125,7 +133,13 @@
     "text": {
      "en": "Turns to embers and comes together again a step away.",
      "tr": "Kora dönüşür, bir adım ötede yeniden birleşir."
-    }
+    },
+    "length": 60,
+    "lasts": 0.16,
+    "rests": 3,
+    "push": 0,
+    "look": "blink",
+    "color": "#ff9a3c"
    }
   },
   "ranger": {
@@ -137,6 +151,7 @@
    "speed": 74,
    "skillCooldown": 6,
    "armor": 0,
+   "dodge": 0,
    "damageScale": 1.66,
    "family": "leather",
    "weapons": [
@@ -189,7 +204,13 @@
     "text": {
      "en": "A light hop. Can be used often.",
      "tr": "Hafif bir sıçrayış. Sık kullanılır."
-    }
+    },
+    "length": 66,
+    "lasts": 0.2,
+    "rests": 2.4,
+    "push": 0,
+    "look": "hop",
+    "color": "#9fd87a"
    }
   },
   "dwarf": {
@@ -201,6 +222,7 @@
    "speed": 51,
    "skillCooldown": 8,
    "armor": 4,
+   "dodge": 0,
    "damageScale": 0.9,
    "family": "plate",
    "weapons": [
@@ -253,7 +275,13 @@
     "text": {
      "en": "Rolls like a barrel and flings whatever it hits.",
      "tr": "Fıçı gibi yuvarlanır, çarptığını savurur."
-    }
+    },
+    "length": 60,
+    "lasts": 0.28,
+    "rests": 3.4,
+    "push": 1.5,
+    "look": "roll",
+    "color": "#c89a5e"
    }
   },
   "samurai": {
@@ -265,6 +293,7 @@
    "speed": 77,
    "skillCooldown": 6,
    "armor": 0,
+   "dodge": 0.3,
    "damageScale": 1.18,
    "family": "leather",
    "weapons": [
@@ -317,7 +346,13 @@
     "text": {
      "en": "The blink of an eye. The most sudden of all.",
      "tr": "Bir göz kırpması. En ani olanı."
-    }
+    },
+    "length": 62,
+    "lasts": 0.12,
+    "rests": 2.6,
+    "push": 0,
+    "look": "slide",
+    "color": "#e5405a"
    }
   },
   "assassin": {
@@ -329,6 +364,7 @@
    "speed": 91,
    "skillCooldown": 6.5,
    "armor": 0,
+   "dodge": 0.1,
    "damageScale": 1.12,
    "family": "leather",
    "weapons": [
@@ -381,7 +417,13 @@
     "text": {
      "en": "Vanishes in the smoke. The longest and the most frequent.",
      "tr": "Dumanın içinde kaybolur. En uzunu ve en sık olanı."
-    }
+    },
+    "length": 88,
+    "lasts": 0.15,
+    "rests": 2.1,
+    "push": 0,
+    "look": "smoke",
+    "color": "#a48ad8"
    }
   },
   "battlemage": {
@@ -393,6 +435,7 @@
    "speed": 66,
    "skillCooldown": 8,
    "armor": 1,
+   "dodge": 0,
    "damageScale": 1.48,
    "family": "plate",
    "weapons": [
@@ -445,7 +488,13 @@
     "text": {
      "en": "A rune lights up underfoot and pushes him forward.",
      "tr": "Ayağının altında bir rün parlar, onu ileri iter."
-    }
+    },
+    "length": 58,
+    "lasts": 0.18,
+    "rests": 2.8,
+    "push": 0,
+    "look": "slide",
+    "color": "#5aa0ff"
    }
   },
   "warlock": {
@@ -457,6 +506,7 @@
    "speed": 62,
    "skillCooldown": 12,
    "armor": 0,
+   "dodge": 0,
    "damageScale": 1.22,
    "family": "cloth",
    "weapons": [
@@ -509,7 +559,13 @@
     "text": {
      "en": "Sinks into the ground and glides with his shadow. Slow, but protects for longer.",
      "tr": "Yere batar, gölgesiyle süzülür. Yavaştır ama daha uzun korur."
-    }
+    },
+    "length": 56,
+    "lasts": 0.28,
+    "rests": 3,
+    "push": 0,
+    "look": "sink",
+    "color": "#5fe07a"
    }
   },
   "barbarian": {
@@ -521,6 +577,7 @@
    "speed": 71,
    "skillCooldown": 10,
    "armor": 0,
+   "dodge": 0,
    "damageScale": 1.2,
    "family": "leather",
    "weapons": [
@@ -573,7 +630,13 @@
     "text": {
      "en": "Leaps on all fours and shoves whatever is where he lands.",
      "tr": "Dört ayak üstünde sıçrar, indiği yerdekini iter."
-    }
+    },
+    "length": 68,
+    "lasts": 0.2,
+    "rests": 2.8,
+    "push": 0.8,
+    "look": "pounce",
+    "color": "#ff7a4a"
    }
   },
   "paladin": {
@@ -585,6 +648,7 @@
    "speed": 52,
    "skillCooldown": 10,
    "armor": 2,
+   "dodge": 0,
    "damageScale": 0.72,
    "family": "plate",
    "weapons": [
@@ -637,7 +701,13 @@
     "text": {
      "en": "Hides behind the light and moves forward step by heavy step.",
      "tr": "Işığın arkasına saklanıp ağır ağır ilerler."
-    }
+    },
+    "length": 40,
+    "lasts": 0.24,
+    "rests": 3.4,
+    "push": 1,
+    "look": "lean",
+    "color": "#ffe27a"
    }
   },
   "priest": {
@@ -649,6 +719,7 @@
    "speed": 62,
    "skillCooldown": 10,
    "armor": 0,
+   "dodge": 0,
    "damageScale": 1.07,
    "family": "cloth",
    "weapons": [
@@ -701,7 +772,13 @@
     "text": {
      "en": "Lifts off the ground and glides slowly. Protects the longest.",
      "tr": "Yerden kesilir, ağırdan süzülür. En uzun süre koruyanı."
-    }
+    },
+    "length": 62,
+    "lasts": 0.32,
+    "rests": 3.2,
+    "push": 0,
+    "look": "float",
+    "color": "#fff3c0"
    }
   },
   "druid": {
@@ -713,6 +790,7 @@
    "speed": 66,
    "skillCooldown": 9,
    "armor": 0,
+   "dodge": 0,
    "damageScale": 1.72,
    "family": "cloth",
    "weapons": [
@@ -765,7 +843,13 @@
     "text": {
      "en": "Scatters into leaves and gathers a step away.",
      "tr": "Yaprak olup dağılır, bir adım ötede toplanır."
-    }
+    },
+    "length": 64,
+    "lasts": 0.2,
+    "rests": 2.7,
+    "push": 0,
+    "look": "hop",
+    "color": "#8cba58"
    }
   }
  },
@@ -786,6 +870,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 0,
+   "radius": 0,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Balanced, cuts what is in front",
     "tr": "Dengeli, önünü keser"
@@ -809,6 +903,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 2,
+   "radius": 0,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Very long, pierces three foes in a row",
     "tr": "Çok uzun, arka arkaya üç düşmana saplanır"
@@ -832,6 +936,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 0,
+   "radius": 0,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Slow and heavy, crushes the front and flings",
     "tr": "Yavaş ve ağır, önünü ezer, savurur"
@@ -855,6 +969,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 0,
+   "radius": 27,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "An exploding ball of fire",
     "tr": "Patlayan ateş topu"
@@ -878,6 +1002,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 0,
+   "radius": 33,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": true,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Every shot slows, little damage",
     "tr": "Her atış yavaşlatır, hasarı az"
@@ -901,6 +1035,16 @@
    "jumps": 4,
    "metal": false,
    "pierces": 0,
+   "radius": 0,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Lightning jumps between 4 foes",
     "tr": "Şimşek 4 düşman arasında sıçrar"
@@ -924,6 +1068,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 0,
+   "radius": 0,
+   "arrowPierces": 1,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Very long range, single target",
     "tr": "Çok uzun menzil, tek hedef"
@@ -947,6 +1101,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 3,
+   "radius": 0,
+   "arrowPierces": 4,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Slow and hard, pierces 4 foes",
     "tr": "Yavaş ve sert, 4 düşmanı deler"
@@ -970,6 +1134,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 0,
+   "radius": 0,
+   "arrowPierces": 1,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Fast, short range",
     "tr": "Hızlı, kısa menzil"
@@ -993,6 +1167,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 0,
+   "radius": 0,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Heavy, reaps a wide arc",
     "tr": "Ağır, önünü geniş biçer"
@@ -1016,6 +1200,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 0,
+   "radius": 0,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Flies out and comes back, cuts twice",
     "tr": "Uçar ve geri döner, iki kez keser"
@@ -1039,6 +1233,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 0,
+   "radius": 40,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Crushes and stuns the area in front",
     "tr": "Önündeki alanı ezer ve sersemletir"
@@ -1062,6 +1266,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 0,
+   "radius": 0,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Never stops circling you",
     "tr": "Çevrende durmadan döner"
@@ -1085,6 +1299,16 @@
    "jumps": 4,
    "metal": true,
    "pierces": 0,
+   "radius": 0,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Bounces off 4 foes and pushes them back",
     "tr": "4 düşmandan seker, geri iter"
@@ -1108,6 +1332,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 0,
+   "radius": 34,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Leaves poison on the ground for 4 seconds",
     "tr": "Yerde 4 saniye kalan zehir bırakır"
@@ -1131,6 +1365,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 0,
+   "radius": 0,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 8,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "A beam that pierces everyone in a line",
     "tr": "Bir hattaki herkesi delen ışın"
@@ -1154,6 +1398,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 0,
+   "radius": 0,
+   "arrowPierces": 1,
+   "arrows": 5,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "5 arrows at once, close by",
     "tr": "Yakına 5 ok birden"
@@ -1177,6 +1431,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 0,
+   "radius": 42,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Lays exploding traps where you walk",
     "tr": "Yürüdüğün yere patlayan tuzak kurar"
@@ -1200,6 +1464,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 0,
+   "radius": 50,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": true,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Flies slowly, explodes very wide",
     "tr": "Yavaş uçar, çok geniş patlar"
@@ -1223,6 +1497,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 0,
+   "radius": 27,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Opens a crack, the tremor walks forward",
     "tr": "Yarık açar, sarsıntı ileri doğru yürür"
@@ -1246,6 +1530,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 0,
+   "radius": 0,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Fast and sharp",
     "tr": "Hızlı ve keskin"
@@ -1269,6 +1563,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 0,
+   "radius": 0,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "A giant sword that reaps a wide arc",
     "tr": "Dev kılıç, önünü geniş biçer"
@@ -1292,6 +1596,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 0,
+   "radius": 0,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Long shaft, wide arc, little damage",
     "tr": "Uzun sap, geniş biçer, hasarı az"
@@ -1315,6 +1629,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 1,
+   "radius": 0,
+   "arrowPierces": 2,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Thrown, pierces two foes",
     "tr": "Fırlatılır, iki düşman deler"
@@ -1338,6 +1662,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 0,
+   "radius": 0,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Short sword, strikes often",
     "tr": "Kısa kılıç, sık vurur"
@@ -1361,6 +1695,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 0,
+   "radius": 0,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Fast stabs, short range, single target",
     "tr": "Hızlı saplar, menzili kısa, tek hedef"
@@ -1384,6 +1728,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 0,
+   "radius": 0,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Flies out and comes back, cuts twice",
     "tr": "Uçar ve geri döner, iki kez keser"
@@ -1407,6 +1761,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 0,
+   "radius": 0,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Curved blade, cuts fast",
     "tr": "Kıvrık bıçak, hızlı keser"
@@ -1430,6 +1794,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 0,
+   "radius": 0,
+   "arrowPierces": 1,
+   "arrows": 3,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Throws three blades at once",
     "tr": "Üç bıçağı birden fırlatır"
@@ -1453,6 +1827,16 @@
    "jumps": 3,
    "metal": true,
    "pierces": 0,
+   "radius": 0,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Jumps between three foes",
     "tr": "Üç düşman arasında sıçrar"
@@ -1476,6 +1860,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 0,
+   "radius": 25,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Cuts up close, throws fire far away",
     "tr": "Yakında keser, uzağa ateş atar"
@@ -1499,6 +1893,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 0,
+   "radius": 28,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": true,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Cuts up close, throws ice far away",
     "tr": "Yakında keser, uzağa buz atar"
@@ -1519,9 +1923,19 @@
    "arc": 120,
    "push": 0,
    "size": 0,
-   "jumps": 0,
+   "jumps": 3,
    "metal": false,
    "pierces": 0,
+   "radius": 0,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Crushes up close, throws lightning far away",
     "tr": "Yakında ezer, uzağa yıldırım atar"
@@ -1545,6 +1959,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 1,
+   "radius": 24,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 72,
    "text": {
     "en": "Stabs up close, throws light far away",
     "tr": "Yakında saplanır, uzağa ışık atar"
@@ -1568,6 +1992,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 0,
+   "radius": 32,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Reaps wide up close, throws shadow far away",
     "tr": "Yakında geniş biçer, uzağa gölge atar"
@@ -1591,6 +2025,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 0,
+   "radius": 26,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Throws a green ball of curses",
     "tr": "Yeşil lanet topu atar"
@@ -1614,6 +2058,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 0,
+   "radius": 0,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 7,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0.05,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "A piercing beam, part of the damage becomes health",
     "tr": "Delen ışın, verdiği hasarın bir kısmı can olur"
@@ -1637,6 +2091,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 0,
+   "radius": 37,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Leaves green fire on the ground",
     "tr": "Yerde yeşil ateş bırakır"
@@ -1660,6 +2124,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 0,
+   "radius": 0,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0.06,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Cuts up close, steals health",
     "tr": "Yakından keser, can çalar"
@@ -1683,6 +2157,16 @@
    "jumps": 4,
    "metal": false,
    "pierces": 0,
+   "radius": 0,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Shadow jumps between four foes",
     "tr": "Gölge dört düşman arasında sıçrar"
@@ -1706,6 +2190,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 0,
+   "radius": 0,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Heavy but quick, splits what is in front",
     "tr": "Ağır ama çabuk, önünü yarar"
@@ -1729,6 +2223,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 0,
+   "radius": 0,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Very fast, short range",
     "tr": "Çok hızlı, kısa menzil"
@@ -1752,6 +2256,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 2,
+   "radius": 0,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Long, pierces three foes in a row and pushes",
     "tr": "Uzun, arka arkaya üç düşmana saplanır, iter"
@@ -1775,6 +2289,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 0,
+   "radius": 42,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Crushes and stuns where you point",
     "tr": "Gösterdiğin yeri ezer ve sersemletir"
@@ -1798,6 +2322,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 0,
+   "radius": 0,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0.45,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Its sound shakes and stuns everything around",
     "tr": "Sesi çevreyi sarsar ve sersemletir"
@@ -1821,6 +2355,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 0,
+   "radius": 0,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Heavy, crushes the front",
     "tr": "Ağır, önünü ezer"
@@ -1844,6 +2388,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 0,
+   "radius": 0,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Balanced, high damage",
     "tr": "Dengeli, hasarı yüksek"
@@ -1867,6 +2421,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 0,
+   "radius": 39,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Crushes and stuns the front",
     "tr": "Önünü ezer ve sersemletir"
@@ -1890,6 +2454,16 @@
    "jumps": 4,
    "metal": true,
    "pierces": 0,
+   "radius": 0,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Bounces off 4 foes",
     "tr": "4 düşmandan seker"
@@ -1913,6 +2487,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 0,
+   "radius": 0,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Never stops circling you",
     "tr": "Çevrende durmadan döner"
@@ -1936,6 +2520,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 0,
+   "radius": 29,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "An exploding ball of light",
     "tr": "Patlayan ışık topu"
@@ -1959,6 +2553,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 0,
+   "radius": 0,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 8,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Light that pierces a line",
     "tr": "Bir hattı delen ışık"
@@ -1982,6 +2586,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 0,
+   "radius": 0,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "A wave of light to everyone around you",
     "tr": "Çevrendeki herkese ışık dalgası"
@@ -2005,6 +2619,16 @@
    "jumps": 4,
    "metal": false,
    "pierces": 0,
+   "radius": 0,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Light jumps between four foes",
     "tr": "Işık dört düşman arasında sıçrar"
@@ -2028,6 +2652,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 0,
+   "radius": 35,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": true,
+   "near": 0,
    "text": {
     "en": "Stays on the ground: burns foes, heals you",
     "tr": "Yerde kalır: düşmanı yakar, seni iyileştirir"
@@ -2051,6 +2685,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 0,
+   "radius": 28,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "An exploding ball of thorns",
     "tr": "Patlayan diken topu"
@@ -2074,6 +2718,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 0,
+   "radius": 0,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Cuts from a long way off",
     "tr": "Uzun menzilden keser"
@@ -2097,6 +2751,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 0,
+   "radius": 0,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 8,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Moonlight that pierces a line",
     "tr": "Bir hattı delen ay ışığı"
@@ -2120,6 +2784,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 0,
+   "radius": 42,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Plants exploding seeds where you step",
     "tr": "Bastığın yere patlayan tohum eker"
@@ -2143,6 +2817,16 @@
    "jumps": 0,
    "metal": false,
    "pierces": 0,
+   "radius": 0,
+   "arrowPierces": 0,
+   "arrows": 0,
+   "wide": 0,
+   "ice": false,
+   "slow": false,
+   "stun": 0,
+   "drain": 0,
+   "holy": false,
+   "near": 0,
    "text": {
     "en": "Heavy, crushes the front",
     "tr": "Ağır, önünü ezer"
@@ -20628,6 +21312,787 @@
       "tr": "Gösterdiğin yöne uzun bir ışık mızrağı atarsın, hattaki herkesi deler"
      },
      "cooldown": 9
+    }
+   }
+  ],
+  "mage": [
+   {
+    "name": {
+     "en": "Lord of ash",
+     "tr": "Kül efendisi"
+    },
+    "text": {
+     "en": "Burn everything",
+     "tr": "Her şeyi yak"
+    },
+    "road": "caster",
+    "second": {
+     "id": "firewall",
+     "name": {
+      "en": "Wall of fire",
+      "tr": "Ateş duvarı"
+     },
+     "text": {
+      "en": "You raise a burning wall in front of you for 5 seconds",
+      "tr": "Önüne 5 saniye yanan bir duvar çekersin"
+     },
+     "cooldown": 12
+    }
+   },
+   {
+    "name": {
+     "en": "Oracle of winter",
+     "tr": "Kış kâhini"
+    },
+    "text": {
+     "en": "Freeze, then strike",
+     "tr": "Dondur, sonra vur"
+    },
+    "road": "tank",
+    "second": {
+     "id": "freeze",
+     "name": {
+      "en": "Freezing circle",
+      "tr": "Donma çemberi"
+     },
+     "text": {
+      "en": "You freeze everyone around you for 1.6 seconds",
+      "tr": "Çevrendeki herkesi 1,6 saniye dondurursun"
+     },
+     "cooldown": 14
+    }
+   },
+   {
+    "name": {
+     "en": "Mage of many",
+     "tr": "Çokluk büyücüsü"
+    },
+    "text": {
+     "en": "One spell is not enough",
+     "tr": "Bir büyü yetmez"
+    },
+    "road": "fighter",
+    "second": {
+     "id": "flood",
+     "name": {
+      "en": "Flood of spells",
+      "tr": "Büyü seli"
+     },
+     "text": {
+      "en": "You scatter 12 balls of magic one after another where you point",
+      "tr": "Gösterdiğin yöne art arda 12 büyü topu saçarsın"
+     },
+     "cooldown": 13
+    }
+   }
+  ],
+  "ranger": [
+   {
+    "name": {
+     "en": "Lurker",
+     "tr": "Pusucu"
+    },
+    "text": {
+     "en": "Stop, aim, kill",
+     "tr": "Dur, nişan al, öldür"
+    },
+    "road": "fighter",
+    "second": {
+     "id": "sharpshot",
+     "name": {
+      "en": "Sharp shot",
+      "tr": "Keskin atış"
+     },
+     "text": {
+      "en": "One giant arrow: pierces everyone in its way",
+      "tr": "Tek ve dev bir ok: yolundaki herkesi deler"
+     },
+     "cooldown": 10
+    }
+   },
+   {
+    "name": {
+     "en": "Wind runner",
+     "tr": "Rüzgâr koşucusu"
+    },
+    "text": {
+     "en": "Never stop",
+     "tr": "Hiç durma"
+    },
+    "road": "tank",
+    "second": {
+     "id": "gust",
+     "name": {
+      "en": "Wind step",
+      "tr": "Rüzgâr adımı"
+     },
+     "text": {
+      "en": "You run 50% faster for 3 seconds and dodge half of all hits",
+      "tr": "3 saniye %50 hızlı koşar, darbelerin yarısından sıyrılırsın"
+     },
+     "cooldown": 13
+    }
+   },
+   {
+    "name": {
+     "en": "Moon archer",
+     "tr": "Ay okçusu"
+    },
+    "text": {
+     "en": "The sky shoots too",
+     "tr": "Gökyüzü de ateş eder"
+    },
+    "road": "caster",
+    "second": {
+     "id": "arrowrain",
+     "name": {
+      "en": "Rain of arrows",
+      "tr": "Ok yağmuru"
+     },
+     "text": {
+      "en": "Arrows rain where you point for two seconds",
+      "tr": "Gösterdiğin yere iki saniye ok yağar"
+     },
+     "cooldown": 12
+    }
+   }
+  ],
+  "dwarf": [
+   {
+    "name": {
+     "en": "Mountain giant",
+     "tr": "Dağ devi"
+    },
+    "text": {
+     "en": "Grow like a mountain",
+     "tr": "Dağ gibi büyü"
+    },
+    "road": "tank",
+    "second": {
+     "id": "boulder",
+     "name": {
+      "en": "Roll a boulder",
+      "tr": "Kaya yuvarla"
+     },
+     "text": {
+      "en": "A boulder rolls where you point, crushing and stunning",
+      "tr": "Gösterdiğin yöne bir kaya yuvarlanır, ezer ve sersemletir"
+     },
+     "cooldown": 11
+    }
+   },
+   {
+    "name": {
+     "en": "Rage",
+     "tr": "Öfke"
+    },
+    "text": {
+     "en": "Close to death, deadly to others",
+     "tr": "Ölüme yakın, ölüme yakıcı"
+    },
+    "road": "fighter",
+    "second": {
+     "id": "bloodfrenzy",
+     "name": {
+      "en": "Blood frenzy",
+      "tr": "Kan çılgınlığı"
+     },
+     "text": {
+      "en": "For 5 seconds you strike 50% faster and run at full killing speed",
+      "tr": "5 saniye %50 hızlı vurur, tam öldürme hızıyla koşarsın"
+     },
+     "cooldown": 14
+    }
+   },
+   {
+    "name": {
+     "en": "Blacksmith",
+     "tr": "Demirci"
+    },
+    "text": {
+     "en": "Raise a pillar, let them come",
+     "tr": "Direk dik, düşman gelsin"
+    },
+    "road": "caster",
+    "second": {
+     "id": "keg",
+     "name": {
+      "en": "Powder keg",
+      "tr": "Barut fıçısı"
+     },
+     "text": {
+      "en": "You throw a keg where you point: foes swarm to it, then it explodes",
+      "tr": "Gösterdiğin yere fıçı atarsın: düşman üşüşür, sonra patlar"
+     },
+     "cooldown": 12
+    }
+   }
+  ],
+  "samurai": [
+   {
+    "name": {
+     "en": "Way of water",
+     "tr": "Su yolu"
+    },
+    "text": {
+     "en": "Don't get hit, answer back",
+     "tr": "Vurulma, karşılık ver"
+    },
+    "road": "tank",
+    "second": {
+     "id": "parry",
+     "name": {
+      "en": "Counter stance",
+      "tr": "Karşı duruş"
+     },
+     "text": {
+      "en": "You wait for 1.6 seconds: the first hit is cut short and you strike everyone around very hard",
+      "tr": "1,6 saniye beklersin: gelen ilk darbeyi keser, çevrene çok sert vurursun"
+     },
+     "cooldown": 10
+    }
+   },
+   {
+    "name": {
+     "en": "One cut",
+     "tr": "Tek kesik"
+    },
+    "text": {
+     "en": "One strike, one death",
+     "tr": "Bir vuruş, bir ölüm"
+    },
+    "road": "fighter",
+    "second": {
+     "id": "draw",
+     "name": {
+      "en": "Single draw",
+      "tr": "Tek çekiş"
+     },
+     "text": {
+      "en": "Half a second later you cut the line you point at from end to end",
+      "tr": "Yarım saniye sonra gösterdiğin hattı baştan sona kesersin"
+     },
+     "cooldown": 11
+    }
+   },
+   {
+    "name": {
+     "en": "Spirit sword",
+     "tr": "Ruh kılıcı"
+    },
+    "text": {
+     "en": "Your sword becomes a wave",
+     "tr": "Kılıcın dalga olur"
+    },
+    "road": "caster",
+    "second": {
+     "id": "spirits",
+     "name": {
+      "en": "Spirit swords",
+      "tr": "Ruh kılıçları"
+     },
+     "text": {
+      "en": "Six spirit swords stab the six nearest foes",
+      "tr": "Altı ruh kılıcı en yakın altı düşmana saplanır"
+     },
+     "cooldown": 11
+    }
+   }
+  ],
+  "assassin": [
+   {
+    "name": {
+     "en": "Ghost",
+     "tr": "Hayalet"
+    },
+    "text": {
+     "en": "No one can find you",
+     "tr": "Kimse seni bulamaz"
+    },
+    "road": "tank",
+    "second": {
+     "id": "smoke",
+     "name": {
+      "en": "Smoke bomb",
+      "tr": "Duman bombası"
+     },
+     "text": {
+      "en": "Smoke for 4 seconds: inside it you dodge most hits and foes are slowed",
+      "tr": "4 saniyelik duman: içindeyken darbelerin çoğundan sıyrılırsın, düşman yavaşlar"
+     },
+     "cooldown": 13
+    }
+   },
+   {
+    "name": {
+     "en": "The Hangman",
+     "tr": "Cellat"
+    },
+    "text": {
+     "en": "Finish it in one blow",
+     "tr": "Tek vuruşta bitir"
+    },
+    "road": "fighter",
+    "second": {
+     "id": "blades",
+     "name": {
+      "en": "Rain of blades",
+      "tr": "Bıçak yağmuru"
+     },
+     "text": {
+      "en": "You scatter 9 blades where you point, each pierces two foes",
+      "tr": "Gösterdiğin yöne 9 bıçak saçarsın, her biri iki düşman deler"
+     },
+     "cooldown": 9
+    }
+   },
+   {
+    "name": {
+     "en": "Poisoner",
+     "tr": "Zehirci"
+    },
+    "text": {
+     "en": "Slow but certain",
+     "tr": "Yavaş ama kesin"
+    },
+    "road": "caster",
+    "second": {
+     "id": "toxin",
+     "name": {
+      "en": "Poison cloud",
+      "tr": "Zehir bulutu"
+     },
+     "text": {
+      "en": "Poison where you point for 6 seconds: burns and slows",
+      "tr": "Gösterdiğin yerde 6 saniyelik zehir: yakar ve yavaşlatır"
+     },
+     "cooldown": 12
+    }
+   }
+  ],
+  "battlemage": [
+   {
+    "name": {
+     "en": "Rune wall",
+     "tr": "Rün duvarı"
+    },
+    "text": {
+     "en": "Shield and spell",
+     "tr": "Kalkan ve büyü"
+    },
+    "road": "tank",
+    "second": {
+     "id": "dome",
+     "name": {
+      "en": "Rune dome",
+      "tr": "Rün kubbesi"
+     },
+     "text": {
+      "en": "A dome that destroys shots and slows foes for 5 seconds, and a shield as well",
+      "tr": "5 saniye mermileri yok eden, düşmanı yavaşlatan bir kubbe, bir de kalkan"
+     },
+     "cooldown": 15
+    }
+   },
+   {
+    "name": {
+     "en": "Master of flow",
+     "tr": "Akış ustası"
+    },
+    "text": {
+     "en": "Grow stronger as you change",
+     "tr": "Değiştikçe güçlen"
+    },
+    "road": "fighter",
+    "second": {
+     "id": "beamcut",
+     "name": {
+      "en": "Beam cut",
+      "tr": "Işınlı kesiş"
+     },
+     "text": {
+      "en": "You dash where you point, cut whatever is in the way and blast the place you reach",
+      "tr": "Gösterdiğin yere atılır, yolundakini keser, vardığın yeri patlatırsın"
+     },
+     "cooldown": 10
+    }
+   },
+   {
+    "name": {
+     "en": "Twin casting",
+     "tr": "Çift büyü"
+    },
+    "text": {
+     "en": "Every attack comes in twos",
+     "tr": "Her saldırı iki tane"
+    },
+    "road": "caster",
+    "second": {
+     "id": "runerain",
+     "name": {
+      "en": "Rain of runes",
+      "tr": "Rün yağmuru"
+     },
+     "text": {
+      "en": "Six spells fall where you point",
+      "tr": "Gösterdiğin yere altı büyü iner"
+     },
+     "cooldown": 12
+    }
+   }
+  ],
+  "warlock": [
+   {
+    "name": {
+     "en": "Blood mage",
+     "tr": "Kan büyücüsü"
+    },
+    "text": {
+     "en": "Your life is your fuel",
+     "tr": "Canın yakıtın"
+    },
+    "road": "fighter",
+    "second": {
+     "id": "bloodspear",
+     "name": {
+      "en": "Blood spear",
+      "tr": "Kan mızrağı"
+     },
+     "text": {
+      "en": "8% of your health is written to your debt and you pierce a line. Every foe hit gives 4% health",
+      "tr": "Borcuna canının %8'i yazılır, bir hattı delersin. Vurduğun her düşman %4 can verir"
+     },
+     "cooldown": 8
+    }
+   },
+   {
+    "name": {
+     "en": "Usurer",
+     "tr": "Tefeci"
+    },
+    "text": {
+     "en": "Let someone else pay your debt",
+     "tr": "Borcunu başkası ödesin"
+    },
+    "road": "caster",
+    "second": {
+     "id": "handover",
+     "name": {
+      "en": "Hand over the debt",
+      "tr": "Borcu devret"
+     },
+     "text": {
+      "en": "All your debt is cleared and those around you pay twice as much",
+      "tr": "Bütün borcun silinir, çevrendekiler onu iki katıyla öder"
+     },
+     "cooldown": 13
+    }
+   },
+   {
+    "name": {
+     "en": "Hexer",
+     "tr": "Lanetçi"
+    },
+    "text": {
+     "en": "Rot them and wait",
+     "tr": "Çürüt ve bekle"
+    },
+    "road": "tank",
+    "second": {
+     "id": "drain",
+     "name": {
+      "en": "Drain life",
+      "tr": "Yaşam emişi"
+     },
+     "text": {
+      "en": "For 4 seconds the life of those around you flows into you",
+      "tr": "4 saniye çevrendekilerin canını sana akıtırsın"
+     },
+     "cooldown": 14
+    }
+   }
+  ],
+  "barbarian": [
+   {
+    "name": {
+     "en": "Red madman",
+     "tr": "Kızıl deli"
+    },
+    "text": {
+     "en": "Ignore those who say hold yourself back",
+     "tr": "Kendini tut diyenleri dinleme"
+    },
+    "road": "fighter",
+    "second": {
+     "id": "leap",
+     "name": {
+      "en": "Splitting leap",
+      "tr": "Yarma sıçrayışı"
+     },
+     "text": {
+      "en": "You leap where you point and split the ground. Every foe hit gives rage",
+      "tr": "Gösterdiğin yere sıçrar, indiğin yeri yararsın. Vurduğun her düşman öfke verir"
+     },
+     "cooldown": 11
+    }
+   },
+   {
+    "name": {
+     "en": "Mountain pelt",
+     "tr": "Dağ postu"
+    },
+    "text": {
+     "en": "A wall that gets angrier with every hit",
+     "tr": "Vurdukça kızan bir duvar"
+    },
+    "road": "tank",
+    "second": {
+     "id": "roar",
+     "name": {
+      "en": "Bear's roar",
+      "tr": "Ayı kükremesi"
+     },
+     "text": {
+      "en": "You stun everyone around for 1.3 seconds and gain a shield worth 25% of your health",
+      "tr": "Çevreni 1,3 saniye sersemletir, canının %25'i kadar kalkan alırsın"
+     },
+     "cooldown": 14
+    }
+   },
+   {
+    "name": {
+     "en": "Caller of ancestors",
+     "tr": "Ata çağıran"
+    },
+    "text": {
+     "en": "The dead are angry too",
+     "tr": "Ölüler de kızgın"
+    },
+    "road": "caster",
+    "second": {
+     "id": "axes",
+     "name": {
+      "en": "Ancestor axes",
+      "tr": "Ata baltaları"
+     },
+     "text": {
+      "en": "Ghostly axes fall from the sky on the five strongest foes",
+      "tr": "En güçlü beş düşmana gökten hayalet baltalar iner"
+     },
+     "cooldown": 12
+    }
+   }
+  ],
+  "paladin": [
+   {
+    "name": {
+     "en": "Cover",
+     "tr": "Siper"
+    },
+    "text": {
+     "en": "Stand in front of everyone",
+     "tr": "Herkesin önünde dur"
+    },
+    "road": "tank",
+    "second": {
+     "id": "oath",
+     "name": {
+      "en": "Oath of protection",
+      "tr": "Koruma yemini"
+     },
+     "text": {
+      "en": "Nothing can touch you for 2 seconds, and 15% of your health is restored",
+      "tr": "2 saniye hiçbir şey sana işlemez, canının %15'i yenilenir"
+     },
+     "cooldown": 18
+    }
+   },
+   {
+    "name": {
+     "en": "Sun warrior",
+     "tr": "Güneş savaşçısı"
+    },
+    "text": {
+     "en": "Light in every blow",
+     "tr": "Işık her vuruşta"
+    },
+    "road": "fighter",
+    "second": {
+     "id": "sunhammer",
+     "name": {
+      "en": "Sun hammer",
+      "tr": "Güneş çekici"
+     },
+     "text": {
+      "en": "Bursts of light that walk where you point",
+      "tr": "Gösterdiğin yöne yürüyen ışık patlamaları"
+     },
+     "cooldown": 11
+    }
+   },
+   {
+    "name": {
+     "en": "Dawn oracle",
+     "tr": "Şafak kâhini"
+    },
+    "text": {
+     "en": "Become the light itself",
+     "tr": "Işığın kendisi ol"
+    },
+    "road": "caster",
+    "second": {
+     "id": "column",
+     "name": {
+      "en": "Column of light",
+      "tr": "Işık sütunu"
+     },
+     "text": {
+      "en": "A second later a giant light comes down where you point",
+      "tr": "Gösterdiğin yere bir saniye sonra dev bir ışık iner"
+     },
+     "cooldown": 13
+    }
+   }
+  ],
+  "priest": [
+   {
+    "name": {
+     "en": "Saint",
+     "tr": "Aziz"
+    },
+    "text": {
+     "en": "The light won't let go of you",
+     "tr": "Işık seni bırakmaz"
+    },
+    "road": "tank",
+    "second": {
+     "id": "holyshield",
+     "name": {
+      "en": "Holy shield",
+      "tr": "Kutsal kalkan"
+     },
+     "text": {
+      "en": "You gain a shield worth 45% of your health",
+      "tr": "Canının %45'i kadar kalkan alırsın"
+     },
+     "cooldown": 15
+    }
+   },
+   {
+    "name": {
+     "en": "Judge",
+     "tr": "Yargıç"
+    },
+    "text": {
+     "en": "Light burns",
+     "tr": "Işık yakar"
+    },
+    "road": "fighter",
+    "second": {
+     "id": "judgment",
+     "name": {
+      "en": "Judgment",
+      "tr": "Yargı"
+     },
+     "text": {
+      "en": "You come down like lightning on the strongest foe and weaken it for 5 seconds",
+      "tr": "En güçlü düşmana yıldırım gibi iner, onu 5 saniye zayıflatır"
+     },
+     "cooldown": 10
+    }
+   },
+   {
+    "name": {
+     "en": "Guardian",
+     "tr": "Koruyucu"
+    },
+    "text": {
+     "en": "A circle of light",
+     "tr": "Işıktan bir çember"
+    },
+    "road": "caster",
+    "second": {
+     "id": "lightring",
+     "name": {
+      "en": "Ring of light",
+      "tr": "Işık halkası"
+     },
+     "text": {
+      "en": "You push everyone away, and the place you stand on heals you for 5 seconds",
+      "tr": "Herkesi iter, durduğun yer 5 saniye seni iyileştirir"
+     },
+     "cooldown": 13
+    }
+   }
+  ],
+  "druid": [
+   {
+    "name": {
+     "en": "Bark",
+     "tr": "Kabuk"
+    },
+    "text": {
+     "en": "You endure like a tree",
+     "tr": "Ağaç gibi dayanırsın"
+    },
+    "road": "tank",
+    "second": {
+     "id": "sleep",
+     "name": {
+      "en": "Winter sleep",
+      "tr": "Kış uykusu"
+     },
+     "text": {
+      "en": "You don't move for 2 seconds: you take no damage and restore 35% of your health",
+      "tr": "2 saniye kıpırdamazsın: hasar almaz, canının %35'ini yenilersin"
+     },
+     "cooldown": 20
+    }
+   },
+   {
+    "name": {
+     "en": "Thorn",
+     "tr": "Diken"
+    },
+    "text": {
+     "en": "Fast and sharp",
+     "tr": "Hızlı ve keskin"
+    },
+    "road": "fighter",
+    "second": {
+     "id": "hunt",
+     "name": {
+      "en": "Hunting leap",
+      "tr": "Av sıçrayışı"
+     },
+     "text": {
+      "en": "You leap where you point and leave everyone there bleeding",
+      "tr": "Gösterdiğin yere sıçrar, oradakileri kanatırsın"
+     },
+     "cooldown": 9
+    }
+   },
+   {
+    "name": {
+     "en": "Forest",
+     "tr": "Orman"
+    },
+    "text": {
+     "en": "The forest fights with you",
+     "tr": "Orman seninle savaşır"
+    },
+    "road": "caster",
+    "second": {
+     "id": "roots",
+     "name": {
+      "en": "Root prison",
+      "tr": "Kök hapsi"
+     },
+     "text": {
+      "en": "You bind everyone where you point to the ground for 2.2 seconds",
+      "tr": "Gösterdiğin yerdekileri 2,2 saniye yere bağlarsın"
+     },
+     "cooldown": 14
     }
    }
   ]

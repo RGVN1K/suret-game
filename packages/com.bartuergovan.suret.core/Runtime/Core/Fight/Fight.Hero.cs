@@ -5,8 +5,6 @@ namespace Suret.Core
     public sealed partial class Fight
     {
         private const double AimedBonus = 1.15;
-        private const double StepLength = 46, StepLasts = .2, StepRests = 3.2;
-        private const double ChargeSpeed = 330, ChargeLasts = .3, ChargeDamage = 30;
         private const double BlockRests = 6;
         private const double SafeAfterHit = .45;
         private const double PostRadius = 48, WatchFillsIn = 8;
@@ -14,6 +12,7 @@ namespace Suret.Core
 
         private int _dashes;
         private double? _aim;
+        private double _aimAt = 120;
 
         private void MoveHero(FightInput input, double dt)
         {
@@ -26,6 +25,7 @@ namespace Suret.Core
             var y = length > 1 ? input.Y / length : input.Y;
             var walks = length > .05;
             _aim = input.Aim;
+            _aimAt = input.AimAt ?? 120;
             if (walks)
             {
                 hero.LastX = x;
@@ -46,20 +46,35 @@ namespace Suret.Core
             hero.AttackIn -= dt;
             hero.KillRushFor -= dt;
             hero.FrenzyFor -= dt;
+            hero.FlowFor -= dt;
+            hero.PactFor -= dt;
             if (hero.KillRushFor <= 0) hero.KillRush = 0;
             hero.WalkingFor = walks ? hero.WalkingFor + dt : 0;
             hero.StillFor = walks ? 0 : hero.StillFor + dt;
             GrowShell(dt);
+            LeaveATrail(walks, dt);
+            BurnThoseAround(stats, dt);
             SwallowShot(dt);
             hero.Hp = Math.Min(stats.MaxHp, hero.Hp + _loadout.Mods["regen"] * Healing * dt);
 
             RememberPresses(ref input);
             var early = _loadout.Mods.Has("charge") ? stats.SkillCooldown : 0;   // a second charge waits behind the first
-            if (input.Skill && hero.SkillIn <= early && hero.Dash == null) Charge(input, stats);
+            if (input.Skill && CallsInTheDebt())
+            {
+                input.Skill = false;
+                CallInTheDebt();
+            }
+            if (input.Skill && hero.SkillIn <= early && hero.Dash == null && hero.Act != Act.Sleep)
+            {
+                if (_loadout.HeroId != "mage") UseSkill(stats);
+                else if (hero.Brew <= 0) hero.Brew = .001;   // his skill grows as long as the button is held
+            }
+            BrewTheSpell(input.Hold, stats, dt);
+            if (hero.Dead) return;
             GoOnWithAct(stats, dt);
             if (input.Second && _second != null && hero.SecondIn <= 0 && hero.Dash == null && hero.Act == Act.None) UseSecond();
             hero.StepIn -= dt;
-            if (input.Dash && hero.StepIn <= 0 && hero.Dash == null) StepAside(x, y);
+            if (input.Dash && hero.StepIn <= 0 && hero.Dash == null && hero.Act != Act.Sleep) StepAside(x, y);
 
             if (hero.Dash != null) Rush(hero.Dash, dt);
             else Walk(x, y, stats.Speed, dt);
@@ -74,8 +89,8 @@ namespace Suret.Core
             if (hero.AttackIn <= 0 && Attack(input.Aim, stats)) hero.AttackIn = stats.Cooldown;
             TurnOrbs(stats, dt);
             RingTheBell(dt);
-            KeepWatch(dt);
-            TakeCoins(dt);
+            LiveWithTheSin(stats, dt);
+            if (!hero.Dead) TakeCoins(dt);
         }
 
         /// <summary>A key pressed a moment too early, while still dashing, is not lost. It works as soon as the dash ends.</summary>
@@ -104,37 +119,6 @@ namespace Suret.Core
             hero.Y += hero.VelocityY * way;
         }
 
-        /// <summary>The knight's skill. Half of his watch goes with him, which is the only way to leave the post without losing it all.</summary>
-        private void Charge(FightInput input, Stats stats)
-        {
-            var hero = Hero;
-            var mods = _loadout.Mods;
-            var length = Geometry.Length(hero.LastX, hero.LastY);
-            if (length == 0) length = 1;
-            var x = input.Aim is double a ? Math.Cos(a) : hero.LastX / length;
-            var y = input.Aim is double b ? Math.Sin(b) : hero.LastY / length;
-            var watch = hero.Vigil;
-            hero.SkillIn = (mods.Has("charge") ? Math.Max(0, hero.SkillIn) : 0) + stats.SkillCooldown;
-            var fromX = hero.X;
-            var fromY = hero.Y;
-            var skill = 1 + mods["skillDmg"];
-            if (mods.Has("twin")) _later.Add(new Later { TimeLeft = 1, Kind = LaterKind.Twin, Damage = 40 * skill * (1 + mods["dmg"]) });
-            PullTheCrowd();
-            hero.Vigil = watch * .5;
-            hero.HasPost = false;
-            hero.CarriesPost = true;
-            StartDash(new Dash
-            {
-                TimeLeft = ChargeLasts,
-                SpeedX = x * ChargeSpeed,
-                SpeedY = y * ChargeSpeed,
-                Damage = ChargeDamage * skill * (1 + 1.2 * watch) * (1 + mods["dmg"]),
-            });
-            LeaveBehind(fromX, fromY, stats);
-            if (_loadout.Walks(Road.Caster, 6))
-                _later.Add(new Later { TimeLeft = .12, Kind = LaterKind.Blast, X = hero.X, Y = hero.Y, Radius = 80 * stats.Area, Damage = (16 + 8 * Round) * skill, Blow = "spell:dark" });
-        }
-
         private void StepAside(double x, double y)
         {
             var hero = Hero;
@@ -146,14 +130,16 @@ namespace Suret.Core
                 length = Geometry.Length(x, y);
                 if (length == 0) length = 1;
             }
-            hero.StepIn = StepRests;
+            var step = _loadout.Hero.Step;
+            hero.StepIn = step.Rests;
             StartDash(new Dash
             {
                 IsStep = true,
-                TimeLeft = StepLasts,
-                SpeedX = x / length * StepLength / StepLasts,
-                SpeedY = y / length * StepLength / StepLasts,
-                Damage = 2 + Round,
+                TimeLeft = step.Lasts,
+                SpeedX = x / length * step.Length / step.Lasts,
+                SpeedY = y / length * step.Length / step.Lasts,
+                Damage = step.Push > 0 ? 2 + Round : 0,
+                Push = step.Push,
             });
         }
 
@@ -171,10 +157,12 @@ namespace Suret.Core
             hero.Y += dash.SpeedY * dt;
             foreach (var foe in _foes)
             {
+                if (dash.Damage == 0) break;   // it goes past them
                 if (foe.DashThatHit == _dashes || AwayFromHero(foe.X, foe.Y) >= foe.Radius + 15) continue;
                 foe.DashThatHit = _dashes;
+                if (dash.Cuts) Bleed(foe, dash.Damage * .06);
                 if (!dash.IsStep && _loadout.Mods.Has("dashStun")) Stun(foe, _loadout.Mods["dashStun"]);
-                HitFoe(foe, dash.Damage, 170, Math.Atan2(foe.Y - hero.Y, foe.X - hero.X));
+                HitFoe(foe, dash.Damage, 170 * dash.Push, Math.Atan2(foe.Y - hero.Y, foe.X - hero.X));
             }
             dash.TimeLeft -= dt;
             if (dash.TimeLeft > 0) return;
@@ -220,8 +208,12 @@ namespace Suret.Core
         private void Heal(double amount)
         {
             if (Hero.Dead) return;
-            var healed = Math.Min(Stats.MaxHpOf(_loadout) - Hero.Hp, amount * Healing);
+            amount *= Healing;
+            var whole = Stats.MaxHpOf(_loadout);
+            var healed = Math.Min(whole - Hero.Hp, amount);
             if (healed > 0) Hero.Hp += healed;
+            // "What heals you too much becomes a shield."
+            if (amount > healed && _loadout.Mods.Has("overheal")) Hero.Shell = Math.Min(whole * .35, Hero.Shell + (amount - Math.Max(0, healed)) * .6);
         }
 
         /// <summary>The ward: four seconds without a scratch, and the shield of light grows back.</summary>
@@ -247,8 +239,14 @@ namespace Suret.Core
         {
             var hero = Hero;
             var mods = _loadout.Mods;
+            if (_loadout.HeroId == "paladin" && !hero.Dead && hero.Dash == null) Judge(by ?? (Boss != null && Boss.Alive ? Boss : null));
             if (by != null && by.WetFor > 0) damage *= 1 - by.WetPower;
             if (hero.SafeFor > 0 || hero.Dash != null || hero.Dead) return;
+            if (hero.Act == Act.Parry)
+            {
+                Parry();
+                return;
+            }
             if (hero.Act == Act.Wall)
             {
                 damage *= .3;
@@ -258,11 +256,12 @@ namespace Suret.Core
                     Numb(by, .6);
                 }
             }
+            if (SlipsAway()) return;
             if (by != null && _loadout.Walks(Road.Tank, 6)) HitFoe(by, 10 + 6 * Round);
             if (by != null && mods.Has("thorn")) HitFoe(by, mods["thorn"]);
 
             hero.SafeFor = SafeAfterHit;
-            if (hero.BlockIn <= 0)
+            if (_loadout.HeroId == "knight" && hero.BlockIn <= 0)
             {
                 hero.BlockIn = BlockRests - mods["block"];
                 Say(HappeningKind.Blocked, hero.X, hero.Y);
@@ -284,20 +283,30 @@ namespace Suret.Core
         {
             var hero = Hero;
             if (hero.Dead) return;
-            var armor = Math.Max(-5, _loadout.Mods["armor"] + _loadout.Hero.Armor + 9 * hero.Vigil);
+            var armor = hero.WildFor > 0 ? 0 : Math.Max(-5, _loadout.Mods["armor"] + _loadout.Hero.Armor + 9 * Burden + 9 * hero.Vigil);
             var taken = damage * 12 / (12 + armor) * (_loadout.Walks(Road.Tank, 6) ? .85 : 1);
             if (_loadout.Mods.Has("lastStand") && hero.Hp < Stats.MaxHpOf(_loadout) * .35) taken *= .6;
             hero.UnhurtFor = 0;
+            if (hero.WildFor > 0) taken *= 1.1;
             if (hero.Shell > 0)
             {
                 var stopped = Math.Min(hero.Shell, taken);
                 hero.Shell -= stopped;
                 taken -= stopped;
             }
+            if (taken > 0) taken = FeelTheBlow(taken);
             hero.Hp -= taken;
             hero.HurtFor = .2;
             Say(HappeningKind.HeroHurt, hero.X, hero.Y, taken);
-            if (hero.Hp > 0 || ComesBack()) return;
+            Fall();
+        }
+
+        private void Fall()
+        {
+            var hero = Hero;
+            if (hero.Dead || hero.Hp > 0) return;
+            hero.Debt = 0;
+            if (ComesBack()) return;
             hero.Hp = 0;
             hero.Dead = true;
             Say(HappeningKind.HeroDied, hero.X, hero.Y);

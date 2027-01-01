@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace Suret.Core
@@ -10,7 +11,11 @@ namespace Suret.Core
         public double Y;
         /// <summary>Where the mouse points, in radians. Null: the hero turns to the nearest foe by himself, and hits a little softer.</summary>
         public double? Aim;
+        /// <summary>How far away it points. Only matters for what falls on a spot.</summary>
+        public double? AimAt;
         public bool Skill;
+        /// <summary>The button of the skill is still down. Only the mage cares.</summary>
+        public bool Hold;
         /// <summary>The second skill, for those who chose a road in the tree.</summary>
         public bool Second;
         public bool Dash;
@@ -24,6 +29,10 @@ namespace Suret.Core
         public double SpeedX;
         public double SpeedY;
         public double Damage;
+        /// <summary>How hard it throws those in the way, compared to the charge of the knight.</summary>
+        public double Push = 1;
+        /// <summary>A blade goes ahead: whoever is hit bleeds.</summary>
+        public bool Cuts;
     }
 
     public sealed class HeroBody
@@ -65,6 +74,52 @@ namespace Suret.Core
         public bool HasPost;
         public double PostX, PostY;
 
+        // The sins of the others. Each is a power that pulls its hero into danger.
+        /// <summary>Mage: how big the spell in his hand is. 1 is full, and soon after it bursts.</summary>
+        public double Brew;
+        /// <summary>Ranger: 0 to 1. Grows with every hit on the same prey.</summary>
+        public double Focus;
+        public FoeBody? Prey;
+        /// <summary>Dwarf: gold picked up this round.</summary>
+        public double Pack;
+        /// <summary>Samurai: 0 to 1. Fills while nobody hits him.</summary>
+        public double Sheath;
+        /// <summary>Assassin: deaths in a row, and how long the chain still waits for the next.</summary>
+        public int Chain;
+        public double ChainFor;
+        /// <summary>Battlemage: each hand fills the other. When both are past 0.6 they join.</summary>
+        public double Steel, Rune;
+        public double FlowFor;
+        /// <summary>Warlock: harm not paid yet, the most it was, and how long the pact holds.</summary>
+        public double Debt, Owed;
+        public double PactFor;
+        internal double? GhostsIn;
+        /// <summary>Barbarian: 0 to 100, then a frenzy.</summary>
+        public double Fury;
+        public double WildFor;
+        internal double ColdFor;
+        /// <summary>Paladin: marked foes that still stand.</summary>
+        public int Guilty;
+        /// <summary>Priest: 0 to 6, for the whole climb.</summary>
+        public int Faith;
+        /// <summary>Druid: what he sowed, and the petals that turn around him.</summary>
+        public readonly List<Bud> Buds = new List<Bud>();
+        internal double SowIn = 3;
+        public int Petals;
+        public double PetalsFor;
+        internal double PetalTick, PetalPower;
+        /// <summary>Hidden in smoke. Most blows miss him.</summary>
+        public double SmokeFor;
+        /// <summary>A samurai who slipped away: his next blow is the answer.</summary>
+        public bool Riposte;
+        /// <summary>The last blow was struck with the blade and not with the spell. Only for weapons with two ways.</summary>
+        public bool? Close;
+        internal double ActAngle;
+        internal double Brewed;
+        internal double BeatsLeft = 4.5, BeatAt;
+        internal double SkillSaved;
+        internal double DripIn, PulseIn;
+
         internal double LastX = 1, LastY;
         internal double SkillAsked, DashAsked;
         internal double StillFor, WalkingFor;
@@ -99,6 +154,10 @@ namespace Suret.Core
             AttackIn = .3;
             Dead = false;
             Shell = 0;
+            Brew = Focus = Pack = Sheath = Steel = Rune = Debt = Owed = Fury = WildFor = ColdFor = ChainFor = SmokeFor = BeatAt = 0;
+            Chain = Guilty = 0;
+            Prey = null;
+            Buds.Clear();
         }
     }
 
@@ -110,6 +169,7 @@ namespace Suret.Core
             h.X, h.Y, h.Hp, h.Shell, h.AimAngle, h.Face, h.AttackIn, h.SkillIn, h.StepIn, h.BlockIn, h.SafeFor, h.HurtFor, h.Casts, h.Vigil,
             h.LastX, h.LastY, h.SkillAsked, h.DashAsked, h.StillFor, h.WalkingFor, h.Slashes, h.VelocityX, h.VelocityY, h.KillRushFor, h.KillRush,
             h.UnhurtFor, h.SwallowIn, h.Spin, h.BellIn, h.StingIn, h.ScorchIn, h.QuakeAgainAt, h.Purse, h.SecondIn, h.FrenzyFor, h.CameBack ? 1 : 0,
+            h.FlowFor, h.PactFor, h.GhostsIn ?? -1, h.Faith, h.SowIn, h.Petals, h.PetalsFor, h.PetalTick, h.PetalPower, h.Riposte ? 1 : 0, h.BeatsLeft, h.SkillSaved, h.DripIn, h.PulseIn,
         };
 
         public static void Read(this HeroBody h, IReadOnlyList<double> v)
@@ -122,6 +182,12 @@ namespace Suret.Core
             h.VelocityX = Next(); h.VelocityY = Next(); h.KillRushFor = Next(); h.KillRush = (int)Next();
             h.UnhurtFor = Next(); h.SwallowIn = Next(); h.Spin = Next(); h.BellIn = Next(); h.StingIn = Next(); h.ScorchIn = Next(); h.QuakeAgainAt = Next();
             h.Purse = Next(); h.SecondIn = Next(); h.FrenzyFor = Next(); h.CameBack = Next() > 0;
+            if (i >= v.Count) return;   // a climb from before the other heroes came
+            h.FlowFor = Next(); h.PactFor = Next();
+            var ghosts = Next();
+            h.GhostsIn = ghosts < 0 ? (double?)null : ghosts;
+            h.Faith = (int)Next(); h.SowIn = Next(); h.Petals = (int)Next(); h.PetalsFor = Next(); h.PetalTick = Next(); h.PetalPower = Next();
+            h.Riposte = Next() > 0; h.BeatsLeft = Next(); h.SkillSaved = Next(); h.DripIn = Next(); h.PulseIn = Next();
         }
     }
 
@@ -196,6 +262,10 @@ namespace Suret.Core
         public double VenomFor;
         public double WetFor;
         public double GlowFor;
+        /// <summary>It touched the paladin. He hits it harder now.</summary>
+        public bool Judged;
+        /// <summary>Marked: takes a fifth more.</summary>
+        public double MarkFor;
         internal double BurnDamage, BurnTick;
         internal double BleedDamage, BleedLeft, SoreTick;
         internal double VenomPower, WetPower, GlowPower;
@@ -280,6 +350,27 @@ namespace Suret.Core
         public double TimeLeft;
     }
 
+    /// <summary>A wave goes through foes, an arrow too but harder from afar, a ball bursts, an axe comes back.</summary>
+    public enum ShotKind { Wave, Arrow, Ball, Axe }
+
+    /// <summary>A bud of the druid. Ripe after seven seconds, rotten after eleven.</summary>
+    public sealed class Bud
+    {
+        public const double Ripens = 7, Turns = 9.3, Rots = 11;
+        public double X, Y, Age;
+        public double Ripeness => Math.Min(1, Age / Ripens);
+        internal bool Gone;
+    }
+
+    /// <summary>A soul that asks the priest for help.</summary>
+    public sealed class Plea
+    {
+        public const double Takes = 1.2;
+        public double X, Y, TimeLeft, Lasts;
+        /// <summary>Seconds he stood beside it.</summary>
+        public double Heard;
+    }
+
     /// <summary>Something thrown. By the hero: goes through foes. By a foe: stops at the hero.</summary>
     public sealed class Shot
     {
@@ -289,7 +380,20 @@ namespace Suret.Core
         public double Damage;
         /// <summary>A piece of a ring of sound, from the Bell.</summary>
         public bool IsSound;
-        internal int FoesLeft;
+        public ShotKind Kind;
+        /// <summary>The way of its blow. Null: the way of the weapon.</summary>
+        public string? Blow;
+        /// <summary>How wide a ball bursts, how big a spinning axe is.</summary>
+        public double Radius;
+        /// <summary>An axe on its way back to the hand.</summary>
+        public bool Returns;
+        /// <summary>A hungry skull of the warlock. It turns after its prey.</summary>
+        public bool IsSkull;
+        internal FoeBody? Hunts;
+        internal double TurnsIn;
+        internal bool Slows, Loose;
+        internal double FromX, FromY;
+        internal double FoesLeft;
         internal readonly List<FoeBody> Seen = new List<FoeBody>();
     }
 
@@ -321,7 +425,7 @@ namespace Suret.Core
         public bool Heavy;
     }
 
-    public enum PatchKind { Web, Fire }
+    public enum PatchKind { Web, Fire, Spores }
 
     /// <summary>Something that lies on the ground for a while: a web slows the hero, a fire burns him.</summary>
     public sealed class Patch
@@ -330,13 +434,22 @@ namespace Suret.Core
         public double X, Y, Radius, TimeLeft;
     }
 
-    public enum ZoneKind { Fire, Pillar }
+    public enum ZoneKind
+    {
+        // These hurt whoever stands in them.
+        Fire, Poison, Holy, Frost, FelFire, Toxin,
+        // These do something else.
+        Pillar, Smoke, Mud, Decoy, Keg, Trap, Omen,
+    }
 
     /// <summary>Something the hero left on the ground that goes on fighting for him.</summary>
     public sealed class Zone
     {
         public ZoneKind Kind;
         public double X, Y, Radius, TimeLeft, Damage;
+        public double Lasts;
+        /// <summary>From a skill and not from a weapon. It carries no elements.</summary>
+        internal bool Big;
         internal double ActsIn;
     }
 
@@ -359,11 +472,6 @@ namespace Suret.Core
         internal FoeBody? By;
     }
 
-    public sealed class Mud
-    {
-        public double X, Y, Radius, TimeLeft;
-    }
-
     /// <summary>A ball or a skull that circles the hero.</summary>
     public struct Orb
     {
@@ -379,6 +487,7 @@ namespace Suret.Core
         AttackPlanned, ChestAppeared, ChestGold, ChestHealing, ChestLightning, CoinTaken,
         Blast, Bolt, LineFired, RockLanded, Healed, Fed, Enraged, StoneLit, GoalDone, FireWentOut,
         SecondUsed, LineThrown, CameBack,
+        SkillUsed, Dodged, SinFull, SinLost, SinSpent, Joined, PreyChosen, Judged, Verdict, PleaHeard, PleaLost, PleaCame, Bloomed, Cut, Vanished, Howl, LandsHere,
         BossCalled, BossEnraged, WeakSpotOpen, WallHit, BellRang, OathBroken, CircleCloses, HealedFoes,
     }
 

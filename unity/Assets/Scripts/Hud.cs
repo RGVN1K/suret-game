@@ -39,15 +39,16 @@ namespace Suret.Game
             Ui.Clear(_page);
             var climb = fight.Climb;
             var hero = climb.Loadout;
-            _ui.Picture(_ui.Framed(_page, 76, 14, 52, 58, Ui.Edge, Ui.Panel).transform, 0, 0, 48, 54, "face_knight");
+            _ui.Picture(_ui.Framed(_page, 76, 14, 52, 58, Ui.Edge, Ui.Panel).transform, 0, 0, 48, 54, "Faces/" + hero.HeroId);
             _where = _ui.Body(_page, 136, 10, 400, 20, 15, Ui.Dim, hero.Hero.Name.En + " · " + PlaceName(climb) + " " + climb.Round + "/10");
             var health = _ui.Framed(_page, 136, 32, BarWidth + 4, 19, Ui.Edge, new Color32(40, 16, 18, 255));
             _healthBar = _ui.Box(health.transform, 0, 0, BarWidth, 15, new Color32(222, 72, 72, 255)).rectTransform;
             _shellBar = _ui.Box(health.transform, 0, 0, 0, 4, new Color32(170, 225, 255, 255)).rectTransform;
             _health = _ui.Bold(health.transform, 0, -1, BarWidth, 16, 13, Color.white, "", TextAnchor.MiddleCenter);
             var watch = _ui.Framed(_page, 136, 54, BarWidth + 4, 17, Ui.Edge, new Color32(18, 22, 34, 255));
-            _watchBar = _ui.Box(watch.transform, 0, 0, 0, 13, new Color32(110, 168, 250, 255)).rectTransform;
-            _watchText = _ui.Bold(watch.transform, 0, -1, BarWidth, 14, 12, Color.white, "Watch", TextAnchor.MiddleCenter);
+            _watchBar = _ui.Box(watch.transform, 0, 0, 0, 13, SinView.ColorOf(hero.HeroId)).rectTransform;
+            _watchText = _ui.Bold(watch.transform, 0, -1, BarWidth, 14, 12, Color.white, "", TextAnchor.MiddleCenter);
+            _watchText.gameObject.AddComponent<Outline>().effectColor = new Color(0, 0, 0, .8f);   // some bars are as light as the words
 
             _time = _ui.Title(_page, 540, 6, 200, 60, 52, Ui.Paper, "", TextAnchor.UpperCenter);
             _gold = _ui.Bold(_page, 860, 14, 344, 22, 16, Ui.Gold, "", TextAnchor.UpperRight);
@@ -61,8 +62,8 @@ namespace Suret.Game
                 edge.effectDistance = new Vector2(1.5f, -1.5f);
             }
 
-            _step = NewButton(76, 176, "boots", "Step (Space)");
-            _charge = NewButton(260, 196, "w_" + hero.WeaponId, "Charge (left click)");
+            _step = NewButton(76, 176, "boots", hero.Hero.Step.Name.En + " (Space)");
+            _charge = NewButton(260, 196, "w_" + hero.WeaponId, hero.Hero.Skill.Name.En + " (left click)");
             var road = hero.Path;
             _second = road == null ? null : NewButton(464, 236, "c_neck4", climb.Rules.Paths[hero.HeroId][road.Value].Second.Name.En + " (right click)");
             _ui.Body(_page, road == null ? 470 : 712, 668, 120, 24, 15, Ui.Dim, "Pause (P)");
@@ -108,6 +109,9 @@ namespace Suret.Game
             _ui.Picture(box.transform, 4, 4, 32, 32, "Icons/" + icon);
             var cover = _ui.Box(box.transform, 0, 0, 0, 40, new Color(0, 0, 0, .6f)).rectTransform;
             var name = _ui.Bold(box.transform, 42, 0, width - 48, 38, 15, Ui.Paper, label, TextAnchor.MiddleLeft);
+            name.resizeTextForBestFit = true;   // "Oath of protection (right click)" is a long name
+            name.resizeTextMinSize = 9;
+            name.resizeTextMaxSize = 15;
             return new PowerButton { Cover = cover, Name = name, Label = label };
         }
 
@@ -128,8 +132,9 @@ namespace Suret.Game
             _healthBar.sizeDelta = new Vector2(BarWidth * Mathf.Clamp01((float)hero.Hp / whole), 15);
             _shellBar.sizeDelta = new Vector2(BarWidth * Mathf.Clamp01((float)hero.Shell / whole), 4);
             _health.text = Mathf.CeilToInt((float)hero.Hp) + " / " + Mathf.RoundToInt(whole);
-            _watchBar.sizeDelta = new Vector2(BarWidth * (float)hero.Vigil, 13);
-            _watchText.text = !hero.HasPost ? "No watch" : hero.Vigil >= 1 ? "Watch full" : "Watch";
+            _watchBar.sizeDelta = new Vector2(BarWidth * (float)fight.SinNow, 13);
+            _watchText.text = SinView.Say(fight, out var hot);
+            _watchText.color = hot && Mathf.Sin(time * 12) > 0 ? Ui.Gold : Color.white;
             _time.text = Mathf.Max(0, Mathf.CeilToInt((float)(fight.Length - fight.Time))).ToString();
             _gold.text = Mathf.FloorToInt((float)fight.Climb.Gold) + " gold   " + fight.Climb.Kills + " kills";
             _goal.text = GoalText(fight);
@@ -140,7 +145,7 @@ namespace Suret.Game
                 _bossName.enabled = stands;
                 if (stands) _bossBar.sizeDelta = new Vector2(BossBarWidth * (float)(fight.Boss.Hp / fight.Boss.MaxHp), 10);
             }
-            Fill(_step, hero.StepIn, 3.2, 172);
+            Fill(_step, hero.StepIn, fight.Climb.Loadout.Hero.Step.Rests, 172);
             Fill(_charge, hero.SkillIn, fight.Now.SkillCooldown, 192);
             if (_second != null) Fill(_second, hero.SecondIn, fight.SecondRests ?? 1, 232);
             Fade(_tip, TipShows - (float)fight.Time);

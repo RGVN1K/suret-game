@@ -15,6 +15,7 @@ namespace Suret.Tests
         private readonly Rules _rules = Golden.ReadRules();
 
         // sin and cos may differ in the last digit between JavaScript, .NET and Mono, and a climb adds up 10000 steps of that.
+        private const double HeroTolerance = 1e-3;
         private const double Tolerance = 1e-6;
         // At the gate 90 seconds pass in one fight, with a crowd that pushes each other all the time.
         private const double LongFightTolerance = 1e-4;
@@ -104,6 +105,42 @@ namespace Suret.Tests
             }
         }
 
+        [Test]
+        public void Every_hero_fights_as_in_the_web_game()
+        {
+            var wrong = new System.Collections.Generic.List<string>();
+            var cases = Golden.Read<HeroCase>("heroes.json");
+            foreach (var expected in cases)
+            {
+                var saves = new Saves();
+                saves.Of(expected.Hero).Ranks = expected.Tree;
+                var hero = saves.Equip(_rules, expected.Hero);
+                hero.WeaponId = expected.Weapon;
+                hero.WeaponRarity = expected.Rarity;
+                hero.Blessings.Add("hp", expected.Health);
+                foreach (var worn in expected.Gear) hero.Gear.Add(worn.Slot, new GearPiece(worn.Id, worn.Rarity, worn.Element));
+                hero.Rebuild();
+                var climb = new Climb(_rules, hero, expected.Seed, Array.Empty<int>(), "troll", "bell");
+                if (expected.Place != null) climb.Climbs(new RoadChoice { Place = expected.Place, Variant = 0 }, expected.Start);
+                try { Fight(climb, expected.Round, expected.Hero + " " + expected.Seed + " (" + expected.Way + ", " + expected.Weapon + ", road " + hero.Path + "): ", HeroTolerance); }
+                catch (AssertionException first) { wrong.Add(first.Message.Trim()); }
+            }
+            Assert.That(wrong, Is.Empty, wrong.Count + " of " + cases.Count + " rounds went another way");
+        }
+
+        [Test]
+        public void Nothing_of_a_hero_is_lost_when_a_climb_is_left()
+        {
+            foreach (var id in _rules.Heroes.Keys)
+            {
+                var climb = new Climb(_rules, new Loadout(_rules, id), 11);
+                var fight = climb.StartFight();
+                for (var i = 0; i < 1500 && fight.Phase == FightPhase.Fighting; i++) fight.Step(new FightInput { X = Math.Sin(i * .02), Y = Math.Cos(i * .03), Skill = i % 90 == 0, Hold = i % 90 < 40, Dash = i % 130 == 0 });
+                var body = climb.Write().Body;
+                Assert.That(LeaveAndComeBack(climb).Write().Body, Is.EqualTo(body), id);
+            }
+        }
+
         private void Replay(ClimbCase expected)
         {
             var knight = new Loadout(_rules, "knight") { WeaponId = expected.Weapon };
@@ -146,7 +183,7 @@ namespace Suret.Tests
             {
                 var hands = round.Inputs[step / ClimbRound.StepsPerInput];
                 var pressed = step % ClimbRound.StepsPerInput == 0;   // buttons are pressed once, walking goes on
-                fight.Step(new FightInput { X = hands[0]!.Value, Y = hands[1]!.Value, Aim = hands[2], Skill = pressed && hands[3] == 1, Second = pressed && hands.Count > 5 && hands[5] == 1, Dash = pressed && hands[4] == 1 });
+                fight.Step(new FightInput { X = hands[0]!.Value, Y = hands[1]!.Value, Aim = hands[2], Skill = pressed && hands[3] == 1, Second = pressed && hands.Count > 5 && hands[5] == 1, Dash = pressed && hands[4] == 1, Hold = hands.Count > 6 && hands[6] == 1, AimAt = hands.Count > 7 ? hands[7] : null });
                 if (frames.TryGetValue(step + 1, out var frame)) CompareFight(frame, fight, name + "step " + frame.Step + " ", tolerance);
             }
         }
@@ -175,7 +212,7 @@ namespace Suret.Tests
             Same(expected.X, hero.X, when + "x", tolerance);
             Same(expected.Y, hero.Y, when + "y", tolerance);
             Same(expected.Hp, hero.Hp, when + "health", tolerance);
-            Same(expected.Vigil, hero.Vigil, when + "watch", tolerance);
+            Same(expected.Sin, fight.SinNow, when + "sin", tolerance);
             Same(expected.Shell, hero.Shell, when + "shell", tolerance);
             Same(expected.FoeX, fight.Foes.Sum(f => f.X), when + "where the foes are", tolerance);
             Same(expected.FoeHp, fight.Foes.Sum(f => f.Hp), when + "health of the foes", tolerance);

@@ -33,11 +33,16 @@ namespace Suret.Game
         private Sprite _ring, _disc, _box;
         private Font _font;
         private float _shake;
+        private Color _sin, _step;
+        private string _hero;
 
         public float Shake => _shake;
 
-        public void Show()
+        public void Show(Loadout loadout)
         {
+            _hero = loadout.HeroId;
+            _sin = SinView.ColorOf(_hero);
+            ColorUtility.TryParseHtmlString(loadout.Hero.Step.Color, out _step);
             _font = Resources.Load<Font>("Art/Jersey20");
             _ring = Shapes.Ring(40, 3);
             _disc = Shapes.Disc(40);
@@ -65,7 +70,7 @@ namespace Suret.Game
                 case HappeningKind.HeroDied: ShakeFor(.5f); break;
                 case HappeningKind.WatchFull: Burst(_ring, what.X, what.Y, blue, .45f, .3f, 1.3f, time); break;
                 case HappeningKind.WatchLost: Burst(_ring, what.X, what.Y, blue, .4f, 1.2f, .3f, time); break;
-                case HappeningKind.DashStarted: Burst(_disc, what.X, what.Y + 12, new Color(.8f, .75f, .65f, .35f), .3f, .1f, .35f, time); break;
+                case HappeningKind.DashStarted: Burst(_disc, what.X, what.Y + 12, new Color(_step.r, _step.g, _step.b, .4f), .3f, .1f, .35f, time); break;
                 case HappeningKind.ChestGold: Burst(_ring, what.X, what.Y, gold, .4f, .2f, .9f, time); break;
                 case HappeningKind.ChestHealing: Burst(_ring, what.X, what.Y, green, .5f, .2f, 1.2f, time); break;
                 case HappeningKind.ChestLightning:
@@ -96,9 +101,11 @@ namespace Suret.Game
                     var hand = new Vector2((float)what.X, (float)what.Y);
                     var way = new Vector2(Mathf.Cos((float)what.Angle), Mathf.Sin((float)what.Angle)) * (float)what.Value;
                     var beam = ColorOf(what.Blow);
-                    Strip(hand, hand + way, new Color(beam.r, beam.g, beam.b, .4f), time, 20, .3f);
-                    Strip(hand, hand + way, Color.Lerp(beam, Color.white, .6f), time, 7, .26f);
-                    ShakeFor(.12f);
+                    var thick = (float)what.HalfArc * 2;
+                    var weapon = what.Plan == "beam";   // a staff that shines does it every second: it must not shake the picture
+                    Strip(hand, hand + way, new Color(beam.r, beam.g, beam.b, .4f), time, thick, weapon ? .2f : .3f);
+                    Strip(hand, hand + way, Color.Lerp(beam, Color.white, .6f), time, thick * .35f, weapon ? .17f : .26f);
+                    if (!weapon) ShakeFor(.12f);
                     break;
                 case HappeningKind.BellRang:
                     Burst(_ring, what.X, what.Y, new Color32(255, 233, 176, 255), .5f, .4f, 2.75f, time);
@@ -111,6 +118,45 @@ namespace Suret.Game
                 case HappeningKind.CameBack:
                     Burst(_ring, what.X, what.Y, new Color32(168, 230, 255, 255), .7f, .2f, 2.25f, time);
                     ShakeFor(.4f);
+                    break;
+                case HappeningKind.SkillUsed: Burst(_ring, what.X, what.Y, _sin, .4f, .2f, .8f + (float)what.Value, time); break;
+                case HappeningKind.Dodged: Word(what.X, what.Y - 26, "dodged", new Color32(168, 230, 255, 255), time); break;
+                case HappeningKind.SinFull: Burst(_ring, what.X, what.Y, _sin, .45f, .3f, 1.3f, time); break;
+                case HappeningKind.SinLost:
+                    Burst(_ring, what.X, what.Y, red, .45f, 1, .2f, time);
+                    ShakeFor(.15f);
+                    break;
+                case HappeningKind.SinSpent: Burst(_ring, what.X, what.Y, _sin, .4f, 1.2f, .3f, time); break;
+                case HappeningKind.Joined:
+                    Burst(_ring, what.X, what.Y, _sin, .5f, .3f, 2.8f, time);
+                    Burst(_ring, what.X, what.Y, blue, .5f, 2.8f, .3f, time);
+                    ShakeFor(.25f);
+                    break;
+                case HappeningKind.PreyChosen: Burst(_ring, what.X, what.Y, _sin, .3f, 1, .3f, time); break;
+                case HappeningKind.Judged: Burst(_ring, what.X, what.Y - 10, _sin, .35f, .5f, .15f, time); break;
+                case HappeningKind.Verdict:
+                    var struck = new Vector2((float)what.X, (float)what.Y);
+                    Strip(struck + Vector2.down * 120, struck, _sin, time, 9, .35f);
+                    break;
+                case HappeningKind.PleaCame: Burst(_ring, what.X, what.Y, _sin, .5f, 1.4f, .5f, time); break;
+                case HappeningKind.PleaHeard: Burst(_ring, what.X, what.Y, gold, .5f, .3f, 2, time); break;
+                case HappeningKind.PleaLost: Burst(_ring, what.X, what.Y, red, .45f, .6f, .1f, time); break;
+                case HappeningKind.Bloomed: Burst(_ring, what.X, what.Y, new Color32(255, 154, 192, 255), .45f, .2f, .4f + (float)what.Value * .6f, time); break;
+                case HappeningKind.Vanished: Burst(_disc, what.X, what.Y, new Color(_step.r * .6f, _step.g * .6f, _step.b * .6f, .7f), .35f, .35f, .7f, time); break;
+                case HappeningKind.Howl:
+                    Burst(_ring, what.X, what.Y, red, .5f, .2f, (float)what.Value / 40, time);
+                    Burst(_ring, what.X, what.Y, gold, .6f, .1f, (float)what.Value / 46, time);
+                    ShakeFor(.2f);
+                    break;
+                case HappeningKind.Cut:
+                    var blade = new Vector2((float)what.X, (float)what.Y);
+                    var end = blade + new Vector2(Mathf.Cos((float)what.Angle), Mathf.Sin((float)what.Angle)) * (float)what.Value;
+                    Strip(blade, end, new Color32(143, 224, 255, 255), time, 6 + 10 * (float)what.HalfArc, .32f);
+                    Strip(blade, end, Color.white, time, 2 + 3 * (float)what.HalfArc, .28f);
+                    break;
+                case HappeningKind.LandsHere:
+                    var lands = new Vector2((float)what.X, (float)what.Y);
+                    Strip(lands + new Vector2(-9, -64), lands, new Color32(246, 234, 208, 255), time, what.Blow == "stab" ? 6 : 2.5f, .2f);
                     break;
                 case HappeningKind.Fed: Burst(_ring, what.X, what.Y, green, .5f, .1f, .5f, time); break;
                 case HappeningKind.StoneLit: Burst(_ring, what.X, what.Y, new Color32(150, 230, 240, 255), .5f, .2f, 1.75f, time); break;
@@ -233,6 +279,16 @@ namespace Suret.Game
             text.characterSize = what.Critical ? 3.4f : 2.6f;
             var start = Stage.At(what.X, what.Y - what.Foe.Radius - 8);
             _numbers.Add(new Number { Text = text, Start = start, At = time });
+        }
+
+        private void Word(double x, double y, string word, Color color, float time)
+        {
+            var text = _spareNumbers.Count > 0 ? _spareNumbers.Pop() : NewNumber();
+            text.gameObject.SetActive(true);
+            text.text = word;
+            text.color = color;
+            text.characterSize = 2.6f;
+            _numbers.Add(new Number { Text = text, Start = Stage.At(x, y), At = time });
         }
 
         private TextMesh NewNumber()

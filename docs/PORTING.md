@@ -8,7 +8,7 @@ Ranked by what the game needs most. After every step the game can still be playe
 | 2 | The upper half of the mountain: stops 6 to 10, the remaining foes and places, the knight's three keepers on the summit, victory | done |
 | 3 | The knight's gaps: items with a power of their own, worn gear visible on him | done |
 | 4 | Sound and music | done |
-| 5 | The other eleven heroes: weapons, sin, step, skills, three keepers each | next |
+| 5 | The other eleven heroes: weapons, sins, steps, skills and second skills are in. Their own three keepers on the summit, and the drawings of the skills, are still to come | in progress |
 | 6 | The underground and the twelve aspects | |
 | 7 | Sacrifice, story pages, the opening book | |
 | 8 | The Chosen One, the Void, the last scene | |
@@ -17,8 +17,8 @@ Ranked by what the game needs most. After every step the game can still be playe
 
 | Counted | Here | Web version |
 |---|---|---|
-| Heroes | 1 | 12 and the Chosen One |
-| Weapons | 5 | 60 |
+| Heroes | 12 | 12 and the Chosen One |
+| Weapons | 60 | 60 |
 | Bosses | 6 | 57 |
 | Ordinary foes | 13 | about 20 |
 | Places | 8 and six boss rooms | 16 and the boss rooms |

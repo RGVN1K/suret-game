@@ -329,9 +329,9 @@ namespace Suret.Core
             foreach (var patch in _patches) patch.TimeLeft -= dt;
             _patches.RemoveAll(patch => patch.TimeLeft <= 0);
             Hero.StingIn -= dt;
-            if (Hero.StingIn > 0 || Hero.Dash != null || Hero.Dead || !StandsOn(PatchKind.Fire)) return;
+            if (Hero.StingIn > 0 || Hero.Dash != null || Hero.Dead || !StandsOn(PatchKind.Fire) && !StandsOn(PatchKind.Spores)) return;
             Hero.StingIn = .4;
-            TakeDamage(5 + .9 * Round);
+            TakeDamage((5 + .9 * Round) * (StandsOn(PatchKind.Fire) ? 1 : .45));
         }
 
         private bool StandsOn(PatchKind kind) =>

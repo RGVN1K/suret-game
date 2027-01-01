@@ -11,41 +11,9 @@ namespace Suret.Game
     /// </summary>
     public sealed class GroundView : MonoBehaviour
     {
-        /// <summary>As many pictures as a list needs in this frame. Those left over are hidden and kept for later.</summary>
-        private sealed class Pool
-        {
-            private readonly List<SpriteRenderer> _all = new List<SpriteRenderer>();
-            private readonly Transform _parent;
-            private readonly Sprite _sprite;
-            private readonly int _order;
-            private int _used;
-
-            public Pool(Transform parent, Sprite sprite, int order)
-            {
-                _parent = parent;
-                _sprite = sprite;
-                _order = order;
-            }
-
-            public void Begin() => _used = 0;
-
-            public SpriteRenderer Next()
-            {
-                if (_used == _all.Count) _all.Add(Stage.NewSprite("Thing", _parent, _order, _sprite));
-                var next = _all[_used++];
-                next.enabled = true;
-                return next;
-            }
-
-            public void End()
-            {
-                for (var i = _used; i < _all.Count; i++) _all[i].enabled = false;
-            }
-        }
-
         private readonly List<Pool> _pools = new List<Pool>();
         private readonly List<(RuneStone Stone, SpriteRenderer Picture, SpriteRenderer Ring)> _stones = new List<(RuneStone, SpriteRenderer, SpriteRenderer)>();
-        private Pool _coins, _marks, _strips, _rocks, _mud, _balls, _skulls, _shots, _links, _boxes, _webs, _flames, _lava, _stonePool, _pillars, _rings, _bells;
+        private Pool _coins, _marks, _strips, _rocks, _balls, _skulls, _shots, _links, _webs, _flames, _lava, _stonePool, _rings, _bells;
         private ClosingCircle _closing;
         private SpriteRenderer _chest, _chestLid, _fire, _fireGlow, _fireBack, _fireBar;
         private Sprite _litStone, _deadStone;
@@ -56,11 +24,9 @@ namespace Suret.Game
             _marks = NewPool(Shapes.Ring(9, 2, .6f), Stage.OnGround + 1);
             _strips = NewPool(Shapes.Box(), Stage.OnGround + 2);
             _rocks = NewPool(Shapes.Disc(25, .85f), Stage.OnGround + 2);
-            _mud = NewPool(Shapes.Disc(46, .8f), Stage.OnGround);
             _lava = NewPool(Shapes.Disc(30, .8f), Stage.OnGround - 1);
             _webs = NewPool(Shapes.Web(60), Stage.OnGround);
             _flames = NewPool(Shapes.Disc(6), Stage.OnGround + 1);
-            _pillars = NewPool(FoesView.PropSprite("stonelit"), 0);
             _stonePool = NewPool(Shapes.Disc(16, .85f), Stage.OnGround + 3);
             _balls = NewPool(Shapes.Disc(12), Stage.Overlay - 1);
             _skulls = NewPool(Shapes.Skull(), Stage.Overlay - 1);
@@ -69,7 +35,6 @@ namespace Suret.Game
             _closing = ClosingCircle.In(transform);
             _shots = NewPool(Shapes.Disc(4), Stage.Overlay - 1);
             _links = NewPool(Shapes.Box(), Stage.Overlay - 2);
-            _boxes = NewPool(Shapes.Box(), Stage.Overlay - 1);
 
             var box = Shapes.Box();
             _chest = Stage.NewSprite("Chest", transform, 0, box);
@@ -123,7 +88,6 @@ namespace Suret.Game
             foreach (var pool in _pools) pool.Begin();
             foreach (var coin in fight.Coins) Put(_coins, coin.X, coin.Y, new Color32(255, 210, 94, 255), coin.Value > 1 ? 1.4f : 1);
             foreach (var arrival in fight.Arrivals) Put(_marks, arrival.X, arrival.Y + 5, new Color(1, .35f, .28f, .55f + .35f * Mathf.Sin(time * 16)), 1);
-            foreach (var mud in fight.Muds) Put(_mud, mud.X, mud.Y, new Color(.36f, .27f, .18f, .6f * Mathf.Min(1, (float)mud.TimeLeft)), 1);
             DrawTornGround(fight, time);
             foreach (var line in fight.Lines) DrawLine(line);
             foreach (var rock in fight.Rocks)
@@ -148,12 +112,6 @@ namespace Suret.Game
                 Put(_shots, shot.X, shot.Y, new Color32(42, 10, 14, 255), 1.3f);
                 Put(_shots, shot.X, shot.Y, new Color32(255, 208, 192, 255), .7f);
             }
-            foreach (var shot in fight.Shots)
-            {
-                var wave = Put(_boxes, shot.X, shot.Y, new Color(.9f, .95f, 1, .85f), 1);
-                wave.transform.localScale = new Vector3(4, 22, 1);
-                wave.transform.localRotation = Stage.Turn(Math.Atan2(shot.SpeedY, shot.SpeedX));
-            }
             foreach (var pool in _pools) pool.End();
             DrawChest(fight.Chest, time);
             DrawGoal(fight.Goal, time);
@@ -162,7 +120,6 @@ namespace Suret.Game
         /// <summary>What a boss does to the ground: webs, flames, cracks full of fire and stones that were not there before.</summary>
         private void DrawTornGround(Fight fight, float time)
         {
-            DrawZones(fight, time);
             DrawMounds(fight, time);
             DrawKeeper(fight, time);
             foreach (var pool in fight.Arena.Lava)
@@ -179,6 +136,12 @@ namespace Suret.Game
                 if (patch.Kind == PatchKind.Web)
                 {
                     Put(_webs, patch.X, patch.Y, new Color(.93f, .92f, 1, .5f * fades), (float)patch.Radius / 60);
+                    continue;
+                }
+                if (patch.Kind == PatchKind.Spores)   // what a rotten bud leaves in the air
+                {
+                    for (var i = 0; i < 6; i++)
+                        Put(_flames, patch.X + Math.Cos(i * 2.4 + time * .4) * patch.Radius * (.2 + i * .12), patch.Y + Math.Sin(i * 2.4 + time * .4) * patch.Radius * (.15 + i * .1), new Color(.69f, .48f, .75f, .4f * fades), 1.2f);
                     continue;
                 }
                 for (var i = 0; i < 4; i++)
@@ -235,28 +198,6 @@ namespace Suret.Game
                 var on = i / (double)lamps < boss.Oath;
                 var color = near > .7 && Mathf.Sin(time * 22) > 0 ? Color.white : on ? new Color32(255, 90, 106, 255) : (Color)new Color32(138, 58, 74, 255);
                 Put(_strips, boss.PostX + Math.Cos(angle) * reach, boss.PostY + 16 + Math.Sin(angle) * reach * .8, color, on ? 4.5f : 2).transform.localRotation = Quaternion.identity;
-            }
-        }
-
-        /// <summary>What the hero left behind: burning ground and a pillar of runes.</summary>
-        private void DrawZones(Fight fight, float time)
-        {
-            foreach (var zone in fight.Zones)
-            {
-                var fades = Mathf.Clamp01((float)zone.TimeLeft * 2);
-                if (zone.Kind == ZoneKind.Pillar)
-                {
-                    Put(_pillars, zone.X, zone.Y + 4, new Color(1, 1, 1, fades), .8f).sortingOrder = Stage.Depth(zone.Y);
-                    continue;
-                }
-                var size = (float)zone.Radius / 30;
-                Put(_lava, zone.X, zone.Y, new Color(1, .47f, .16f, .32f * fades), size);
-                for (var i = 0; i < 7; i++)
-                {
-                    var angle = i * 2.4 + zone.X;
-                    var away = zone.Radius * (.2 + i * .1);
-                    Put(_strips, zone.X + Math.Cos(angle) * away, zone.Y + Math.Sin(angle) * away * .8 - Mathf.Repeat(time * 9 + i * 3, 7), new Color(1, .71f, .28f, fades), 2).transform.localRotation = Quaternion.identity;
-                }
             }
         }
 

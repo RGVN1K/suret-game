@@ -10,7 +10,6 @@ namespace Suret.Core
         private readonly List<Shot> _foeShots = new List<Shot>();
         private readonly List<WarningLine> _lines = new List<WarningLine>();
         private readonly List<FallingRock> _rocks = new List<FallingRock>();
-        private readonly List<Mud> _mud = new List<Mud>();
         private readonly List<Patch> _patches = new List<Patch>();
         /// <summary>Rocks and houses a boss walked through. They are gone at the end of the step.</summary>
         private readonly HashSet<Solid> _crushed = new HashSet<Solid>();
@@ -19,7 +18,6 @@ namespace Suret.Core
         public IReadOnlyList<Shot> FoeShots => _foeShots;
         public IReadOnlyList<WarningLine> Lines => _lines;
         public IReadOnlyList<FallingRock> Rocks => _rocks;
-        public IReadOnlyList<Mud> Muds => _mud;
         public IReadOnlyList<Patch> Patches => _patches;
 
         private void FireLines(double dt)
@@ -40,16 +38,6 @@ namespace Suret.Core
                 if (ahead > 0 && ahead < line.Length && aside < line.Width / 2 + (line.Width < 16 ? 4 : 0)) HurtHero(line.Damage, null);
             }
             _lines.RemoveAll(line => line.TimeLeft <= 0);
-        }
-
-        private void SpreadMud(double dt)
-        {
-            foreach (var mud in _mud)
-            {
-                mud.TimeLeft -= dt;
-                foreach (var foe in FoesNear(mud.X, mud.Y, mud.Radius)) foe.SlowFor = Math.Max(foe.SlowFor, .2);
-            }
-            _mud.RemoveAll(mud => mud.TimeLeft <= 0);
         }
 
         private void DropRocks(double dt)
@@ -85,16 +73,11 @@ namespace Suret.Core
         {
             foreach (var shot in _shots)
             {
+                if (shot.Hunts != null && shot.Hunts.Alive && !shot.Hunts.IsUnder && shot.TimeLeft < 2) TurnAfter(shot, shot.Hunts, dt);
                 Fly(shot, dt);
-                foreach (var foe in _foes)
-                {
-                    if (!foe.Alive || Geometry.Distance(foe.X, foe.Y, shot.X, shot.Y) > foe.Radius + 4 || shot.Seen.Contains(foe)) continue;
-                    shot.Seen.Add(foe);
-                    HitFoe(foe, shot.Damage, 35, Math.Atan2(shot.SpeedY, shot.SpeedX));
-                    if (--shot.FoesLeft > 0) continue;
-                    shot.TimeLeft = 0;
-                    break;
-                }
+                if (shot.Kind == ShotKind.Axe) SpinOn(shot, dt);
+                else Pierce(shot);
+                if (shot.Kind == ShotKind.Ball && shot.TimeLeft <= 0) Blast(shot.X, shot.Y, shot.Radius, shot.Damage, shot.Blow!, slows: shot.Slows);
             }
             _shots.RemoveAll(shot => shot.TimeLeft <= 0);
 
@@ -106,6 +89,59 @@ namespace Suret.Core
                 shot.TimeLeft = 0;
             }
             _foeShots.RemoveAll(shot => shot.TimeLeft <= 0 || HitsWall(shot) || shot.X <= 0 || shot.X >= Arena.Width || shot.Y <= 0 || shot.Y >= Arena.Height);
+        }
+
+        private void Pierce(Shot shot)
+        {
+            foreach (var foe in _foes)
+            {
+                if (!foe.Alive || Geometry.Distance(foe.X, foe.Y, shot.X, shot.Y) > foe.Radius + 4) continue;
+                if (shot.Kind == ShotKind.Ball)
+                {
+                    shot.TimeLeft = 0;
+                    return;
+                }
+                if (shot.Seen.Contains(foe)) continue;
+                shot.Seen.Add(foe);
+                var far = shot.Kind == ShotKind.Arrow && Geometry.Distance(shot.X, shot.Y, shot.FromX, shot.FromY) > 105;   // an arrow needs way to gain its strength
+                _loose = shot.Loose;
+                HitFoe(foe, shot.Damage * (far ? 1.6 + _loadout.Mods["far"] : 1), 35, Math.Atan2(shot.SpeedY, shot.SpeedX), shot.Blow);
+                _loose = false;
+                if (--shot.FoesLeft > 0) continue;
+                shot.TimeLeft = 0;
+                return;
+            }
+        }
+
+        /// <summary>Out, and back to the hand. Whoever is in the way is cut both times.</summary>
+        private void SpinOn(Shot axe, double dt)
+        {
+            if ((axe.TurnsIn -= dt) <= 0)
+            {
+                if (!axe.Returns)
+                {
+                    axe.Returns = true;
+                    axe.Seen.Clear();
+                }
+                var home = Geometry.Angle(axe.X, axe.Y, Hero.X, Hero.Y);
+                axe.SpeedX = Math.Cos(home) * 270;
+                axe.SpeedY = Math.Sin(home) * 270;
+                if (AwayFromHero(axe.X, axe.Y) < 12) axe.TimeLeft = 0;
+            }
+            foreach (var foe in _foes)
+            {
+                if (!foe.Alive || axe.Seen.Contains(foe) || Geometry.Distance(foe.X, foe.Y, axe.X, axe.Y) >= foe.Radius + axe.Radius) continue;
+                axe.Seen.Add(foe);
+                HitFoe(foe, axe.Damage, 70, Math.Atan2(axe.SpeedY, axe.SpeedX));
+            }
+        }
+
+        private static void TurnAfter(Shot shot, FoeBody prey, double dt)
+        {
+            var angle = Geometry.Angle(shot.X, shot.Y, prey.X, prey.Y);
+            var turn = Math.Min(1, dt * 9);
+            shot.SpeedX += (Math.Cos(angle) * 210 - shot.SpeedX) * turn;
+            shot.SpeedY += (Math.Sin(angle) * 210 - shot.SpeedY) * turn;
         }
 
         private static void Fly(Shot shot, double dt)

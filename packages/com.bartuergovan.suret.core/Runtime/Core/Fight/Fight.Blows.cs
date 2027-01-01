@@ -8,7 +8,7 @@ namespace Suret.Core
     {
         private const double UsualPush = 95;
 
-        private enum LaterKind { SecondCut, Twin, Blast }
+        private enum LaterKind { SecondCut, Twin, Blast, Quake, Spell, Rain, Dive }
 
         /// <summary>Something the hero did that lands a moment later.</summary>
         private sealed class Later
@@ -18,6 +18,10 @@ namespace Suret.Core
             public double X, Y, Radius;
             public double Damage, Area, Angle;
             public string Blow = "";
+            public bool Slows, Glows;
+            public double Numbs;
+            /// <summary>Whom an axe from the sky was thrown at.</summary>
+            public FoeBody? Foe;
         }
 
         private readonly List<Later> _later = new List<Later>();
@@ -56,21 +60,31 @@ namespace Suret.Core
             hero.Casts++;
             if (_loadout.Walks(Road.Fighter, 6) && hero.Casts % 5 == 0) damage *= 2;
 
-            switch (weapon.How)
+            var ice = _loadout.HeroId == "mage" && hero.Casts % (4 - _loadout.Mods["frost"]) == 0;
+            var blow = new Blow { Damage = damage, Area = stats.Area, Angle = angle, Target = target, X = target?.X ?? 0, Y = target?.Y ?? 0, Ice = ice };
+            if (target == null || weapon.How == "pool" && aim != null)   // a spot on the ground
             {
-                case "sweep":
-                    Sweep(damage, stats.Area, angle);
-                    if (weapon.Style == "cut" && ++hero.Slashes % 3 == 0)
-                        _later.Add(new Later { TimeLeft = .13, Kind = LaterKind.SecondCut, Damage = damage * .5, Area = stats.Area, Angle = angle });
-                    SendWave(damage, angle);
-                    break;
-                case "bolt": Bounce(target!, damage, stats.Area); break;
-                case "orbit": break;   // its ball is always out, see TurnOrbs
-                default: throw new InvalidOperationException(weapon.How + " weapons are not ported yet.");
+                var away = Math.Min(weapon.How == "pool" ? _aimAt : double.MaxValue, reach);
+                blow.X = Geometry.Clamp(hero.X + Math.Cos(angle) * away, 8, Arena.Width - 8);
+                blow.Y = Geometry.Clamp(hero.Y + Math.Sin(angle) * away, 8, Arena.Height - 8);
+                blow.Target = null;
             }
-            if (_loadout.Mods.Has("combo") && hero.Casts % 4 == 0) Blast(hero.X, hero.Y, 62 * stats.Area, damage * 1.1, _loadout.Blow, 90);
+            Strike(weapon, blow);
+
+            var mods = _loadout.Mods;
+            if (mods.Has("bloodprice") && hero.Hp > 12) hero.Hp--;
+            if (mods.Has("second") && NearestFoe(hero.X, hero.Y, reach, blow.Target == null ? Nobody : new List<FoeBody> { blow.Target }) is FoeBody other)
+                Strike(weapon, new Blow { Damage = damage * .5, Area = stats.Area, Angle = AngleFromHero(other), Target = other, X = other.X, Y = other.Y });
+            if (mods.Has("combo") && hero.Casts % 4 == 0) Blast(hero.X, hero.Y, 62 * stats.Area, damage * 1.1, _loadout.Blow, 90);
+            if (_loadout.HeroId == "paladin" && hero.Casts % 4 == 0)
+            {
+                Blast(hero.X, hero.Y, 64 * stats.Area, damage * .6 * (1 + mods["smite"]), "spell:light", 50);
+                Heal(2);
+            }
             return true;
         }
+
+        private static readonly List<FoeBody> Nobody = new List<FoeBody>();
 
         /// <param name="besides">These do not count.</param>
         private FoeBody? NearestFoe(double x, double y, double reach, List<FoeBody>? besides)
@@ -101,64 +115,6 @@ namespace Suret.Core
                 best = foe;
             }
             return best;
-        }
-
-        private readonly List<FoeBody> _caught = new List<FoeBody>();
-
-        private void Sweep(double damage, double area, double angle)
-        {
-            var hero = Hero;
-            var weapon = _loadout.Weapon;
-            var wider = _loadout.Mods["arc"] * (weapon.Arc < 60 ? .4 : 1);
-            var half = Math.Min(Math.PI, (weapon.Arc + wider) / 2 * Math.PI / 180);
-            var reach = weapon.Range * area;
-            _happenings.Add(new Happening { Kind = HappeningKind.Swing, X = hero.X, Y = hero.Y, Angle = angle, Value = reach, HalfArc = half });
-
-            // First see who is caught, then hit. A blow that throws one foe must not change who else it reaches.
-            _caught.Clear();
-            foreach (var foe in _foes)
-            {
-                var distance = AwayFromHero(foe.X, foe.Y);
-                if (!foe.Alive || foe.IsUnder || distance >= reach + foe.Radius) continue;
-                var turn = Math.Abs(AngleFromHero(foe) - angle);
-                if (turn > Math.PI) turn = 2 * Math.PI - turn;
-                if (turn <= half + .08 || distance < foe.Radius + 10) _caught.Add(foe);
-            }
-            var push = weapon.Push > 0 ? weapon.Push : UsualPush;
-            foreach (var foe in weapon.Style == "stab" ? Pierced(weapon) : _caught) HitFoe(foe, damage, push, AngleFromHero(foe));
-        }
-
-        /// <summary>A thrust stops in the first foe, or a few further if the weapon is long.</summary>
-        private List<FoeBody> Pierced(WeaponDef weapon)
-        {
-            // "Pierce 1.6" from a rare item means one more foe, not two.
-            var count = (int)(1 + weapon.Pierces + _loadout.Mods["pierce"]);
-            return _caught.OrderBy(foe => AwayFromHero(foe.X, foe.Y)).Take(count).ToList();
-        }
-
-        /// <summary>"Your close swings send a cutting wave forward."</summary>
-        private void SendWave(double damage, double angle)
-        {
-            var strength = _loadout.Mods["slashwave"];
-            if (strength == 0) return;
-            _shots.Add(new Shot { X = Hero.X, Y = Hero.Y, SpeedX = Math.Cos(angle) * 230, SpeedY = Math.Sin(angle) * 230, TimeLeft = .75, Damage = damage * .45 * strength, FoesLeft = 5 });
-        }
-
-        /// <summary>The thrown shield visits one foe after the other.</summary>
-        private void Bounce(FoeBody first, double damage, double area)
-        {
-            var weapon = _loadout.Weapon;
-            var seen = new List<FoeBody>();
-            var fromX = Hero.X;
-            var fromY = Hero.Y;
-            for (var at = first; at != null && seen.Count < weapon.Jumps; at = NearestFoe(at.X, at.Y, 72 * area, seen)!)
-            {
-                seen.Add(at);
-                _happenings.Add(new Happening { Kind = HappeningKind.Bolt, X = fromX, Y = fromY, ToX = at.X, ToY = at.Y });
-                fromX = at.X;
-                fromY = at.Y;
-                HitFoe(at, damage, weapon.Push > 0 ? weapon.Push : 20, AngleFromHero(at), weapon.Metal ? weapon.Style : _loadout.Blow);
-            }
         }
 
         private void TurnOrbs(Stats stats, double dt)
@@ -218,25 +174,50 @@ namespace Suret.Core
                 switch (later.Kind)
                 {
                     case LaterKind.SecondCut when !Hero.Dead:
-                        Sweep(later.Damage, later.Area, later.Angle);
-                        SendWave(later.Damage, later.Angle);
+                        Cut(later.Damage, later.Area, later.Angle);
                         break;
                     case LaterKind.Twin: Blast(Hero.X, Hero.Y, 64, later.Damage, _loadout.Blow, 110, slows: true); break;
-                    case LaterKind.Blast: Blast(later.X, later.Y, later.Radius, later.Damage, later.Blow); break;
+                    case LaterKind.Blast: Blast(later.X, later.Y, later.Radius, later.Damage, later.Blow, slows: later.Slows, numbs: later.Numbs, glows: later.Glows); break;
+                    case LaterKind.Quake: Quake(later.Damage); break;
+                    case LaterKind.Spell: ThrowBall(later.Angle, 170, 1.1, 22, later.Damage, InnateBlow); break;
+                    case LaterKind.Rain:
+                        Say(HappeningKind.LandsHere, later.X, later.Y, 17, 0, "pierce");
+                        foreach (var foe in FoesNear(later.X, later.Y, 17)) HitFoe(foe, later.Damage, 15, 1.4, "pierce");
+                        break;
+                    case LaterKind.Dive when later.Foe!.Alive:
+                        Say(HappeningKind.LandsHere, later.Foe.X, later.Foe.Y, 20, 0, "stab");
+                        HitFoe(later.Foe, later.Damage, 50, 1.2, "stab");
+                        later.Foe.MarkFor = 3;
+                        break;
                 }
             }
             _later.RemoveAll(later => later.TimeLeft <= 0);
         }
 
-        private void Blast(double x, double y, double radius, double damage, string blow, double push = 40, bool slows = false)
+        private void Blast(double x, double y, double radius, double damage, string blow, double push = 40, bool slows = false, double numbs = 0, bool glows = false)
         {
             Say(HappeningKind.Blast, x, y, radius, 0, blow);
             foreach (var foe in _foes)
             {
-                if (Geometry.Distance(foe.X, foe.Y, x, y) >= radius + foe.Radius) continue;
+                if (!(Geometry.Distance(foe.X, foe.Y, x, y) < radius + foe.Radius)) continue;   // a ball without a size reaches nobody
                 HitFoe(foe, damage, push, Geometry.Angle(x, y, foe.X, foe.Y), blow);
+                if (numbs > 0) Numb(foe, numbs);
+                if (glows)
+                {
+                    foe.GlowFor = 3;
+                    foe.GlowPower = .25;
+                }
                 if (slows) foe.SlowFor = 1.6;
+                Ignite(foe);
             }
+        }
+
+        /// <summary>"Your spells set foes on fire."</summary>
+        private void Ignite(FoeBody foe)
+        {
+            if (!_loadout.Mods.Has("burn")) return;
+            foe.BurnFor = 2;
+            foe.BurnDamage = _loadout.Mods["burn"];
         }
 
         private static void Stun(FoeBody foe, double seconds) => foe.StunFor = Math.Max(foe.StunFor, foe.IsBoss ? seconds * .3 : seconds);
@@ -261,6 +242,7 @@ namespace Suret.Core
             damage *= 1 - stopped;
             var struck = push != 0;
             if (blow == "crush" && struck) foe.Dent = Math.Min(30, foe.Dent + 6);
+            if (struck && mods.Has("shred")) foe.Dent = Math.Min(40, foe.Dent + 4);
             if (foe.Kind == "shield" && struck && foe.StunFor <= 0 && Math.Cos(angle - foe.LooksAt) < -.35)
             {
                 damage *= .3;   // right on the shield: go around it
@@ -271,14 +253,28 @@ namespace Suret.Core
                 damage *= .4;
                 push *= .01;
             }
+            if (foe.MarkFor > 0) damage *= 1.2;
             if (foe.OpenFor > 0) damage *= OpenBonus;
             else damage *= 1 - .35 * foe.Oath;
             if (foe.GlowFor > 0) damage *= 1 + foe.GlowPower;
             if (blow == "crush" && struck && _rng.Next() < .2) Numb(foe, .4);
             if (blow == "crush") push *= 1.4;
+            if (struck)
+            {
+                if (blow == "pierce" && AwayFromHero(foe.X, foe.Y) < 48 + foe.Radius) damage *= .75;   // no room to draw the bow
+                damage = AddTheSin(foe, damage);
+                var drained = _loadout.Weapon.Drain + (_loadout.HeroId == "priest" ? .02 + mods["grace"] : 0);
+                if (drained > 0) Drink(Math.Min(foe.Hp, damage) * drained);
+            }
 
             var critical = _rng.Next() < Now.Critical;
             if (critical) damage *= (blow == "stab" ? 2.5 : 2) + Math.Max(0, Now.Critical - 1) + mods["critDmg"];
+            if (critical && struck && mods.Has("critBolt") && NearestFoe(foe.X, foe.Y, 110, new List<FoeBody> { foe }) is FoeBody next)
+            {
+                _happenings.Add(new Happening { Kind = HappeningKind.Bolt, X = foe.X, Y = foe.Y, ToX = next.X, ToY = next.Y, Blow = "thunder" });
+                HitFoe(next, damage * .4, blow: "spell:thunder");
+            }
+            if (struck && mods.Has("marks")) foe.MarkFor = 2;
             foe.Hp -= damage;
             if (struck && foe.Alive) CarryElements(foe, damage);
             if (struck && mods.Has("execute") && !foe.IsBoss && foe.Hp < foe.MaxHp * mods["execute"]) foe.Hp = 0;
@@ -287,7 +283,7 @@ namespace Suret.Core
                 if (mods.Has("hitBurn"))
                 {
                     foe.BurnFor = Math.Max(foe.BurnFor, 2);
-                    foe.BurnDamage = Math.Max(foe.BurnDamage, mods["hitBurn"]);
+                    foe.BurnDamage = Math.Max(foe.BurnDamage, Math.Max(mods["hitBurn"], mods["burn"]));
                 }
                 if (mods.Has("hitSlow") && _rng.Next() < mods["hitSlow"]) foe.SlowFor = 1.5;
             }
@@ -318,7 +314,18 @@ namespace Suret.Core
                 _later.Add(new Later { TimeLeft = .1, Kind = LaterKind.Blast, X = foe.X, Y = foe.Y, Radius = 34, Damage = (8 + 6 * Round) * mods["corpse"], Blow = _loadout.Blow });
             if (!Hero.Dead)
             {
+                FeedTheSin(foe);
                 if (mods.Has("leech")) Drink(mods["leech"]);
+                if (Hero.WildFor > 0 && mods.Has("wildHeal")) Heal(mods["wildHeal"]);
+                if (mods.Has("killCd") && Hero.SkillIn > 0)
+                {
+                    var sooner = Math.Min(mods["killCd"], Now.SkillCooldown * .4 - Hero.SkillSaved);
+                    if (sooner > 0)
+                    {
+                        Hero.SkillIn -= sooner;
+                        Hero.SkillSaved += sooner;
+                    }
+                }
                 if (mods.Has("killRush"))
                 {
                     Hero.KillRushFor = 2.5;

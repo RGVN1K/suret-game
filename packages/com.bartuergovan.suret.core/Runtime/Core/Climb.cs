@@ -50,7 +50,8 @@ namespace Suret.Core
             if (loadout.Mods.Has("startRar")) loadout.WeaponRarity = Math.Max(loadout.WeaponRarity, (int)loadout.Mods["startRar"]);
             Hero.Hp = Stats.Of(loadout, new Condition()).MaxHp;
             GateBoss = gateBoss ?? OneOf(rules.GateBosses, seed ^ 0x5EED);
-            SummitBoss = summitBoss ?? OneOf(rules.SummitBosses[loadout.HeroId], seed ^ 0x70B);
+            // Until the keepers of the others are here, those of the knight wait for everybody.
+            SummitBoss = summitBoss ?? OneOf(rules.SummitBosses.TryGetValue(loadout.HeroId, out var own) ? own : rules.SummitBosses["knight"], seed ^ 0x70B);
             EncountersAt = encountersAt ?? PlanEncounters();
         }
 

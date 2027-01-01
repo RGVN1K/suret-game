@@ -41,8 +41,15 @@ namespace Suret.Game
             {
                 input.X = Pressed(keys.dKey, keys.rightArrowKey) - Pressed(keys.aKey, keys.leftArrowKey);
                 input.Y = Pressed(keys.sKey, keys.downArrowKey) - Pressed(keys.wKey, keys.upArrowKey);
+                input.Hold = keys.qKey.isPressed;
             }
+            input.Hold |= Mouse.current != null && Mouse.current.leftButton.isPressed;
             input.Aim = AimOf(hero, camera);
+            if (input.Aim != null)
+            {
+                var point = camera.WorldUnder(Mouse.current.position.ReadValue());
+                input.AimAt = Geometry.Distance(Stage.ToRulesX(point.x), Stage.ToRulesY(point.y), hero.X, hero.Y);
+            }
             return input;
         }
 

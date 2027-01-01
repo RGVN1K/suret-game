@@ -19,6 +19,8 @@ namespace Suret.Core
         public double Armor { get; set; }
         /// <summary>Balance knob: evens out heroes whose weapons are stronger or weaker by nature.</summary>
         public double DamageScale { get; set; }
+        /// <summary>Chance to slip away from a blow, 0 to 1.</summary>
+        public double Dodge { get; set; }
         /// <summary>plate, leather or cloth. Some items can only be worn by one family.</summary>
         public string Family { get; set; } = "";
         public List<string> Weapons { get; set; } = new List<string>();
@@ -28,7 +30,22 @@ namespace Suret.Core
         public LocalizedText Essence { get; set; } = new LocalizedText();
         public NamedText Sin { get; set; } = new NamedText();
         public NamedText Skill { get; set; } = new NamedText();
-        public NamedText Step { get; set; } = new NamedText();
+        public StepDef Step { get; set; } = new StepDef();
+    }
+
+    /// <summary>The short dash of a hero. Everybody has one, and no two are alike.</summary>
+    public sealed class StepDef
+    {
+        public LocalizedText Name { get; set; } = new LocalizedText();
+        public LocalizedText Text { get; set; } = new LocalizedText();
+        public double Length { get; set; }
+        public double Lasts { get; set; }
+        public double Rests { get; set; }
+        /// <summary>How hard it throws those in the way. 0: it goes past them.</summary>
+        public double Push { get; set; }
+        /// <summary>How it looks: lean, blink, hop, roll, slide, smoke, sink, pounce or float.</summary>
+        public string Look { get; set; } = "";
+        public string Color { get; set; } = "";
     }
 
     public sealed class WeaponDef
@@ -38,7 +55,7 @@ namespace Suret.Core
         public double Damage { get; set; }
         public double Cooldown { get; set; }
         public double Range { get; set; }
-        /// <summary>How the blow travels: "sweep" hits everyone in an arc, "bolt" jumps from foe to foe, "orbit" never stops circling. The other ways are not ported yet.</summary>
+        /// <summary>How the blow travels: sweep, bolt, orbit, ball, arrow, axe, smash, pool, beam, mine, nova, rift or dual. Each has its own method in Fight.Weapons.</summary>
         public string How { get; set; } = "";
         /// <summary>Width of a sweep in degrees.</summary>
         public double Arc { get; set; }
@@ -52,6 +69,23 @@ namespace Suret.Core
         public bool Metal { get; set; }
         /// <summary>How many more foes a thrust goes through.</summary>
         public int Pierces { get; set; }
+        /// <summary>How wide it bursts: a ball, a trap, a pool on the ground.</summary>
+        public double Radius { get; set; }
+        /// <summary>How many foes an arrow goes through, and how many fly at once.</summary>
+        public int ArrowPierces { get; set; }
+        public int Arrows { get; set; }
+        /// <summary>Half the width of a beam.</summary>
+        public double Wide { get; set; }
+        public bool Ice { get; set; }
+        /// <summary>A heavy ball that flies slowly.</summary>
+        public bool Slow { get; set; }
+        public double Stun { get; set; }
+        /// <summary>Share of the damage that comes back as health.</summary>
+        public double Drain { get; set; }
+        /// <summary>A pool that also heals.</summary>
+        public bool Holy { get; set; }
+        /// <summary>A weapon with two ways to fight: up to here it is a blade, further away a spell. 0: it has one way.</summary>
+        public double Near { get; set; }
         public LocalizedText Text { get; set; } = new LocalizedText();
         public bool TwoHanded { get; set; }
         /// <summary>Spells and dual weapons carry an element of their own; the rest are null.</summary>

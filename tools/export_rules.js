@@ -29,11 +29,18 @@ const KINDS = ['goblin', 'wolf', 'orc', 'bomber', 'wraith', 'archer', 'ghoul', '
 // Who waits on the summit for each hero.
 const SUMMIT = { knight: en.LAIR.knight }, BOSSES = [...GATE_, ...Object.values(SUMMIT).flat()];
 
+// The web game knows a second skill by its place in a list. Here each has a name.
+const SECONDS = {
+  knight: ['wall', 'whirl', 'spear'], mage: ['firewall', 'freeze', 'flood'], ranger: ['sharpshot', 'gust', 'arrowrain'], dwarf: ['boulder', 'bloodfrenzy', 'keg'],
+  samurai: ['parry', 'draw', 'spirits'], assassin: ['smoke', 'blades', 'toxin'], battlemage: ['dome', 'beamcut', 'runerain'], warlock: ['bloodspear', 'handover', 'drain'],
+  barbarian: ['leap', 'roar', 'axes'], paladin: ['oath', 'sunhammer', 'column'], priest: ['holyshield', 'judgment', 'lightring'], druid: ['sleep', 'hunt', 'roots'],
+};
+
 const arenaOf = (k, a, i) => ({ name: both(a.name, tr.SCAPE[k][i].name), tip: both(a.tip, tr.SCAPE[k][i].tip), solids: a.solids.map(([x, y, radius]) => ({ x, y, radius })), props: a.props.map(([sheetX, sheetY, width, height, x, y, ground]) => ({ sheetX, sheetY, width, height, x, y, ground })), pad: a.pad, path: a.path || null, wet: a.wet || null, hot: a.hot || null, den: a.den ? { x: a.den[0], y: a.den[1], kind: a.den[2], count: a.den[3], every: a.den[4] } : null, ring: a.ring ? { x: a.ring[0], y: a.ring[1], width: a.ring[2], height: a.ring[3] } : null, leafColors: a.leafc || [], leaves: a.leaf || 0 });
 
 const rules = {
-  heroes: Object.fromEntries(heroIds.map(id => { const h = en.HEROES[id]; return [id, { name: both(h.name, tr.HEROES[id].name), hp: h.hp, speed: h.speed, skillCooldown: h.skillCd, armor: h.armor || 0, damageScale: en.POW[id], family: en.FAM[id], weapons: h.weapons, meters: meters(id, h), text: both(h.text, tr.HEROES[id].text), essence: both(h.passive, tr.HEROES[id].passive), sin: about(en.SIN[id].n, en.SIN[id].d, tr.SIN[id].n, tr.SIN[id].d), skill: about(h.skill, h.skillText, tr.HEROES[id].skill, tr.HEROES[id].skillText), step: about(en.STEP[id].n, en.STEP[id].t, tr.STEP[id].n, tr.STEP[id].t) }]; })),
-  weapons: Object.fromEntries(Object.entries(en.WEAPONS).filter(([k]) => heroIds.some(h => en.HEROES[h].weapons.includes(k))).map(([k, w]) => [k, { name: both(w.n, tr.WEAPONS[k].n), style: en.styleOf(k), damage: w.dmg, cooldown: w.cd, range: w.range, how: w.how, arc: w.arc || 0, push: w.push || 0, size: w.size || 0, jumps: w.jumps || 0, metal: !!w.metal, pierces: w.del || 0, text: both(w.d, tr.WEAPONS[k].d), twoHanded: en.TWO.has(k), innateElement: en.innate(k) || null }])),
+  heroes: Object.fromEntries(heroIds.map(id => { const h = en.HEROES[id]; return [id, { name: both(h.name, tr.HEROES[id].name), hp: h.hp, speed: h.speed, skillCooldown: h.skillCd, armor: h.armor || 0, dodge: h.dodge || 0, damageScale: en.POW[id], family: en.FAM[id], weapons: h.weapons, meters: meters(id, h), text: both(h.text, tr.HEROES[id].text), essence: both(h.passive, tr.HEROES[id].passive), sin: about(en.SIN[id].n, en.SIN[id].d, tr.SIN[id].n, tr.SIN[id].d), skill: about(h.skill, h.skillText, tr.HEROES[id].skill, tr.HEROES[id].skillText), step: { ...about(en.STEP[id].n, en.STEP[id].t, tr.STEP[id].n, tr.STEP[id].t), length: en.STEP[id].d, lasts: en.STEP[id].T, rests: en.STEP[id].cd, push: en.STEP[id].push || 0, look: en.STEP[id].how, color: en.STEP[id].c } }]; })),
+  weapons: Object.fromEntries(Object.entries(en.WEAPONS).filter(([k]) => heroIds.some(h => en.HEROES[h].weapons.includes(k))).map(([k, w]) => [k, { name: both(w.n, tr.WEAPONS[k].n), style: en.styleOf(k), damage: w.dmg, cooldown: w.cd, range: w.range, how: w.how, arc: w.arc || 0, push: w.push || 0, size: w.size || 0, jumps: w.jumps || w.bolt || 0, metal: !!w.metal, pierces: w.del || 0, radius: w.r || 0, arrowPierces: w.pierce || 0, arrows: w.shots || 0, wide: w.wide || 0, ice: !!w.ice, slow: !!w.slowBall, stun: w.stun || 0, drain: w.drain || 0, holy: !!w.holy, near: w.near || 0, text: both(w.d, tr.WEAPONS[k].d), twoHanded: en.TWO.has(k), innateElement: en.innate(k) || null }])),
   foes: Object.fromEntries([...KINDS, ...BOSSES].map(k => { const f = en.FOES[k]; return [k, { hp: f.hp, speed: f.speed, damage: f.dmg, radius: f.r, gold: f.gold, shootsEvery: f.shoot || 0, guard: en.GUARD[k], ...(BOSSES.includes(k) ? { boss: true } : {}) }]; })),
   // Who comes from which round on, and how often: weight = base + growth x round, times what the place likes.
   crowd: en.MIX.filter(([k]) => KINDS.includes(k)).map(([kind, from, weight]) => ({ kind, fromRound: from, base: weight(0), growth: Math.round((weight(1) - weight(0)) * 1e6) / 1e6 })),
@@ -57,8 +64,7 @@ const rules = {
   slots: en.SLOTS.map(s => s[0]),
   items: en.ITEMS.map((i, n) => ({ id: i.id, name: both(i.n, tr.ITEMS[n].n), slot: i.slot, element: i.t, price: i.c, fixedRarity: i.rar === undefined ? null : i.rar, hero: i.hero || null, family: i.fam || null, set: i.set || null, road: en.roadOf(i) || null, mods: i.m, text: (i.rar === undefined ? [0, 1, 2, 3] : [i.rar]).map(q => both(en.tell(i, q), tr.tell(tr.ITEMS[n], q))) })),
   sets: Object.fromEntries(heroIds.map(k => [k, { name: both(en.SETS[k].n, tr.SETS[k].n), steps: en.SETS[k].steps.map(([pieces, mods, text], n) => ({ pieces, mods, text: both(text, tr.SETS[k].steps[n][2]) })) }])),
-  // Only the second skills that C# can already do. The rest comes with the other heroes.
-  paths: { knight: en.PATHS.knight.map((q, i) => { const S = en.SECOND.knight[i], T = tr.SECOND.knight[i]; return { name: both(q.n, tr.PATHS.knight[i].n), text: both(q.d, tr.PATHS.knight[i].d), road: q.r, second: { id: ['wall', 'whirl', 'spear'][i], name: both(S[0], T[0]), text: both(S[2], T[2]), cooldown: S[1] } }; }) },
+  paths: Object.fromEntries(heroIds.map(id => [id, en.PATHS[id].map((q, i) => { const S = en.SECOND[id][i], T = tr.SECOND[id][i]; return { name: both(q.n, tr.PATHS[id][i].n), text: both(q.d, tr.PATHS[id][i].d), road: q.r, second: { id: SECONDS[id][i], name: both(S[0], T[0]), text: both(S[2], T[2]), cooldown: S[1] } }; })])),
   trees: Object.fromEntries(heroIds.map(id => { const t = tr.treeOf(id); return [id, en.treeOf(id).map((n, i) => ({ id: n.id, name: both(n.n, t[i].n), branch: n.branch, needs: [n.need, n.need2].filter(Boolean), excludes: n.alt || null, opens: n.path ?? null, text: both(n.d, t[i].d), cost: n.cost, mods: n.m }))]; })),
   // Powers that are only on or off. Owning one twice would be wasted, so the second copy becomes damage.
   switches: Object.keys(en.WORD).filter(k => en.WORD[k].length === 0 && !['skulls', 'bell', 'corpse', 'luck', 'revive', 'startRar'].includes(k)),
@@ -66,6 +72,7 @@ const rules = {
 const write = (f, o, pretty) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(o, null, pretty ? 1 : 0) + '\n'); console.log(path.relative(process.cwd(), f), (fs.statSync(f).size / 1024 | 0) + ' KB'); };
 write(path.join(root, 'Runtime/Resources/suret-rules.json'), rules, true);
 if (process.argv.includes('--rules')) process.exit(0);   // the golden answers take some minutes
+const ONLY_HEROES = process.argv.includes('--heroes');   // and those of the twelve heroes alone take one
 
 // ---- golden answers
 const rng = en.rngFrom(20261230), int = n => Math.floor(rng() * n), pick = l => l[int(l.length)], maybe = (p, f) => rng() < p ? f() : undefined;
@@ -116,7 +123,7 @@ const see = (k, n = 1) => { had[k] = (had[k] || 0) + n; };
 // One round, played by the bot. Every seventh step it decides again, and every second a frame is kept.
 function playRound(G, p, way, hand) {
   const inputs = [], frames = [], R = { round: G.round, inputs, frames, actions: [] };
-  let input = { x: 0, y: 0 };
+  let input = { x: 0, y: 0 }, holds = 0;
   for (let i = 0; G.phase === 'fight'; i++) {
     if (i % 7 === 0) {
       const near = G.foes.filter(e => en.dist(e, p) < 120), e = near.slice().sort((a, b) => en.dist(a, p) - en.dist(b, p))[0], g = G.goal;
@@ -131,13 +138,21 @@ function playRound(G, p, way, hand) {
       if (hand() < .06 || near.filter(q => en.dist(q, p) < 40).length > 4) input.skill = true;
       if (hand() < .08) input.dash = true;
       if (p.path !== undefined && hand() < .15) input.skill2 = true;
-      inputs.push([input.x, input.y, input.aim === undefined ? null : input.aim, input.skill ? 1 : 0, input.dash ? 1 : 0, ...(p.path !== undefined ? [input.skill2 ? 1 : 0] : [])]);
+      // The others have habits of their own: the mage holds his spell, the priest runs to a soul, the druid to a ripe bud.
+      if (p.id !== 'knight') {
+        if (p.id === 'mage' && input.skill) holds = Math.floor(hand() * 18);
+        input.hold = holds-- > 0;
+        const soul = p.id === 'priest' && G.pleas && G.pleas[0], bud = p.id === 'druid' && (p.buds || []).find(q => q.age > 6.5), goal = way !== 'still' && (soul || bud);
+        if (goal) { const a = goal.x - p.x, b = goal.y - p.y, d = Math.hypot(a, b); input.x = d > 12 ? round4(a / d) : 0; input.y = d > 12 ? round4(b / d) : 0; }
+        if (input.aim !== undefined) input.aimD = round4(e ? en.dist(e, p) : 40 + hand() * 200);
+      }
+      inputs.push([input.x, input.y, input.aim === undefined ? null : input.aim, input.skill ? 1 : 0, input.dash ? 1 : 0, ...(p.path !== undefined || p.id !== 'knight' ? [input.skill2 ? 1 : 0] : []), ...(p.id !== 'knight' ? [input.hold ? 1 : 0, input.aimD ?? null] : [])]);
     }
     en.step(G, [{ ...input }], STEP); input.skill = input.skill2 = input.dash = false;
     if (p.act) see('act ' + p.act.k); if (p.revived) see('revived'); for (const z of G.zones) see('zone ' + z.k); if (p.frenzy > 0) see('frenzy');
     for (const e of G.foes) { if (e.champ) see('champion'); if (e.steel) see('steel'); if (e.seal) see('seal'); if (e.split) see('split'); if (e.rage) see('rage'); if (e.flank !== undefined) see('flank'); if (e.fed) see('fed'); see(e.kind); }
     if (G.boss && (G.round === 5 || G.round === 10)) { const B = G.boss, n = B.kind + ' '; if (B.act && B.act.t < STEP * 1.5) see(n + B.act.k + (B.phase || 0)); if (B.open > 0) see(n + 'open' + (B.phase || 0)); if (B.hp <= 0 && !B.told) { B.told = true; see(n + 'dead'); } }
-    if (i % 120 === 119 || G.phase !== 'fight') frames.push({ step: i + 1, x: p.x, y: p.y, hp: p.hp, face: p.face, vigil: p.vigil || 0, shell: p.shell || 0, gold: G.gold, kills: G.kills, foes: G.foes.length, foeX: G.foes.reduce((n, e) => n + e.x, 0), foeHp: G.foes.reduce((n, e) => n + e.hp, 0), coins: G.coins.length, shots: G.shots.length + G.bad.length, done: G.phase === 'fight' && !!G.goal.done, have: G.goal.have });
+    if (i % 120 === 119 || G.phase !== 'fight') frames.push({ step: i + 1, x: p.x, y: p.y, hp: p.hp, face: p.face, sin: en.SIN[p.id].v(p), shell: p.shell || 0, gold: G.gold, kills: G.kills, foes: G.foes.length, foeX: G.foes.reduce((n, e) => n + e.x, 0), foeHp: G.foes.reduce((n, e) => n + e.hp, 0), coins: G.coins.length, shots: G.shots.length + G.bad.length, done: G.phase === 'fight' && !!G.goal.done, have: G.goal.have });
   }
   return R;
 }
@@ -168,6 +183,44 @@ function climbOn(G, p, way, hand, C, last) {
 }
 // In these climbs a tight crowd blows up a difference in the last digit (1e-5 px, then doubling), so two correct engines part ways. They prove nothing.
 const SHAKY = [5, 16, 52, 63];
+function pushed(play, by = 4e-16) {
+  const { sin, cos } = Math;
+  Math.sin = x => sin(x) * (1 + by); Math.cos = x => cos(x) * (1 - by);
+  try { return play(); } finally { Object.assign(Math, { sin, cos }); }
+}
+const alike = (a, b, near = 1e-5) => a.length === b.length && a.every((v, i) => typeof v === 'number' ? Math.abs(v - b[i]) < near : v === b[i]);
+
+// ---- golden heroes: each of the other eleven on every road of his tree, with every weapon, bare and in full dress.
+// Kept up to the moment where the last digit of a sine starts to matter, like the slopes.
+function heroRound(id, n) {
+  const seed = 2100 + n + id.charCodeAt(0) * 100 + id.length, road = n % 3, gift = (n >> 1) % 2 ? 'B' : 'A', way = ['mouse', 'brave', 'calm', 'mouse'][n % 4], weapon = en.HEROES[id].weapons[n % 5], hand = en.rngFrom(seed * 31), round = 1 + (n * 2) % 5;
+  const ranks = {}; if (n % 5 !== 4) for (const q of en.treeOf(id)) if (q.branch === 'root' || q.branch === 'p' + road && !(q.alt && !q.id.endsWith(gift))) ranks[q.id] = q.cost.length;
+  const G = en.newGame([id], 1, { [id]: { ranks }, runes: {} }), p = G.players[0], health = n % 3 ? 300 : 60;
+  G.rng = en.rngFrom(seed); G.talkAt = []; en.setBosses('troll', 'bell'); G.bosses = ['troll', 'bell']; p.weapon = weapon; p.rar = Math.max(p.rar, n % 4); p.base.hp = (p.base.hp || 0) + health;
+  const gear = [];
+  if (n % 2) for (const [slot] of en.SLOTS) {
+    const fits = en.ITEMS.filter(i => en.mine(i, id) && i.slot === slot.replace(/\d$/, '') && !(i.slot === 'off' && en.TWO.has(weapon))), own = n % 4 === 1 ? fits.filter(i => i.set === id || i.hero === id) : fits.filter(i => i.fam || i.hero === id);
+    const i = (own.length ? own : fits)[Math.floor(hand() * (own.length || fits.length))]; if (!i) continue;
+    const g = { id: i.id, rar: i.rar === undefined ? Math.floor(hand() * 4) : i.rar }; if (hand() < .4) g.el = i.t; p.gear[slot] = g; gear.push({ slot, id: g.id, rarity: g.rar, element: g.el || null, paid: 0 });
+  }
+  en.rebuild(p); const place = PLACES_[n % 8]; if (round > 1) { G.round = round - 1; if (round === 5) { G.round = 5; } en.nextRound(G, { place, task: 'survive', gift: null, v: 0 }); } else p.hp = en.stat(p).maxHp;
+  const C = { hero: id, seed, way, tree: ranks, weapon, rarity: p.rar, health, gear, place: round > 1 ? place : null, start: G.round, round: playRound(G, p, way, hand) };
+  for (const k in p.m) if (p.m[k]) see('power ' + k); return C;
+}
+function exportHeroes() {
+  const all = []; let seconds = 0;
+  for (const id of heroIds.filter(id => id !== 'knight')) for (let n = 0; n < 20; n++) {
+    const C = heroRound(id, n), twin = pushed(() => heroRound(id, n), 1e-14).round.frames, frames = C.round.frames;
+    const parts = frames.findIndex((f, i) => !twin[i] || !alike(Object.values(f), Object.values(twin[i]), 1e-7));
+    if (parts >= 0) { C.round.frames = frames.slice(0, parts); C.round.inputs.length = Math.ceil((parts ? frames[parts - 1].step : 0) / 7); }
+    seconds += C.round.frames.at(-1)?.step / 60 || 0; all.push(C);
+  }
+  fs.writeFileSync(path.join(root, 'Tests/Golden/heroes.json'), '[\n' + all.map(c => JSON.stringify(c)).join(',\n') + '\n]\n');
+  console.log('heroes:', all.length, 'rounds,', Math.round(seconds), 'seconds in all,', fs.statSync(path.join(root, 'Tests/Golden/heroes.json')).size >> 10, 'KB');
+  console.log(Object.entries(had).filter(q => /^(act|zone|revived|frenzy|power)/.test(q[0])).map(q => q.join(':')).join('  '));
+}
+if (ONLY_HEROES) { exportHeroes(); process.exit(0); }
+exportHeroes();
 for (let seed = 1; seed <= 60 + SHAKY.length; seed++) {
   if (SHAKY.includes(seed)) continue;
   const G = en.newGame(['knight'], 1, {}), p = G.players[0], hand = en.rngFrom(seed * 977), weapon = en.HEROES.knight.weapons[seed % 5];
@@ -222,12 +275,6 @@ function climbHigh(n) {
   Object.assign(p.base, { hp: C.extraHealth, dmg: C.extraDamage }); en.rebuild(p); G.round = 5; en.nextRound(G, road);
   climbOn(G, p, way, hand, C, 10); C.lost = G.phase === 'lost'; C.won = G.phase === 'won'; C.souls = en.soulsOf(G); return C;
 }
-function pushed(play, by = 4e-16) {
-  const { sin, cos } = Math;
-  Math.sin = x => sin(x) * (1 + by); Math.cos = x => cos(x) * (1 - by);
-  try { return play(); } finally { Object.assign(Math, { sin, cos }); }
-}
-const alike = (a, b, near = 1e-5) => a.length === b.length && a.every((v, i) => typeof v === 'number' ? Math.abs(v - b[i]) < near : v === b[i]);
 const heights = [];
 let thrown = 0;
 for (let n = 0; n < 48 && heights.length < 24; n++) {

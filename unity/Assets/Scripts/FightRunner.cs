@@ -42,6 +42,8 @@ namespace Suret.Game
         private HeroView _hero;
         private FoesView _foes;
         private EffectsView _effects;
+        private HeroThings _things;
+        private SinView _sin;
         private WaterView _water;
         private Texture2D _cursor;
         private readonly SheetShelf _shelf = new SheetShelf();
@@ -144,12 +146,16 @@ namespace Suret.Game
             _hero = View<HeroView>("Hero");
             _foes = View<FoesView>("Foes");
             _effects = View<EffectsView>("Effects");
+            _things = View<HeroThings>("Things of the hero");
+            _sin = View<SinView>("Sin");
             _water = View<WaterView>("Water");
             _arena.Show(_fight);
             _ground.Show(_fight);
-            _hero.Show(_fight.Hero, new HeroDrawings(_wardrobe.Dress(_rules, _climb.Loadout.HeroId, _climb.Loadout.WeaponId, _climb.Loadout.Gear.ToDictionary(worn => worn.Key, worn => worn.Value))));
+            _hero.Show(_fight, new HeroDrawings(_wardrobe.Dress(_rules, _climb.Loadout.HeroId, _climb.Loadout.WeaponId, _climb.Loadout.Gear.ToDictionary(worn => worn.Key, worn => worn.Value))));
             _foes.Show(_shelf, _fight);
-            _effects.Show();
+            _effects.Show(_climb.Loadout);
+            _things.Show(_fight);
+            _sin.Show();
             _water.Show(_fight);
             _hud.Begin(_fight);
             Open(Screen.Fight);
@@ -230,6 +236,8 @@ namespace Suret.Game
             _hero.PointAt(aims ? (float?)PlayerInput.AimOf(_fight.Hero, _camera) : null);
             _hero.Draw(_fight.Hero, _fight.Now.MaxHp, Between, _clock);
             _foes.Draw(_fight, Between, _clock);
+            _things.Draw(_fight, _clock);
+            _sin.Draw(_fight, _hero, _clock);
             _water.Draw(_fight, _clock);
             _effects.Draw(_clock);
             _hud.Draw(_fight, _clock);
@@ -316,7 +324,7 @@ namespace Suret.Game
         private void Tell(Happening what)
         {
             _effects.Tell(what, _fight, _clock);
-            _sounds.Hear(what, _climb.Loadout.WeaponId);
+            _sounds.Hear(what, _climb.Loadout.HeroId, _climb.Loadout.WeaponId);
             switch (what.Kind)
             {
                 case HappeningKind.FoeHit: _foes.Flash(what.Foe, _clock); break;
@@ -330,7 +338,7 @@ namespace Suret.Game
                     _hud.Say("Its weak spot is open! Hits land 60% harder", _clock);
                     break;
                 case HappeningKind.BossEnraged: _hud.Say(RageText(what.Blow, what.Foe.Phase), _clock); break;
-                case HappeningKind.DashStarted when what.Value > 0: _hero.SkillNow(_clock); break;
+                case HappeningKind.SkillUsed: _hero.SkillNow(_clock); break;
                 case HappeningKind.SecondUsed: _hero.SecondNow(_climb.Loadout.Path ?? 0, _clock); break;
                 case HappeningKind.OathBroken: _hud.Say("You broke its watch!", _clock); break;
                 case HappeningKind.CircleCloses: _hud.Say("Time is up, the circle is closing", _clock); break;

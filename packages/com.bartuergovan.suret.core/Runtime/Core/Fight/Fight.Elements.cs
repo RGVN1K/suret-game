@@ -151,7 +151,7 @@ namespace Suret.Core
             if (Both("earth", "water"))                    // mud
             {
                 Begin();
-                _mud.Add(new Mud { X = foe.X, Y = foe.Y, Radius = 46, TimeLeft = 4 });
+                Lay(new Zone { Kind = ZoneKind.Mud, X = foe.X, Y = foe.Y, Radius = 46, TimeLeft = 4 });
             }
             if (Both("earth", "thunder"))                  // magnet
             {
@@ -181,6 +181,7 @@ namespace Suret.Core
             foe.SlowFor -= dt;
             foe.WetFor -= dt;
             foe.GlowFor -= dt;
+            foe.MarkFor -= dt;
             foe.FrozenFor -= dt;
             var longer = 1 + _loadout.Mods["dot"];
             if (foe.BurnFor <= 0) foe.BurnDamage = 0;

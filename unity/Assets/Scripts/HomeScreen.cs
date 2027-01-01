@@ -9,9 +9,6 @@ namespace Suret.Game
     /// <summary>The foot of the mountain: who climbs, what he can do, and the climb that was left.</summary>
     public sealed class HomeScreen
     {
-        /// <summary>The others stand in the picture already, so one can see who is coming.</summary>
-        private static readonly string[] Playable = { "knight" };
-
         private readonly Ui _ui;
         private readonly Transform _page;
         private readonly Rules _rules;
@@ -65,13 +62,19 @@ namespace Suret.Game
             for (var i = 0; i < heroes.Count; i++)
             {
                 var id = heroes[i];
-                var open = Playable.Contains(id);
-                var box = _ui.Framed(_page, 72 + i % 4 * step, top + i / 4 * (height + 10), width, height, open ? Ui.Gold : new Color32(58, 50, 56, 255), open ? Ui.Panel : new Color32(20, 16, 24, 255), 3);
+                var chosen = id == _saves.LastHero;
+                var box = _ui.Framed(_page, 72 + i % 4 * step, top + i / 4 * (height + 10), width, height, chosen ? Ui.Gold : new Color32(58, 50, 56, 255), chosen ? new Color32(58, 43, 26, 255) : Ui.Panel, 3);
+                Ui.Pressable(box, () =>
+                {
+                    _saves.LastHero = id;
+                    _changed();
+                    Draw();
+                });
                 var face = _ui.Picture(box.transform, 15, 10, 90, 100, "Faces/" + id);
-                if (!open) face.color = new Color(.3f, .28f, .32f);
-                _ui.Bold(box.transform, 2, 114, width - 10, 22, 16, open ? Ui.Paper : Ui.Dim, _rules.Heroes[id].Name.En, TextAnchor.UpperCenter);
+                if (!chosen) face.color = new Color(.8f, .78f, .8f);
+                _ui.Bold(box.transform, 2, 114, width - 10, 22, 16, chosen ? Ui.Paper : Ui.Dim, _rules.Heroes[id].Name.En, TextAnchor.UpperCenter);
                 var souls = _saves.Of(id).Souls;
-                _ui.Body(box.transform, 2, 136, width - 10, 20, 13, open ? Ui.Soul : new Color32(110, 102, 104, 255), open ? souls + " souls" : "not here yet", TextAnchor.UpperCenter);
+                _ui.Body(box.transform, 2, 136, width - 10, 20, 13, Ui.Soul, souls + " souls", TextAnchor.UpperCenter);
             }
         }
 
