@@ -22,6 +22,13 @@ namespace Suret.Core
         /// <summary>plate, leather or cloth. Some items can only be worn by one family.</summary>
         public string Family { get; set; } = "";
         public List<string> Weapons { get; set; } = new List<string>();
+        public LocalizedText Text { get; set; } = new LocalizedText();
+        /// <summary>Health, defense, speed, damage and mastery, each from 1 to 5.</summary>
+        public List<int> Meters { get; set; } = new List<int>();
+        public LocalizedText Essence { get; set; } = new LocalizedText();
+        public NamedText Sin { get; set; } = new NamedText();
+        public NamedText Skill { get; set; } = new NamedText();
+        public NamedText Step { get; set; } = new NamedText();
     }
 
     public sealed class WeaponDef
@@ -121,8 +128,29 @@ namespace Suret.Core
         public string Branch { get; set; } = "";
         public List<string> Needs { get; set; } = new List<string>();
         public string? Excludes { get; set; }
+        /// <summary>The first step of a road: which of the three. Null for all others.</summary>
+        public int? Opens { get; set; }
+        public LocalizedText Text { get; set; } = new LocalizedText();
         public List<int> Cost { get; set; } = new List<int>();
         public Dictionary<string, double> Mods { get; set; } = new Dictionary<string, double>();
+    }
+
+    /// <summary>A road through the tree, with the second skill it teaches.</summary>
+    public sealed class PathDef
+    {
+        public LocalizedText Name { get; set; } = new LocalizedText();
+        public LocalizedText Text { get; set; } = new LocalizedText();
+        /// <summary>tank, fighter or caster.</summary>
+        public string Road { get; set; } = "";
+        public SkillDef Second { get; set; } = new SkillDef();
+    }
+
+    public sealed class SkillDef
+    {
+        public string Id { get; set; } = "";
+        public LocalizedText Name { get; set; } = new LocalizedText();
+        public LocalizedText Text { get; set; } = new LocalizedText();
+        public double Cooldown { get; set; }
     }
 
     public sealed class FoeDef
@@ -306,6 +334,7 @@ namespace Suret.Core
         public List<string> Slots { get; set; } = new List<string>();
         public List<ItemDef> Items { get; set; } = new List<ItemDef>();
         public Dictionary<string, SetDef> Sets { get; set; } = new Dictionary<string, SetDef>();
+        public Dictionary<string, List<PathDef>> Paths { get; set; } = new Dictionary<string, List<PathDef>>();
         public Dictionary<string, List<TreeNode>> Trees { get; set; } = new Dictionary<string, List<TreeNode>>();
         /// <summary>Powers that are either on or off, so owning them twice needs a rule of its own.</summary>
         public HashSet<string> Switches { get; set; } = new HashSet<string>();

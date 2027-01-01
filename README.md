@@ -4,7 +4,7 @@ An arena roguelite with twelve heroes, each called up the same mountain by a voi
 
 ![Round four in the ruined temple](docs/fight.png)
 
-**Status: early.** The knight can climb the first half of the mountain: five weapons, eleven kinds of foes, six places with three maps each, the shop, the blacksmith, the choice of road with its tasks, and nine strangers who may be standing on it, and at the fifth stop one of three bosses. Everything above the gate and the other eleven heroes still exist only in the web version.
+**Status: early.** The knight can climb the first half of the mountain: five weapons, eleven kinds of foes, six places with three maps each, the shop, the blacksmith, the choice of road with its tasks, and nine strangers who may be standing on it, and at the fifth stop one of three bosses. Souls are kept between climbs and spent in a skill tree with three roads, each with a second skill of its own, and a climb can be left and taken up again. Everything above the gate and the other eleven heroes still exist only in the web version. [docs/PORTING.md](docs/PORTING.md) lists what is done and what is next.
 
 | Between two rounds | Then the next road |
 |---|---|
@@ -19,8 +19,9 @@ Open the `unity` folder with Unity 6.7 LTS and choose **Suret > Play** from the 
 | WASD or arrows | Walk |
 | Mouse | Aim. The knight swings by himself |
 | Space | A short step aside |
-| Left click, right click or Q | Charge |
-| P | Pause |
+| Left click or Q | Charge |
+| Right click or E | The second skill, once a road is chosen in the tree |
+| P | Pause, or save and leave |
 
 The knight grows stronger while he holds his ground inside the blue circle, and loses it all when he walks out. Charging out keeps half.
 
@@ -44,8 +45,11 @@ Whole climbs are checked the same way. A bot climbed 60 times in the web game, u
 | `Runtime/Core/Stats.cs` | The final numbers: damage, speed, cooldown |
 | `Runtime/Core/Climb*.cs` | What lasts longer than a round: gold, the shop, the roads, the strangers |
 | `Runtime/Core/Fight/` | One round, sixty steps a second: hero, blows, elements, foes, tasks, coins |
-| `Runtime/Data/RulesJson.cs` | Reads the tables |
+| `Runtime/Core/SoulTree.cs`, `Saves.cs` | What outlives a climb: souls, learned steps, runes, the climb that was left |
+| `Runtime/Data/` | Reads the tables, writes and reads the save |
 | `Tests/` | The web game's answers, and small tests for single rules |
+
+A save also holds the state of the dice, so a climb that was left goes on exactly as if it had never stopped. The tests prove it: every recorded climb is written down and read back at each stop, and must still end like the web game's.
 
 All of these are under `packages/com.bartuergovan.suret.core`. The Unity side is in `unity/Assets/Scripts` and only draws: `FightRunner` feeds the rules and passes on what happened, the `View` classes show it. `ShopScreen` and `RoadScreen` draw themselves again after every click, so nothing on them can be out of date.
 

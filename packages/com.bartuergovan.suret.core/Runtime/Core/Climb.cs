@@ -34,6 +34,7 @@ namespace Suret.Core
         private readonly List<RoadChoice> _roads = new List<RoadChoice>();
         private double _looseGold;
         private readonly List<string> _talkedTo = new List<string>();
+        private readonly HashSet<string> _felled = new HashSet<string>();
 
         /// <param name="encountersAt">Before which stops somebody waits on the road. Null: chance decides.</param>
         /// <param name="gateBoss">Who holds the gate. Null: chance decides, with a die of its own, so the rest of the climb does not depend on it.</param>
@@ -44,6 +45,8 @@ namespace Suret.Core
             Rng = new Rng(seed);
             Road = new RoadChoice();
             Hero = new HeroBody();
+            Gold = loadout.Mods["startGold"];
+            if (loadout.Mods.Has("startRar")) loadout.WeaponRarity = Math.Max(loadout.WeaponRarity, (int)loadout.Mods["startRar"]);
             Hero.Hp = Stats.Of(loadout, new Condition()).MaxHp;
             GateBoss = gateBoss ?? rules.GateBosses[new Rng(seed ^ 0x5EED).Below(rules.GateBosses.Count)].Id;
             EncountersAt = encountersAt ?? PlanEncounters();
@@ -57,7 +60,7 @@ namespace Suret.Core
         public int Round { get; private set; } = 1;
         public double RoundLength => Rules.RoundLengths[Round - 1];
         public double Gold { get; set; }
-        /// <summary>Souls picked up on the road. They will pay for the tree once it is ported.</summary>
+        /// <summary>Souls given on the road. Those for rounds and bosses are counted in <see cref="SoulsEarned"/>.</summary>
         public int Souls { get; internal set; }
         public int Kills { get; internal set; }
         public RoadChoice Road { get; private set; }
@@ -66,6 +69,8 @@ namespace Suret.Core
         /// <summary>fast, poor or hurt: what a missed task costs in this round. Null: nothing.</summary>
         public string? Penalty { get; private set; }
         public string? NextPenalty { get; internal set; }
+        /// <summary>The task of the last finished round was done.</summary>
+        public bool GoalDone { get; private set; }
         /// <summary>Foes that lie in wait at the next stop because of something the hero did on the road.</summary>
         internal List<string>? Ambush { get; set; }
         public string GateBoss { get; }
@@ -86,6 +91,8 @@ namespace Suret.Core
             return whole;
         }
 
+        internal void Fell(string boss) => _felled.Add(boss);
+
         internal double GoldFrom(int coin) => coin * GoldScale * (Penalty == "poor" ? .75 : 1);
 
         /// <summary>The fight is over and the hero stands. What follows is rest: the shop, somebody on the road, the next choice.</summary>
@@ -94,6 +101,7 @@ namespace Suret.Core
             var goal = fight.Goal;
             if (!goal.Done && (goal.Task == "guard" && goal.Hp > 0 || goal.Task == "curse")) fight.FinishGoal();
             NextPenalty = !goal.Done && goal.Task != "survive" ? new[] { "fast", "poor", "hurt" }[Rng.Below(3)] : null;
+            GoalDone = goal.Done;
             foreach (var coin in fight.Coins) Gold += GoldFrom(coin.Value);   // nobody has to run for the last coins
             Gold = Math.Floor(Gold + Loadout.Mods["purse"]);
             Phase = ClimbPhase.Resting;

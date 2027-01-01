@@ -149,7 +149,11 @@ namespace Suret.Core
         {
             _placeActsIn -= dt;
             OpenTheDen(dt);
-            if (Arena.Def.Ring != null && Arena.Def.Ring.Holds(Hero.X, Hero.Y)) Hero.SkillIn -= dt * .4;
+            if (Arena.Def.Ring != null && Arena.Def.Ring.Holds(Hero.X, Hero.Y))
+            {
+                Hero.SkillIn -= dt * .4;
+                Hero.SecondIn -= dt * .4;
+            }
             switch (_climb.Road.Place)
             {
                 case "mine" when _placeActsIn <= 0:

@@ -20,6 +20,7 @@ namespace Suret.Game
         public static Color32 Dim => new Color32(172, 160, 152, 255);
         public static Color32 Gold => new Color32(255, 210, 94, 255);
         public static Color32 Fire => new Color32(255, 148, 50, 255);
+        public static Color32 Soul => new Color32(190, 150, 255, 255);
         public static Color32 Good => new Color32(143, 216, 122, 255);
         public static Color32 Bad => new Color32(255, 120, 100, 255);
 

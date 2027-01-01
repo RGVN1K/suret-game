@@ -11,6 +11,8 @@ namespace Suret.Core
         /// <summary>Where the mouse points, in radians. Null: the hero turns to the nearest foe by himself, and hits a little softer.</summary>
         public double? Aim;
         public bool Skill;
+        /// <summary>The second skill, for those who chose a road in the tree.</summary>
+        public bool Second;
         public bool Dash;
     }
 
@@ -44,6 +46,16 @@ namespace Suret.Core
         public double BlockIn;
         public double SafeFor;
         public double HurtFor;
+
+        /// <summary>The second skill is ready again when this is zero or below.</summary>
+        public double SecondIn;
+        /// <summary>A second skill that lasts a while, and how long it still does.</summary>
+        public Act Act;
+        public double ActFor;
+        internal double ActTick, ActDamage;
+        public double FrenzyFor;
+        /// <summary>The last breath was used. It comes once in a climb.</summary>
+        public bool CameBack;
 
         /// <summary>Attacks so far. The three swings of the sword follow each other.</summary>
         public int Casts;
@@ -79,12 +91,37 @@ namespace Suret.Core
             Dash = null;
             SafeFor = .5;
             SkillIn = 0;
+            SecondIn = 0;
+            Act = Act.None;
             Vigil = 0;
             HasPost = false;
             CarriesPost = false;
             AttackIn = .3;
             Dead = false;
             Shell = 0;
+        }
+    }
+
+    /// <summary>What goes on from round to round inside a body, in a fixed order, for a saved climb.</summary>
+    internal static class BodyRecord
+    {
+        public static double[] Write(this HeroBody h) => new[]
+        {
+            h.X, h.Y, h.Hp, h.Shell, h.AimAngle, h.Face, h.AttackIn, h.SkillIn, h.StepIn, h.BlockIn, h.SafeFor, h.HurtFor, h.Casts, h.Vigil,
+            h.LastX, h.LastY, h.SkillAsked, h.DashAsked, h.StillFor, h.WalkingFor, h.Slashes, h.VelocityX, h.VelocityY, h.KillRushFor, h.KillRush,
+            h.UnhurtFor, h.SwallowIn, h.Spin, h.BellIn, h.StingIn, h.ScorchIn, h.QuakeAgainAt, h.Purse, h.SecondIn, h.FrenzyFor, h.CameBack ? 1 : 0,
+        };
+
+        public static void Read(this HeroBody h, IReadOnlyList<double> v)
+        {
+            var i = 0;
+            double Next() => i < v.Count ? v[i++] : 0;
+            h.X = Next(); h.Y = Next(); h.Hp = Next(); h.Shell = Next(); h.AimAngle = Next(); h.Face = (int)Next();
+            h.AttackIn = Next(); h.SkillIn = Next(); h.StepIn = Next(); h.BlockIn = Next(); h.SafeFor = Next(); h.HurtFor = Next(); h.Casts = (int)Next(); h.Vigil = Next();
+            h.LastX = Next(); h.LastY = Next(); h.SkillAsked = Next(); h.DashAsked = Next(); h.StillFor = Next(); h.WalkingFor = Next(); h.Slashes = (int)Next();
+            h.VelocityX = Next(); h.VelocityY = Next(); h.KillRushFor = Next(); h.KillRush = (int)Next();
+            h.UnhurtFor = Next(); h.SwallowIn = Next(); h.Spin = Next(); h.BellIn = Next(); h.StingIn = Next(); h.ScorchIn = Next(); h.QuakeAgainAt = Next();
+            h.Purse = Next(); h.SecondIn = Next(); h.FrenzyFor = Next(); h.CameBack = Next() > 0;
         }
     }
 
@@ -265,6 +302,16 @@ namespace Suret.Core
         public double X, Y, Radius, TimeLeft;
     }
 
+    public enum ZoneKind { Fire, Pillar }
+
+    /// <summary>Something the hero left on the ground that goes on fighting for him.</summary>
+    public sealed class Zone
+    {
+        public ZoneKind Kind;
+        public double X, Y, Radius, TimeLeft, Damage;
+        internal double ActsIn;
+    }
+
     public sealed class LavaPool
     {
         public double X, Y, Radius;
@@ -303,6 +350,7 @@ namespace Suret.Core
         Swing, FoeHit, FoeDied, Blocked, HeroHurt, HeroDied, DashStarted, WatchFull, WatchLost,
         AttackPlanned, ChestAppeared, ChestGold, ChestHealing, ChestLightning, CoinTaken,
         Blast, Bolt, LineFired, RockLanded, Healed, Fed, Enraged, StoneLit, GoalDone, FireWentOut,
+        SecondUsed, LineThrown, CameBack,
         BossCalled, BossEnraged, WeakSpotOpen, WallHit,
     }
 

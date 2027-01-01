@@ -17,7 +17,52 @@
     "hammer",
     "flail",
     "shield"
-   ]
+   ],
+   "meters": [
+    5,
+    4,
+    3,
+    3,
+    1
+   ],
+   "text": {
+    "en": "A wall that never leaves its post. When it does, it is nothing.",
+    "tr": "Nöbet yerini bırakmayan bir duvar. Bırakırsa hiçbir şey."
+   },
+   "essence": {
+    "en": "Shield: fully blocks one hit every 6 seconds. Burns less.",
+    "tr": "Kalkan: 6 saniyede bir gelen darbeyi tamamen durdurur. Alevden az yanar."
+   },
+   "sin": {
+    "name": {
+     "en": "Watch",
+     "tr": "Nöbet"
+    },
+    "text": {
+     "en": "The longer you stay in one place, the harder you hit and the less damage you take. Stop for a moment and a blue circle opens around you. Inside it your watch fills in 8 seconds: damage +40%, armor +9. Walk out and it resets. Charge out and half of it comes with you.",
+     "tr": "Aynı yerde kaldıkça daha sert vurur ve daha az hasar alırsın. Kısa bir an dur, çevrende mavi bir çember açılır. İçinde kaldıkça 8 saniyede dolar: hasarın %40, zırhın 9 artar. Çemberden yürüyerek çıkarsan sıfırlanır. Hücumla çıkarsan yarısı seninle gelir."
+    }
+   },
+   "skill": {
+    "name": {
+     "en": "Charge",
+     "tr": "Hücum"
+    },
+    "text": {
+     "en": "Charges forward and crushes everything in the way. The longer the watch, the harder the blow. Where he stops is his new post.",
+     "tr": "İleri atılır, yolundakileri ezer. Nöbeti ne kadar uzunsa o kadar sert. Vardığı yer yeni nöbet yeridir."
+    }
+   },
+   "step": {
+    "name": {
+     "en": "Shoulder",
+     "tr": "Omuz"
+    },
+    "text": {
+     "en": "Puts the shield forward and rams with the shoulder, pushing whatever is in front. Short enough to stay inside the watch circle.",
+     "tr": "Kalkanını öne alıp omuz atar, önündekini iter. Kısadır, nöbet çemberinden çıkmaz."
+    }
+   }
   },
   "mage": {
    "name": {
@@ -36,7 +81,52 @@
     "storm",
     "poison",
     "beam"
-   ]
+   ],
+   "meters": [
+    3,
+    2,
+    2,
+    2,
+    3
+   ],
+   "text": {
+    "en": "Always wonders what would happen if he held a spell just a little longer.",
+    "tr": "Bir büyüyü biraz daha tutsa ne olur, hep merak eder."
+   },
+   "essence": {
+    "en": "Every 4th spell is icy: wider, and it slows foes.",
+    "tr": "Her 4. büyü buzludur: daha geniş, düşmanı yavaşlatır."
+   },
+   "sin": {
+    "name": {
+     "en": "Curiosity",
+     "tr": "Merak"
+    },
+    "text": {
+     "en": "Hold the skill button and the spell grows in your hand. Let go and it bursts. In 1.5 seconds it reaches its full size: 3.4 times harder, almost twice as wide, and it freezes. Hold for half a second more and it blows up in your hand for 20% of your health. You are 30% slower while holding.",
+     "tr": "Yeteneğin düğmesine basılı tuttukça büyü elinde büyür, bırakınca patlar. 1,5 saniyede en büyük hâlini alır: 3,4 kat sert, neredeyse iki kat geniş ve dondurur. Yarım saniye daha tutarsan elinde patlar, canının %20'si gider. Tutarken %30 yavaşlarsın."
+    }
+   },
+   "skill": {
+    "name": {
+     "en": "Leap",
+     "tr": "Sıçrama"
+    },
+    "text": {
+     "en": "Teleports a short way and the landing explodes. Hold the button and the spell grows.",
+     "tr": "Kısa mesafe ışınlanır, vardığı yer patlar. Basılı tutarsan büyü büyür."
+    }
+   },
+   "step": {
+    "name": {
+     "en": "Spark",
+     "tr": "Kıvılcım"
+    },
+    "text": {
+     "en": "Turns to embers and comes together again a step away.",
+     "tr": "Kora dönüşür, bir adım ötede yeniden birleşir."
+    }
+   }
   },
   "ranger": {
    "name": {
@@ -55,7 +145,52 @@
     "knives",
     "volley",
     "trap"
-   ]
+   ],
+   "meters": [
+    4,
+    2,
+    3,
+    5,
+    3
+   ],
+   "text": {
+    "en": "Picks one prey and sees nothing else.",
+    "tr": "Bir av seçer ve ondan başkasını görmez."
+   },
+   "essence": {
+    "en": "Deals 60% more damage to distant foes.",
+    "tr": "Uzaktaki düşmana %60 fazla hasar verir."
+   },
+   "sin": {
+    "name": {
+     "en": "Hunt",
+     "tr": "Av"
+    },
+    "text": {
+     "en": "The first foe you hit becomes your prey. Every hit on it makes the next one harder, up to double. Hitting someone else while your prey stands cools your lust. When the prey dies the lust stays and moves to the next one.",
+     "tr": "İlk vurduğun düşman avın olur. Ona her vuruşun sonrakini sertleştirir, 2 kata kadar. Avın dururken başkasına vurursan hevesin azalır. Av ölünce heves kalır, sıradakine geçer."
+    }
+   },
+   "skill": {
+    "name": {
+     "en": "Tumble",
+     "tr": "Takla"
+    },
+    "text": {
+     "en": "Rolls and scatters arrows in every direction.",
+     "tr": "Yuvarlanır, her yöne ok saçar."
+    }
+   },
+   "step": {
+    "name": {
+     "en": "Dodge",
+     "tr": "Sıyrılma"
+    },
+    "text": {
+     "en": "A light hop. Can be used often.",
+     "tr": "Hafif bir sıçrayış. Sık kullanılır."
+    }
+   }
   },
   "dwarf": {
    "name": {
@@ -74,7 +209,52 @@
     "maul",
     "bomb",
     "quake"
-   ]
+   ],
+   "meters": [
+    4,
+    5,
+    1,
+    4,
+    2
+   ],
+   "text": {
+    "en": "Clumsy but hard to topple. Leaves no gold on the ground. Can't.",
+    "tr": "Hantal ama devrilmez. Yerde altın bırakmaz, bırakamaz."
+   },
+   "essence": {
+    "en": "Heavy armor: absorbs a quarter of every hit. Burns less.",
+    "tr": "Ağır zırh: her darbenin dörtte birini emer. Alevden az yanar."
+   },
+   "sin": {
+    "name": {
+     "en": "Burden",
+     "tr": "Yük"
+    },
+    "text": {
+     "en": "The gold you pick up this round weighs you down. At full burden your damage grows by 40% and your armor by 9, but you are 22% slower. Ground slam gets harder with the burden and drops half of it. You keep the gold.",
+     "tr": "Bu turda topladığın altın seni ağırlaştırır. Tam yükte hasarın %40, zırhın 9 artar ama %22 yavaşlarsın. Yere vurma yüke göre sertleşir ve yükün yarısını atar. Altının gitmez."
+    }
+   },
+   "skill": {
+    "name": {
+     "en": "Ground slam",
+     "tr": "Yere vurma"
+    },
+    "text": {
+     "en": "Flings and stuns everyone around. The heavier the burden, the harder it hits. Then the burden is halved.",
+     "tr": "Çevresindekileri savurur ve sersemletir. Yükü ne kadar ağırsa o kadar sert vurur, sonra yükü yarıya iner."
+    }
+   },
+   "step": {
+    "name": {
+     "en": "Roll",
+     "tr": "Yuvarlanma"
+    },
+    "text": {
+     "en": "Rolls like a barrel and flings whatever it hits.",
+     "tr": "Fıçı gibi yuvarlanır, çarptığını savurur."
+    }
+   }
   },
   "samurai": {
    "name": {
@@ -93,7 +273,52 @@
     "naginata",
     "shuriken",
     "wakizashi"
-   ]
+   ],
+   "meters": [
+    2,
+    3,
+    4,
+    5,
+    4
+   ],
+   "text": {
+    "en": "No armor, hard to hit. Waits for the perfect moment.",
+    "tr": "Zırhı yok, vurulması zor. Kusursuz anı bekler."
+   },
+   "essence": {
+    "en": "Dodges 30% of hits. After a dodge the next strike hits for double.",
+    "tr": "Darbelerin %30'undan sıyrılır. Sıyrılınca sonraki vuruşu iki kat vurur."
+   },
+   "sin": {
+    "name": {
+     "en": "Sheath",
+     "tr": "Kın"
+    },
+    "text": {
+     "en": "Your sheath fills every moment you are not hit, and is full in 9 seconds. Light slash spends all of it: with a full sheath it is 3.6 times harder and much longer. A single hit empties the sheath.",
+     "tr": "Darbe almadığın her an kının dolar, 9 saniyede tam olur. Işık kesişi hepsini harcar: tam kınla 3,6 kat sert ve çok daha uzun. Tek darbe kını boşaltır."
+    }
+   },
+   "skill": {
+    "name": {
+     "en": "Light slash",
+     "tr": "Işık kesişi"
+    },
+    "text": {
+     "en": "Cuts forward in the blink of an eye and leaves foes bleeding. Everything stored in the sheath goes into this cut.",
+     "tr": "Göz açıp kapayana kadar ileri keser, geçtiği düşmanları kanatır. Kınında biriken her şeyi bu kesişe verir."
+    }
+   },
+   "step": {
+    "name": {
+     "en": "Slide",
+     "tr": "Kayış"
+    },
+    "text": {
+     "en": "The blink of an eye. The most sudden of all.",
+     "tr": "Bir göz kırpması. En ani olanı."
+    }
+   }
   },
   "assassin": {
    "name": {
@@ -112,7 +337,52 @@
     "venomblade",
     "kunai",
     "chainblade"
-   ]
+   ],
+   "meters": [
+    1,
+    1,
+    5,
+    5,
+    5
+   ],
+   "text": {
+    "en": "The fastest and the most fragile. If he stops, his own shadow catches up.",
+    "tr": "En hızlı ve en kırılgan. Durursa kendi gölgesi ona yetişir."
+   },
+   "essence": {
+    "en": "Ambush: the first hit on a foe at full health is 2.2 times harder.",
+    "tr": "Pusu: canı dolu düşmana ilk vuruş 2,2 kat."
+   },
+   "sin": {
+    "name": {
+     "en": "Chain",
+     "tr": "Zincir"
+    },
+    "text": {
+     "en": "Every death adds a link to the chain, up to 8. Each link makes you 4% faster on your feet and your strikes 5% harder and faster. The longer the chain, the less patience it has: from 3.5 seconds down to 1.5. If no one dies in that time it breaks, and your shadow takes 1.5% of your health for each link.",
+     "tr": "Her ölüm zincire bir halka ekler, 8'e kadar. Halka başına %4 hızlı koşar, %5 sert ve hızlı vurursun. Zincir uzadıkça sabrı azalır: 3,5 saniyeden 1,5 saniyeye iner. O sürede kimse ölmezse kopar ve gölgen halka başına canının %1,5'ini alır."
+    }
+   },
+   "skill": {
+    "name": {
+     "en": "Shadow step",
+     "tr": "Gölge adımı"
+    },
+    "text": {
+     "en": "Steps behind the strongest foe and stabs. On a kill the wait is 40% shorter.",
+     "tr": "En güçlü düşmanın arkasına geçip saplar. Öldürürse bekleme %40 kısalır."
+    }
+   },
+   "step": {
+    "name": {
+     "en": "Smoke step",
+     "tr": "Duman adımı"
+    },
+    "text": {
+     "en": "Vanishes in the smoke. The longest and the most frequent.",
+     "tr": "Dumanın içinde kaybolur. En uzunu ve en sık olanı."
+    }
+   }
   },
   "battlemage": {
    "name": {
@@ -131,7 +401,52 @@
     "stormaxe",
     "sunlance",
     "shadowscythe"
-   ]
+   ],
+   "meters": [
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "text": {
+    "en": "Cannot choose between sword and spell. Wants both.",
+    "tr": "Kılıçla büyü arasında seçim yapamaz. İkisini de ister."
+   },
+   "essence": {
+    "en": "Changes fighting form on his own. Each change gives 30% more damage for 2 seconds.",
+    "tr": "Dövüş biçimini kendi değiştirir. Her değişimde 2 saniye %30 fazla hasar."
+   },
+   "sin": {
+    "name": {
+     "en": "Two hands",
+     "tr": "İki el"
+    },
+    "text": {
+     "en": "Striking with the sword fills your spell and casting fills your sword, but each drains the other a little. When both pass 60% they join by themselves: a huge blast goes off around you and your form bonus stays on for 3 seconds.",
+     "tr": "Kılıçla vurmak büyünü, büyü atmak kılıcını doldurur, ama öbürünü biraz boşaltır. İkisi de %60'ı geçince kendiliğinden birleşir: çevrende dev bir patlama olur ve 3 saniye biçim bonusun açık kalır."
+    }
+   },
+   "skill": {
+    "name": {
+     "en": "Rune burst",
+     "tr": "Rün patlaması"
+    },
+    "text": {
+     "en": "Blasts everything around and throws spells in six directions.",
+     "tr": "Çevresini patlatır, altı yöne büyü saçar."
+    }
+   },
+   "step": {
+    "name": {
+     "en": "Rune step",
+     "tr": "Rün adımı"
+    },
+    "text": {
+     "en": "A rune lights up underfoot and pushes him forward.",
+     "tr": "Ayağının altında bir rün parlar, onu ileri iter."
+    }
+   }
   },
   "warlock": {
    "name": {
@@ -150,7 +465,52 @@
     "felstaff",
     "ritual",
     "skullorb"
-   ]
+   ],
+   "meters": [
+    2,
+    1,
+    2,
+    3,
+    4
+   ],
+   "text": {
+    "en": "Writes today's pain into tomorrow. Tomorrow always comes.",
+    "tr": "Bugünün acısını yarına yazar. Yarın mutlaka gelir."
+   },
+   "essence": {
+    "en": "Even the price of his own skills is not taken at once. It is written to his debt.",
+    "tr": "Kendi yeteneklerinin bedeli de hemen alınmaz, borcuna yazılır."
+   },
+   "sin": {
+    "name": {
+     "en": "Debt",
+     "tr": "Borç"
+    },
+    "text": {
+     "en": "60% of the damage you take is not dealt at once. It is written to your debt and slowly taken from your health. In debt your damage grows by up to 40%. Hitting clears the debt, twice as fast up close. If you can't clear it, the debt kills you.",
+     "tr": "Aldığın hasarın %60'ı hemen işlemez, borcuna yazılır ve yavaş yavaş canından kesilir. Borçluyken hasarın %40'a kadar artar. Vurdukça borcun silinir, yakına vurursan iki kat hızlı. Silemezsen borç seni öldürür."
+    }
+   },
+   "skill": {
+    "name": {
+     "en": "Blood pact",
+     "tr": "Kan anlaşması"
+    },
+    "text": {
+     "en": "Adds 25% of your health to your debt. For 5 seconds you hit 60% harder and 25% faster.",
+     "tr": "Borcuna canının %25'i eklenir. 5 saniye %60 sert ve %25 hızlı vurursun."
+    }
+   },
+   "step": {
+    "name": {
+     "en": "Sink into shadow",
+     "tr": "Gölgeye batış"
+    },
+    "text": {
+     "en": "Sinks into the ground and glides with his shadow. Slow, but protects for longer.",
+     "tr": "Yere batar, gölgesiyle süzülür. Yavaştır ama daha uzun korur."
+    }
+   }
   },
   "barbarian": {
    "name": {
@@ -169,7 +529,52 @@
     "bonemaul",
     "boarspear",
     "hunthorn"
-   ]
+   ],
+   "meters": [
+    4,
+    2,
+    3,
+    3,
+    2
+   ],
+   "text": {
+    "en": "Grows stronger with anger. Does not know where to stop.",
+    "tr": "Kızdıkça güçlenir. Durması gereken yeri bilmez."
+   },
+   "essence": {
+    "en": "Rage fills 60% faster while health is below half.",
+    "tr": "Canı yarının altındayken öfkesi %60 daha çabuk dolar."
+   },
+   "sin": {
+    "name": {
+     "en": "Rage",
+     "tr": "Öfke"
+    },
+    "text": {
+     "en": "Your rage fills as you hit and take damage. The fuller it is, the harder and faster you strike. When it is full you go into a frenzy for 5 seconds: you are very strong and heal as you hit, but your armor does nothing. It fades if you don't hit.",
+     "tr": "Vurdukça ve hasar yedikçe öfken dolar, öfken doldukça sert ve hızlı vurursun. Tam dolunca 5 saniye çılgına dönersin: çok güçlüsün, vurdukça iyileşirsin ama zırhın işlemez. Vurmazsan söner."
+    }
+   },
+   "skill": {
+    "name": {
+     "en": "War cry",
+     "tr": "Savaş narası"
+    },
+    "text": {
+     "en": "Hits, pushes and slows everyone around. Fills 30 rage. In a frenzy the cry makes it last 1.5 seconds longer.",
+     "tr": "Çevrendekileri vurur, iter ve yavaşlatır. Öfken 30 dolar. Çılgınken naran çılgınlığı 1,5 saniye uzatır."
+    }
+   },
+   "step": {
+    "name": {
+     "en": "Pounce",
+     "tr": "Atılış"
+    },
+    "text": {
+     "en": "Leaps on all fours and shoves whatever is where he lands.",
+     "tr": "Dört ayak üstünde sıçrar, indiği yerdekini iter."
+    }
+   }
   },
   "paladin": {
    "name": {
@@ -188,7 +593,52 @@
     "mace",
     "sunshield",
     "censer"
-   ]
+   ],
+   "meters": [
+    4,
+    3,
+    1,
+    4,
+    1
+   ],
+   "text": {
+    "en": "First he lets them hit him. Then he judges them all.",
+    "tr": "Önce ona vurmalarına izin verir. Sonra hepsini yargılar."
+   },
+   "essence": {
+    "en": "Every 4th attack bursts with light and gives 2 health.",
+    "tr": "Her 4. saldırısı çevresinde ışık patlatır ve 2 can verir."
+   },
+   "sin": {
+    "name": {
+     "en": "Judgment",
+     "tr": "Yargı"
+    },
+    "text": {
+     "en": "A foe that touches or hits you is marked, together with those beside it. You hit the marked 40% harder (15% for bosses). Every marked foe still standing raises your damage by 6%, up to 30%. Holy ground judges all the marked at once and gives 1 health for each.",
+     "tr": "Sana dokunan ya da vuran düşman, yanındakilerle birlikte damgalanır. Damgalıya %40 (boss ise %15) sert vurursun, ayakta her damgalı hasarını %6 artırır, en çok %30. Kutsal zemin bütün damgalıları birden yargılar ve her biri için 1 can verir."
+    }
+   },
+   "skill": {
+    "name": {
+     "en": "Holy ground",
+     "tr": "Kutsal zemin"
+    },
+    "text": {
+     "en": "Judges the marked. For 6 seconds opens holy ground that burns foes and heals you.",
+     "tr": "Damgalıları yargılar. 6 saniye düşmanı yakan, seni iyileştiren kutsal bir alan açar."
+    }
+   },
+   "step": {
+    "name": {
+     "en": "Cover",
+     "tr": "Siper"
+    },
+    "text": {
+     "en": "Hides behind the light and moves forward step by heavy step.",
+     "tr": "Işığın arkasına saklanıp ağır ağır ilerler."
+    }
+   }
   },
   "priest": {
    "name": {
@@ -207,7 +657,52 @@
     "handbell",
     "relic",
     "holywater"
-   ]
+   ],
+   "meters": [
+    2,
+    1,
+    2,
+    3,
+    2
+   ],
+   "text": {
+    "en": "Believes he can save everyone. Whoever he fails to reach stays inside him.",
+    "tr": "Herkesi kurtarabileceğine inanır. Yetişemediği herkes içinde kalır."
+   },
+   "essence": {
+    "en": "2% of the damage dealt returns as health.",
+    "tr": "Verdiği hasarın %2'si can olarak döner."
+   },
+   "sin": {
+    "name": {
+     "en": "Savior",
+     "tr": "Kurtarıcı"
+    },
+    "text": {
+     "en": "Every 12 seconds a soul somewhere on the map asks for help. Stand beside it for 1.2 seconds and it is saved: you restore 10% of your health, light bursts and your faith grows. Each faith raises your damage by 7%, up to 6, and lasts for the climb. If you don't get there in 9 seconds you lose two faith.",
+     "tr": "12 saniyede bir haritada bir ruh yardım ister. Yanında 1,2 saniye durursan kurtulur: canının %10'u yenilenir, ışık patlar, inancın artar. İnanç başına hasarın %7 artar, en çok 6 ve tırmanış boyunca kalır. 9 saniyede yetişemezsen iki inanç kaybedersin."
+    }
+   },
+   "skill": {
+    "name": {
+     "en": "Divine light",
+     "tr": "İlahi ışık"
+    },
+    "text": {
+     "en": "Restores 22% of health, burns everyone around with light and stuns them.",
+     "tr": "Canının %22'sini yeniler, çevresindeki herkesi ışıkla yakıp sersemletir."
+    }
+   },
+   "step": {
+    "name": {
+     "en": "Glide",
+     "tr": "Süzülüş"
+    },
+    "text": {
+     "en": "Lifts off the ground and glides slowly. Protects the longest.",
+     "tr": "Yerden kesilir, ağırdan süzülür. En uzun süre koruyanı."
+    }
+   }
   },
   "druid": {
    "name": {
@@ -226,7 +721,52 @@
     "moonstaff",
     "seedbag",
     "antlerclub"
-   ]
+   ],
+   "meters": [
+    3,
+    2,
+    3,
+    2,
+    4
+   ],
+   "text": {
+    "en": "Flowers open wherever he steps. He lets nothing die.",
+    "tr": "Bastığı yerde çiçek açar. Hiçbir şeyin ölmesine izin vermez."
+   },
+   "essence": {
+    "en": "Buds grow around him. Walking over an open flower eats it and restores 5% of health.",
+    "tr": "Çevresinde filizler büyür. Açmış çiçeğin üstünden geçerse onu yer, canının %5'i yenilenir."
+   },
+   "sin": {
+    "name": {
+     "en": "Spring",
+     "tr": "Bahar"
+    },
+    "text": {
+     "en": "Some of the foes you kill leave a bud that ripens in 7 seconds. Your skill gathers them all: a ripe bud bursts hard and gives health. After 11 seconds a bud rots, scatters poison and takes 4% of your health.",
+     "tr": "Öldürdüğün düşmanların bir kısmından filiz çıkar ve 7 saniyede olgunlaşır. Yeteneğin hepsini toplar: olgun filiz sert patlar ve can verir. 11 saniyeyi geçen filiz çürür, zehir saçar ve canının %4'ünü alır."
+    }
+   },
+   "skill": {
+    "name": {
+     "en": "Flower shield",
+     "tr": "Çiçek kalkanı"
+    },
+    "text": {
+     "en": "Calls every flower to himself: they become a shield circling him, and explode when it breaks.",
+     "tr": "Bütün çiçekleri kendine çağırır: çevresinde dönen bir kalkan olurlar, kalkan dağılınca patlarlar."
+    }
+   },
+   "step": {
+    "name": {
+     "en": "Leaf step",
+     "tr": "Yaprak adımı"
+    },
+    "text": {
+     "en": "Scatters into leaves and gathers a step away.",
+     "tr": "Yaprak olup dağılır, bir adım ötede toplanır."
+    }
+   }
   }
  },
  "weapons": {
@@ -18592,6 +19132,79 @@
    ]
   }
  },
+ "paths": {
+  "knight": [
+   {
+    "name": {
+     "en": "Wall",
+     "tr": "Duvar"
+    },
+    "text": {
+     "en": "Your shield becomes your weapon",
+     "tr": "Kalkanın silahın olur"
+    },
+    "road": "tank",
+    "second": {
+     "id": "wall",
+     "name": {
+      "en": "Shield wall",
+      "tr": "Kalkan duvarı"
+     },
+     "text": {
+      "en": "You take 70% less damage for 3.5 seconds, those who hit you are shaken",
+      "tr": "3,5 saniye %70 az hasar alırsın, sana vuran sarsılır"
+     },
+     "cooldown": 13
+    }
+   },
+   {
+    "name": {
+     "en": "Warlord",
+     "tr": "Savaş beyi"
+    },
+    "text": {
+     "en": "Your sword cuts from afar",
+     "tr": "Kılıcın uzağa keser"
+    },
+    "road": "fighter",
+    "second": {
+     "id": "whirl",
+     "name": {
+      "en": "Spinning steel",
+      "tr": "Dönen çelik"
+     },
+     "text": {
+      "en": "You spin for 2.4 seconds and reap everyone around",
+      "tr": "2,4 saniye dönersin, çevrendeki herkesi biçersin"
+     },
+     "cooldown": 12
+    }
+   },
+   {
+    "name": {
+     "en": "Rune knight",
+     "tr": "Rün şövalyesi"
+    },
+    "text": {
+     "en": "Your charge scatters magic",
+     "tr": "Hücumun büyü saçar"
+    },
+    "road": "caster",
+    "second": {
+     "id": "spear",
+     "name": {
+      "en": "Rune spear",
+      "tr": "Rün mızrağı"
+     },
+     "text": {
+      "en": "You throw a long spear of light where you point, it pierces everyone in line",
+      "tr": "Gösterdiğin yöne uzun bir ışık mızrağı atarsın, hattaki herkesi deler"
+     },
+     "cooldown": 9
+    }
+   }
+  ]
+ },
  "trees": {
   "knight": [
    {
@@ -18603,6 +19216,11 @@
     "branch": "root",
     "needs": [],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Start the game with +12 gold",
+     "tr": "Oyuna +12 altınla başla"
+    },
     "cost": [
      2,
      3,
@@ -18623,6 +19241,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Health +12",
+     "tr": "Can +12"
+    },
     "cost": [
      3,
      4,
@@ -18643,6 +19266,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Damage +7%",
+     "tr": "Hasar +%7"
+    },
     "cost": [
      3,
      4,
@@ -18663,6 +19291,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Skill recharge speed +9%",
+     "tr": "Yetenek dolma hızı +%9"
+    },
     "cost": [
      3,
      4,
@@ -18683,6 +19316,11 @@
      "hp"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Once a game you come back from death with 50% health",
+     "tr": "Oyunda bir kez ölümden %50 canla dönersin"
+    },
     "cost": [
      18
     ],
@@ -18701,6 +19339,11 @@
      "might"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Your first weapon starts out rare",
+     "tr": "İlk silahın nadir başlar"
+    },
     "cost": [
      18
     ],
@@ -18719,6 +19362,11 @@
      "calm"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Armor +2",
+     "tr": "Zırh +2"
+    },
     "cost": [
      6,
      8
@@ -18738,6 +19386,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": 0,
+    "text": {
+     "en": "Every hit your shield blocks stuns those around you. Watch fills 30% faster",
+     "tr": "Kalkanın durdurduğu her darbe çevreyi sersemletir. Nöbet %30 daha çabuk dolar"
+    },
     "cost": [
      8
     ],
@@ -18757,6 +19410,11 @@
      "p0k"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Health +10, Armor +2",
+     "tr": "Can +10, Zırh +2"
+    },
     "cost": [
      4,
      6
@@ -18777,6 +19435,11 @@
      "p0a"
     ],
     "excludes": "p0B",
+    "opens": null,
+    "text": {
+     "en": "Taking damage causes a blast around you. The shield is ready 1 seconds sooner",
+     "tr": "Hasar alınca çevrende patlama olur. Kalkan 1 saniye erken dolar"
+    },
     "cost": [
      14
     ],
@@ -18796,6 +19459,11 @@
      "p0a"
     ],
     "excludes": "p0A",
+    "opens": null,
+    "text": {
+     "en": "You take 40% less damage below 35% health. A shield of 30 health, renewed when you go 4 seconds without being hit",
+     "tr": "Canın %35 altındayken %40 az hasar alırsın. 30 canlık kalkan, 4 saniye vurulmazsan yenilenir"
+    },
     "cost": [
      14
     ],
@@ -18816,6 +19484,11 @@
      "p0B"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Health per second +0.4, Health +8",
+     "tr": "Saniyede can +0,4, Can +8"
+    },
     "cost": [
      6,
      8
@@ -18836,6 +19509,11 @@
      "p0b"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "The skill gives a shield worth 20% of your health. Charge stuns for 1.5 seconds",
+     "tr": "Yetenek canının %20'si kadar kalkan verir. Hücum 1,5 saniye sersemletir"
+    },
     "cost": [
      24
     ],
@@ -18855,6 +19533,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": 1,
+    "text": {
+     "en": "Your close swings send a cutting wave forward",
+     "tr": "Yakın savuruşların ileri bir kesik dalgası yollar"
+    },
     "cost": [
      8
     ],
@@ -18873,6 +19556,11 @@
      "p1k"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Damage +7%",
+     "tr": "Hasar +%7"
+    },
     "cost": [
      4,
      6
@@ -18892,6 +19580,11 @@
      "p1a"
     ],
     "excludes": "p1B",
+    "opens": null,
+    "text": {
+     "en": "Health per kill +1.2. You get faster as you kill, up to 5 times over",
+     "tr": "Öldürme başına can +1,2. Öldürdükçe hızlanırsın, 5 kata kadar"
+    },
     "cost": [
      14
     ],
@@ -18911,6 +19604,11 @@
      "p1a"
     ],
     "excludes": "p1A",
+    "opens": null,
+    "text": {
+     "en": "You strike 2.2 times harder at half the speed",
+     "tr": "Yarı hızda, 2,2 kat sert vurursun"
+    },
     "cost": [
      14
     ],
@@ -18930,6 +19628,11 @@
      "p1B"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Critical chance +5%, Armor piercing +6%",
+     "tr": "Kritik ihtimali +%5, Zırh delme +%6"
+    },
     "cost": [
      6,
      8
@@ -18950,6 +19653,11 @@
      "p1b"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "You can use your skill twice in a row. You attack 50% faster for 3 seconds after a skill",
+     "tr": "Yeteneğini üst üste iki kez kullanabilirsin. Yetenekten sonra 3 saniye %50 hızlı saldırırsın"
+    },
     "cost": [
      24
     ],
@@ -18969,6 +19677,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": 2,
+    "text": {
+     "en": "The skill leaves fire on the ground for 5 seconds",
+     "tr": "Yetenek yerde 5 saniye ateş bırakır"
+    },
     "cost": [
      8
     ],
@@ -18987,6 +19700,11 @@
      "p2k"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Skill recharge speed +8%, Range and area +3%",
+     "tr": "Yetenek dolma hızı +%8, Menzil ve alan +%3"
+    },
     "cost": [
      4,
      6
@@ -19007,6 +19725,11 @@
      "p2a"
     ],
     "excludes": "p2B",
+    "opens": null,
+    "text": {
+     "en": "The skill raises a rune pillar that fires for 8 seconds",
+     "tr": "Yetenek 8 saniye ateş eden bir rün direği diker"
+    },
     "cost": [
      14
     ],
@@ -19025,6 +19748,11 @@
      "p2a"
     ],
     "excludes": "p2A",
+    "opens": null,
+    "text": {
+     "en": "Your skill first pulls foes toward you",
+     "tr": "Yeteneğin önce düşmanları kendine çeker"
+    },
     "cost": [
      14
     ],
@@ -19044,6 +19772,11 @@
      "p2B"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Skill damage +20%, Magic resistance piercing +6%",
+     "tr": "Yetenek hasarı +%20, Büyü direnci delme +%6"
+    },
     "cost": [
      6,
      8
@@ -19064,6 +19797,11 @@
      "p2b"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "The skill drops comets on 4 foes. Skill recharge speed +30%",
+     "tr": "Yetenek 4 düşmanın üstüne kuyruklu yıldız düşürür. Yetenek dolma hızı +%30"
+    },
     "cost": [
      24
     ],
@@ -19083,6 +19821,11 @@
     "branch": "root",
     "needs": [],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Start the game with +12 gold",
+     "tr": "Oyuna +12 altınla başla"
+    },
     "cost": [
      2,
      3,
@@ -19103,6 +19846,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Health +12",
+     "tr": "Can +12"
+    },
     "cost": [
      3,
      4,
@@ -19123,6 +19871,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Damage +7%",
+     "tr": "Hasar +%7"
+    },
     "cost": [
      3,
      4,
@@ -19143,6 +19896,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Skill recharge speed +9%",
+     "tr": "Yetenek dolma hızı +%9"
+    },
     "cost": [
      3,
      4,
@@ -19163,6 +19921,11 @@
      "hp"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Once a game you come back from death with 50% health",
+     "tr": "Oyunda bir kez ölümden %50 canla dönersin"
+    },
     "cost": [
      18
     ],
@@ -19181,6 +19944,11 @@
      "might"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Your first weapon starts out rare",
+     "tr": "İlk silahın nadir başlar"
+    },
     "cost": [
      18
     ],
@@ -19199,6 +19967,11 @@
      "calm"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Armor +2",
+     "tr": "Zırh +2"
+    },
     "cost": [
      6,
      8
@@ -19218,6 +19991,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": 0,
+    "text": {
+     "en": "You leave fire behind you as you walk. Burning and bleeding +30%",
+     "tr": "Yürürken arkanda ateş bırakırsın. Yakma ve kanama +%30"
+    },
     "cost": [
      8
     ],
@@ -19237,6 +20015,11 @@
      "p0k"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Skill recharge speed +8%, Range and area +3%",
+     "tr": "Yetenek dolma hızı +%8, Menzil ve alan +%3"
+    },
     "cost": [
      4,
      6
@@ -19257,6 +20040,11 @@
      "p0a"
     ],
     "excludes": "p0B",
+    "opens": null,
+    "text": {
+     "en": "Foes around you burn all the time",
+     "tr": "Çevrendeki düşmanlar durmadan yanar"
+    },
     "cost": [
      14
     ],
@@ -19275,6 +20063,11 @@
      "p0a"
     ],
     "excludes": "p0A",
+    "opens": null,
+    "text": {
+     "en": "The skill drops comets on 4 foes",
+     "tr": "Yetenek 4 düşmanın üstüne kuyruklu yıldız düşürür"
+    },
     "cost": [
      14
     ],
@@ -19294,6 +20087,11 @@
      "p0B"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Skill damage +20%, Magic resistance piercing +6%",
+     "tr": "Yetenek hasarı +%20, Büyü direnci delme +%6"
+    },
     "cost": [
      6,
      8
@@ -19314,6 +20112,11 @@
      "p0b"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "The skill leaves fire on the ground for 5 seconds. You can use your skill twice in a row",
+     "tr": "Yetenek yerde 5 saniye ateş bırakır. Yeteneğini üst üste iki kez kullanabilirsin"
+    },
     "cost": [
      24
     ],
@@ -19333,6 +20136,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": 1,
+    "text": {
+     "en": "Foes near you are slowed",
+     "tr": "Yakınındaki düşmanlar yavaşlar"
+    },
     "cost": [
      8
     ],
@@ -19351,6 +20159,11 @@
      "p1k"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Health +10, Armor +2",
+     "tr": "Can +10, Zırh +2"
+    },
     "cost": [
      4,
      6
@@ -19371,6 +20184,11 @@
      "p1a"
     ],
     "excludes": "p1B",
+    "opens": null,
+    "text": {
+     "en": "A shield of 32 health, renewed when you go 4 seconds without being hit",
+     "tr": "32 canlık kalkan, 4 saniye vurulmazsan yenilenir"
+    },
     "cost": [
      14
     ],
@@ -19389,6 +20207,11 @@
      "p1a"
     ],
     "excludes": "p1A",
+    "opens": null,
+    "text": {
+     "en": "A full spell waits 0.6 seconds longer in your hand, Armor +4",
+     "tr": "Tam büyü elinde 0,6 saniye daha bekler, Zırh +4"
+    },
     "cost": [
      14
     ],
@@ -19409,6 +20232,11 @@
      "p1B"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Health per second +0.4, Health +8",
+     "tr": "Saniyede can +0,4, Can +8"
+    },
     "cost": [
      6,
      8
@@ -19429,6 +20257,11 @@
      "p1b"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "The leap also blasts the place you left. You can use your skill twice in a row",
+     "tr": "Sıçrayış kalktığın yeri de patlatır. Yeteneğini üst üste iki kez kullanabilirsin"
+    },
     "cost": [
      24
     ],
@@ -19448,6 +20281,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": 2,
+    "text": {
+     "en": "Every attack also goes to a second target (half damage)",
+     "tr": "Her saldırı ikinci bir hedefe de gider (yarı hasar)"
+    },
     "cost": [
      8
     ],
@@ -19466,6 +20304,11 @@
      "p2k"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Damage +7%",
+     "tr": "Hasar +%7"
+    },
     "cost": [
      4,
      6
@@ -19485,6 +20328,11 @@
      "p2a"
     ],
     "excludes": "p2B",
+    "opens": null,
+    "text": {
+     "en": "A spell grows 35% faster in your hand, +1 projectiles (+2 jumps for lightning)",
+     "tr": "Büyü elinde %35 daha çabuk büyür, +1 mermi (şimşekte +2 sıçrama)"
+    },
     "cost": [
      14
     ],
@@ -19504,6 +20352,11 @@
      "p2a"
     ],
     "excludes": "p2A",
+    "opens": null,
+    "text": {
+     "en": "Damage +45%, health -30%",
+     "tr": "Hasar +%45, can -%30"
+    },
     "cost": [
      14
     ],
@@ -19523,6 +20376,11 @@
      "p2B"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Critical chance +5%, Armor piercing +6%",
+     "tr": "Kritik ihtimali +%5, Zırh delme +%6"
+    },
     "cost": [
      6,
      8
@@ -19543,6 +20401,11 @@
      "p2b"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "You attack 50% faster for 3 seconds after a skill. +1 projectiles (+2 jumps for lightning)",
+     "tr": "Yetenekten sonra 3 saniye %50 hızlı saldırırsın. +1 mermi (şimşekte +2 sıçrama)"
+    },
     "cost": [
      24
     ],
@@ -19562,6 +20425,11 @@
     "branch": "root",
     "needs": [],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Start the game with +12 gold",
+     "tr": "Oyuna +12 altınla başla"
+    },
     "cost": [
      2,
      3,
@@ -19582,6 +20450,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Health +12",
+     "tr": "Can +12"
+    },
     "cost": [
      3,
      4,
@@ -19602,6 +20475,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Damage +7%",
+     "tr": "Hasar +%7"
+    },
     "cost": [
      3,
      4,
@@ -19622,6 +20500,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Skill recharge speed +9%",
+     "tr": "Yetenek dolma hızı +%9"
+    },
     "cost": [
      3,
      4,
@@ -19642,6 +20525,11 @@
      "hp"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Once a game you come back from death with 50% health",
+     "tr": "Oyunda bir kez ölümden %50 canla dönersin"
+    },
     "cost": [
      18
     ],
@@ -19660,6 +20548,11 @@
      "might"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Your first weapon starts out rare",
+     "tr": "İlk silahın nadir başlar"
+    },
     "cost": [
      18
     ],
@@ -19678,6 +20571,11 @@
      "calm"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Armor +2",
+     "tr": "Zırh +2"
+    },
     "cost": [
      6,
      8
@@ -19697,6 +20595,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": 0,
+    "text": {
+     "en": "Standing still for half a second raises your damage by 60%",
+     "tr": "Yarım saniye durunca hasarın %60 artar"
+    },
     "cost": [
      8
     ],
@@ -19715,6 +20618,11 @@
      "p0k"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Damage +7%",
+     "tr": "Hasar +%7"
+    },
     "cost": [
      4,
      6
@@ -19734,6 +20642,11 @@
      "p0a"
     ],
     "excludes": "p0B",
+    "opens": null,
+    "text": {
+     "en": "You strike 2.2 times harder at half the speed. Pierce +2: your shots and thrusts pass through 2 more foes",
+     "tr": "Yarı hızda, 2,2 kat sert vurursun. Del +2: atışın ve saplaman 2 düşman daha geçer"
+    },
     "cost": [
      14
     ],
@@ -19753,6 +20666,11 @@
      "p0a"
     ],
     "excludes": "p0A",
+    "opens": null,
+    "text": {
+     "en": "Foes you hit take 20% more damage for 2 seconds. Your lust for the hunt grows 50% faster",
+     "tr": "Vurduğun düşman 2 saniye %20 fazla hasar alır. Av hevesi %50 daha çabuk artar"
+    },
     "cost": [
      14
     ],
@@ -19773,6 +20691,11 @@
      "p0B"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Critical chance +5%, Armor piercing +6%",
+     "tr": "Kritik ihtimali +%5, Zırh delme +%6"
+    },
     "cost": [
      6,
      8
@@ -19793,6 +20716,11 @@
      "p0b"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Tumble scatters 8 more arrows. The skill leaves a decoy in your place: foes run to it, then it explodes",
+     "tr": "Takla 8 ok daha saçar. Yetenek yerinde bir yem bırakır: düşman ona koşar, sonra patlar"
+    },
     "cost": [
      24
     ],
@@ -19812,6 +20740,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": 1,
+    "text": {
+     "en": "Walking without stopping raises your damage by up to 45%",
+     "tr": "Durmadan yürüdükçe hasarın %45'e kadar artar"
+    },
     "cost": [
      8
     ],
@@ -19830,6 +20763,11 @@
      "p1k"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Health +10, Armor +2",
+     "tr": "Can +10, Zırh +2"
+    },
     "cost": [
      4,
      6
@@ -19850,6 +20788,11 @@
      "p1a"
     ],
     "excludes": "p1B",
+    "opens": null,
+    "text": {
+     "en": "Dodge +18%. Dodging restores 4 health",
+     "tr": "Sıyrılma +%18. Sıyrılınca 4 can yenilersin"
+    },
     "cost": [
      14
     ],
@@ -19869,6 +20812,11 @@
      "p1a"
     ],
     "excludes": "p1A",
+    "opens": null,
+    "text": {
+     "en": "You get faster as you kill, up to 5 times over",
+     "tr": "Öldürdükçe hızlanırsın, 5 kata kadar"
+    },
     "cost": [
      14
     ],
@@ -19888,6 +20836,11 @@
      "p1B"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Health per second +0.4, Health +8",
+     "tr": "Saniyede can +0,4, Can +8"
+    },
     "cost": [
      6,
      8
@@ -19908,6 +20861,11 @@
      "p1b"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "You can use your skill twice in a row. Walking speed +10%",
+     "tr": "Yeteneğini üst üste iki kez kullanabilirsin. Yürüme hızı +%10"
+    },
     "cost": [
      24
     ],
@@ -19927,6 +20885,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": 2,
+    "text": {
+     "en": "The skill drops comets on 4 foes",
+     "tr": "Yetenek 4 düşmanın üstüne kuyruklu yıldız düşürür"
+    },
     "cost": [
      8
     ],
@@ -19945,6 +20908,11 @@
      "p2k"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Skill recharge speed +8%, Range and area +3%",
+     "tr": "Yetenek dolma hızı +%8, Menzil ve alan +%3"
+    },
     "cost": [
      4,
      6
@@ -19965,6 +20933,11 @@
      "p2a"
     ],
     "excludes": "p2B",
+    "opens": null,
+    "text": {
+     "en": "Every attack also goes to a second target (half damage)",
+     "tr": "Her saldırı ikinci bir hedefe de gider (yarı hasar)"
+    },
     "cost": [
      14
     ],
@@ -19983,6 +20956,11 @@
      "p2a"
     ],
     "excludes": "p2A",
+    "opens": null,
+    "text": {
+     "en": "You leave fire behind you as you walk. Your hits have a 20% chance to slow",
+     "tr": "Yürürken arkanda ateş bırakırsın. Vuruşların %20 ihtimalle yavaşlatır"
+    },
     "cost": [
      14
     ],
@@ -20003,6 +20981,11 @@
      "p2B"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Skill damage +20%, Magic resistance piercing +6%",
+     "tr": "Yetenek hasarı +%20, Büyü direnci delme +%6"
+    },
     "cost": [
      6,
      8
@@ -20023,6 +21006,11 @@
      "p2b"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "The skill raises a rune pillar that fires for 8 seconds. Every kill brings your skill 0.15 seconds closer, up to 40%",
+     "tr": "Yetenek 8 saniye ateş eden bir rün direği diker. Her öldürme yeteneği 0,15 saniye öne alır, en çok %40"
+    },
     "cost": [
      24
     ],
@@ -20042,6 +21030,11 @@
     "branch": "root",
     "needs": [],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Start the game with +12 gold",
+     "tr": "Oyuna +12 altınla başla"
+    },
     "cost": [
      2,
      3,
@@ -20062,6 +21055,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Health +12",
+     "tr": "Can +12"
+    },
     "cost": [
      3,
      4,
@@ -20082,6 +21080,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Damage +7%",
+     "tr": "Hasar +%7"
+    },
     "cost": [
      3,
      4,
@@ -20102,6 +21105,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Skill recharge speed +9%",
+     "tr": "Yetenek dolma hızı +%9"
+    },
     "cost": [
      3,
      4,
@@ -20122,6 +21130,11 @@
      "hp"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Once a game you come back from death with 50% health",
+     "tr": "Oyunda bir kez ölümden %50 canla dönersin"
+    },
     "cost": [
      18
     ],
@@ -20140,6 +21153,11 @@
      "might"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Your first weapon starts out rare",
+     "tr": "İlk silahın nadir başlar"
+    },
     "cost": [
      18
     ],
@@ -20158,6 +21176,11 @@
      "calm"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Armor +2",
+     "tr": "Zırh +2"
+    },
     "cost": [
      6,
      8
@@ -20177,6 +21200,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": 0,
+    "text": {
+     "en": "You become a giant: health +35%, range +15%, walking -12%",
+     "tr": "Devleşirsin: can +%35, menzil +%15, yürüme -%12"
+    },
     "cost": [
      8
     ],
@@ -20195,6 +21223,11 @@
      "p0k"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Health +10, Armor +2",
+     "tr": "Can +10, Zırh +2"
+    },
     "cost": [
      4,
      6
@@ -20215,6 +21248,11 @@
      "p0a"
     ],
     "excludes": "p0B",
+    "opens": null,
+    "text": {
+     "en": "Taking damage causes a blast around you",
+     "tr": "Hasar alınca çevrende patlama olur"
+    },
     "cost": [
      14
     ],
@@ -20233,6 +21271,11 @@
      "p0a"
     ],
     "excludes": "p0A",
+    "opens": null,
+    "text": {
+     "en": "A shield of 36 health, renewed when you go 4 seconds without being hit",
+     "tr": "36 canlık kalkan, 4 saniye vurulmazsan yenilenir"
+    },
     "cost": [
      14
     ],
@@ -20252,6 +21295,11 @@
      "p0B"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Health per second +0.4, Health +8",
+     "tr": "Saniyede can +0,4, Can +8"
+    },
     "cost": [
      6,
      8
@@ -20272,6 +21320,11 @@
      "p0b"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Ground slam strikes once more. The skill gives a shield worth 20% of your health",
+     "tr": "Yere vurma bir daha vurur. Yetenek canının %20'si kadar kalkan verir"
+    },
     "cost": [
      24
     ],
@@ -20291,6 +21344,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": 1,
+    "text": {
+     "en": "Damage +50% while your health is below half. You take 40% less damage below 35% health",
+     "tr": "Can yarının altındayken hasar +%50. Canın %35 altındayken %40 az hasar alırsın"
+    },
     "cost": [
      8
     ],
@@ -20310,6 +21368,11 @@
      "p1k"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Damage +7%",
+     "tr": "Hasar +%7"
+    },
     "cost": [
      4,
      6
@@ -20329,6 +21392,11 @@
      "p1a"
     ],
     "excludes": "p1B",
+    "opens": null,
+    "text": {
+     "en": "Every attack costs 1 health, your damage grows 40%",
+     "tr": "Her saldırı 1 can götürür, hasarın %40 artar"
+    },
     "cost": [
      14
     ],
@@ -20347,6 +21415,11 @@
      "p1a"
     ],
     "excludes": "p1A",
+    "opens": null,
+    "text": {
+     "en": "Every 4th attack explodes around you",
+     "tr": "Her 4. saldırı çevrende patlar"
+    },
     "cost": [
      14
     ],
@@ -20366,6 +21439,11 @@
      "p1B"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Critical chance +5%, Armor piercing +6%",
+     "tr": "Kritik ihtimali +%5, Zırh delme +%6"
+    },
     "cost": [
      6,
      8
@@ -20386,6 +21464,11 @@
      "p1b"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "You attack 50% faster for 3 seconds after a skill. Every kill brings your skill 0.12 seconds closer, up to 40%",
+     "tr": "Yetenekten sonra 3 saniye %50 hızlı saldırırsın. Her öldürme yeteneği 0,12 saniye öne alır, en çok %40"
+    },
     "cost": [
      24
     ],
@@ -20405,6 +21488,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": 2,
+    "text": {
+     "en": "The skill raises a rune pillar that fires for 8 seconds",
+     "tr": "Yetenek 8 saniye ateş eden bir rün direği diker"
+    },
     "cost": [
      8
     ],
@@ -20423,6 +21511,11 @@
      "p2k"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Skill recharge speed +8%, Range and area +3%",
+     "tr": "Yetenek dolma hızı +%8, Menzil ve alan +%3"
+    },
     "cost": [
      4,
      6
@@ -20443,6 +21536,11 @@
      "p2a"
     ],
     "excludes": "p2B",
+    "opens": null,
+    "text": {
+     "en": "Your burden slows you half as much. Every hit strips the foe's armor",
+     "tr": "Yükün seni yarı yarıya az yavaşlatır. Her vuruşun düşmanın zırhını söker"
+    },
     "cost": [
      14
     ],
@@ -20462,6 +21560,11 @@
      "p2a"
     ],
     "excludes": "p2A",
+    "opens": null,
+    "text": {
+     "en": "The skill leaves a decoy in your place: foes run to it, then it explodes",
+     "tr": "Yetenek yerinde bir yem bırakır: düşman ona koşar, sonra patlar"
+    },
     "cost": [
      14
     ],
@@ -20481,6 +21584,11 @@
      "p2B"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Skill damage +20%, Magic resistance piercing +6%",
+     "tr": "Yetenek hasarı +%20, Büyü direnci delme +%6"
+    },
     "cost": [
      6,
      8
@@ -20501,6 +21609,11 @@
      "p2b"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "You can use your skill twice in a row. Your skill first pulls foes toward you",
+     "tr": "Yeteneğini üst üste iki kez kullanabilirsin. Yeteneğin önce düşmanları kendine çeker"
+    },
     "cost": [
      24
     ],
@@ -20520,6 +21633,11 @@
     "branch": "root",
     "needs": [],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Start the game with +12 gold",
+     "tr": "Oyuna +12 altınla başla"
+    },
     "cost": [
      2,
      3,
@@ -20540,6 +21658,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Health +12",
+     "tr": "Can +12"
+    },
     "cost": [
      3,
      4,
@@ -20560,6 +21683,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Damage +7%",
+     "tr": "Hasar +%7"
+    },
     "cost": [
      3,
      4,
@@ -20580,6 +21708,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Skill recharge speed +9%",
+     "tr": "Yetenek dolma hızı +%9"
+    },
     "cost": [
      3,
      4,
@@ -20600,6 +21733,11 @@
      "hp"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Once a game you come back from death with 50% health",
+     "tr": "Oyunda bir kez ölümden %50 canla dönersin"
+    },
     "cost": [
      18
     ],
@@ -20618,6 +21756,11 @@
      "might"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Your first weapon starts out rare",
+     "tr": "İlk silahın nadir başlar"
+    },
     "cost": [
      18
     ],
@@ -20636,6 +21779,11 @@
      "calm"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Armor +2",
+     "tr": "Zırh +2"
+    },
     "cost": [
      6,
      8
@@ -20655,6 +21803,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": 0,
+    "text": {
+     "en": "Dodge +12%, The hit after a dodge is 60% harder",
+     "tr": "Sıyrılma +%12, Sıyrıldıktan sonraki vuruş %60 daha sert"
+    },
     "cost": [
      8
     ],
@@ -20674,6 +21827,11 @@
      "p0k"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Health +10, Armor +2",
+     "tr": "Can +10, Zırh +2"
+    },
     "cost": [
      4,
      6
@@ -20694,6 +21852,11 @@
      "p0a"
     ],
     "excludes": "p0B",
+    "opens": null,
+    "text": {
+     "en": "Dodging causes a blast around you",
+     "tr": "Sıyrılınca çevrende patlama olur"
+    },
     "cost": [
      14
     ],
@@ -20712,6 +21875,11 @@
      "p0a"
     ],
     "excludes": "p0A",
+    "opens": null,
+    "text": {
+     "en": "Half of your sheath stays when you are hit",
+     "tr": "Darbe alınca kının yarısı kalır"
+    },
     "cost": [
      14
     ],
@@ -20731,6 +21899,11 @@
      "p0B"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Health per second +0.4, Health +8",
+     "tr": "Saniyede can +0,4, Can +8"
+    },
     "cost": [
      6,
      8
@@ -20751,6 +21924,11 @@
      "p0b"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "You can use your skill twice in a row. Light slash reaches much farther",
+     "tr": "Yeteneğini üst üste iki kez kullanabilirsin. Işık kesişi çok daha uzağa gider"
+    },
     "cost": [
      24
     ],
@@ -20770,6 +21948,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": 1,
+    "text": {
+     "en": "Standing still for half a second raises your damage by 60%. Sheath fills +25% faster",
+     "tr": "Yarım saniye durunca hasarın %60 artar. Kın dolma hızı +%25"
+    },
     "cost": [
      8
     ],
@@ -20789,6 +21972,11 @@
      "p1k"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Damage +7%",
+     "tr": "Hasar +%7"
+    },
     "cost": [
      4,
      6
@@ -20808,6 +21996,11 @@
      "p1a"
     ],
     "excludes": "p1B",
+    "opens": null,
+    "text": {
+     "en": "You strike 2.2 times harder at half the speed",
+     "tr": "Yarı hızda, 2,2 kat sert vurursun"
+    },
     "cost": [
      14
     ],
@@ -20826,6 +22019,11 @@
      "p1a"
     ],
     "excludes": "p1A",
+    "opens": null,
+    "text": {
+     "en": "You kill any foe that falls below 15% health, Critical damage +40%",
+     "tr": "Canı %15 altına inen düşmanı öldürürsün, Kritik hasarı +%40"
+    },
     "cost": [
      14
     ],
@@ -20846,6 +22044,11 @@
      "p1B"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Critical chance +5%, Armor piercing +6%",
+     "tr": "Kritik ihtimali +%5, Zırh delme +%6"
+    },
     "cost": [
      6,
      8
@@ -20866,6 +22069,11 @@
      "p1b"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Light slash reaches much farther. You attack 50% faster for 3 seconds after a skill",
+     "tr": "Işık kesişi çok daha uzağa gider. Yetenekten sonra 3 saniye %50 hızlı saldırırsın"
+    },
     "cost": [
      24
     ],
@@ -20885,6 +22093,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": 2,
+    "text": {
+     "en": "Your close swings send a cutting wave forward",
+     "tr": "Yakın savuruşların ileri bir kesik dalgası yollar"
+    },
     "cost": [
      8
     ],
@@ -20903,6 +22116,11 @@
      "p2k"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Skill recharge speed +8%, Range and area +3%",
+     "tr": "Yetenek dolma hızı +%8, Menzil ve alan +%3"
+    },
     "cost": [
      4,
      6
@@ -20923,6 +22141,11 @@
      "p2a"
     ],
     "excludes": "p2B",
+    "opens": null,
+    "text": {
+     "en": "A critical hit leaps to a nearby foe. Critical chance +8%",
+     "tr": "Kritik vuruş yakındaki düşmana sıçrar. Kritik ihtimali +%8"
+    },
     "cost": [
      14
     ],
@@ -20942,6 +22165,11 @@
      "p2a"
     ],
     "excludes": "p2A",
+    "opens": null,
+    "text": {
+     "en": "The skill leaves a decoy in your place: foes run to it, then it explodes",
+     "tr": "Yetenek yerinde bir yem bırakır: düşman ona koşar, sonra patlar"
+    },
     "cost": [
      14
     ],
@@ -20961,6 +22189,11 @@
      "p2B"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Skill damage +20%, Magic resistance piercing +6%",
+     "tr": "Yetenek hasarı +%20, Büyü direnci delme +%6"
+    },
     "cost": [
      6,
      8
@@ -20981,6 +22214,11 @@
      "p2b"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "The skill drops comets on 4 foes. Every kill brings your skill 0.12 seconds closer, up to 40%",
+     "tr": "Yetenek 4 düşmanın üstüne kuyruklu yıldız düşürür. Her öldürme yeteneği 0,12 saniye öne alır, en çok %40"
+    },
     "cost": [
      24
     ],
@@ -21000,6 +22238,11 @@
     "branch": "root",
     "needs": [],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Start the game with +12 gold",
+     "tr": "Oyuna +12 altınla başla"
+    },
     "cost": [
      2,
      3,
@@ -21020,6 +22263,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Health +12",
+     "tr": "Can +12"
+    },
     "cost": [
      3,
      4,
@@ -21040,6 +22288,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Damage +7%",
+     "tr": "Hasar +%7"
+    },
     "cost": [
      3,
      4,
@@ -21060,6 +22313,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Skill recharge speed +9%",
+     "tr": "Yetenek dolma hızı +%9"
+    },
     "cost": [
      3,
      4,
@@ -21080,6 +22338,11 @@
      "hp"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Once a game you come back from death with 50% health",
+     "tr": "Oyunda bir kez ölümden %50 canla dönersin"
+    },
     "cost": [
      18
     ],
@@ -21098,6 +22361,11 @@
      "might"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Your first weapon starts out rare",
+     "tr": "İlk silahın nadir başlar"
+    },
     "cost": [
      18
     ],
@@ -21116,6 +22384,11 @@
      "calm"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Armor +2",
+     "tr": "Zırh +2"
+    },
     "cost": [
      6,
      8
@@ -21135,6 +22408,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": 0,
+    "text": {
+     "en": "The skill leaves a decoy in your place: foes run to it, then it explodes",
+     "tr": "Yetenek yerinde bir yem bırakır: düşman ona koşar, sonra patlar"
+    },
     "cost": [
      8
     ],
@@ -21153,6 +22431,11 @@
      "p0k"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Health +10, Armor +2",
+     "tr": "Can +10, Zırh +2"
+    },
     "cost": [
      4,
      6
@@ -21173,6 +22456,11 @@
      "p0a"
     ],
     "excludes": "p0B",
+    "opens": null,
+    "text": {
+     "en": "Dodge +18%. Dodging restores 4 health",
+     "tr": "Sıyrılma +%18. Sıyrılınca 4 can yenilersin"
+    },
     "cost": [
      14
     ],
@@ -21192,6 +22480,11 @@
      "p0a"
     ],
     "excludes": "p0A",
+    "opens": null,
+    "text": {
+     "en": "Health per kill +1.4",
+     "tr": "Öldürme başına can +1,4"
+    },
     "cost": [
      14
     ],
@@ -21211,6 +22504,11 @@
      "p0B"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Health per second +0.4, Health +8",
+     "tr": "Saniyede can +0,4, Can +8"
+    },
     "cost": [
      6,
      8
@@ -21231,6 +22529,11 @@
      "p0b"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "You can use your skill twice in a row. You stay untouchable for 0.5 more seconds after Shadow step",
+     "tr": "Yeteneğini üst üste iki kez kullanabilirsin. Gölge adımından sonra 0,5 saniye daha dokunulmazsın"
+    },
     "cost": [
      24
     ],
@@ -21250,6 +22553,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": 1,
+    "text": {
+     "en": "You kill any foe that falls below 18% health, Ambush hits 0.6 times harder",
+     "tr": "Canı %18 altına inen düşmanı öldürürsün, Pusu 0,6 kat daha sert"
+    },
     "cost": [
      8
     ],
@@ -21269,6 +22577,11 @@
      "p1k"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Damage +7%",
+     "tr": "Hasar +%7"
+    },
     "cost": [
      4,
      6
@@ -21288,6 +22601,11 @@
      "p1a"
     ],
     "excludes": "p1B",
+    "opens": null,
+    "text": {
+     "en": "Foes you hit take 20% more damage for 2 seconds. The chain breaks 1 seconds later",
+     "tr": "Vurduğun düşman 2 saniye %20 fazla hasar alır. Zincir 1 saniye geç kopar"
+    },
     "cost": [
      14
     ],
@@ -21307,6 +22625,11 @@
      "p1a"
     ],
     "excludes": "p1A",
+    "opens": null,
+    "text": {
+     "en": "A critical hit leaps to a nearby foe. Critical chance +10%",
+     "tr": "Kritik vuruş yakındaki düşmana sıçrar. Kritik ihtimali +%10"
+    },
     "cost": [
      14
     ],
@@ -21327,6 +22650,11 @@
      "p1B"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Critical chance +5%, Armor piercing +6%",
+     "tr": "Kritik ihtimali +%5, Zırh delme +%6"
+    },
     "cost": [
      6,
      8
@@ -21347,6 +22675,11 @@
      "p1b"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Every kill brings your skill 0.35 seconds closer, up to 40%. You attack 50% faster for 3 seconds after a skill",
+     "tr": "Her öldürme yeteneği 0,35 saniye öne alır, en çok %40. Yetenekten sonra 3 saniye %50 hızlı saldırırsın"
+    },
     "cost": [
      24
     ],
@@ -21366,6 +22699,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": 2,
+    "text": {
+     "en": "Burning and bleeding +60%, Your hits have a 15% chance to slow",
+     "tr": "Yakma ve kanama +%60, Vuruşların %15 ihtimalle yavaşlatır"
+    },
     "cost": [
      8
     ],
@@ -21385,6 +22723,11 @@
      "p2k"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Skill recharge speed +8%, Range and area +3%",
+     "tr": "Yetenek dolma hızı +%8, Menzil ve alan +%3"
+    },
     "cost": [
      4,
      6
@@ -21405,6 +22748,11 @@
      "p2a"
     ],
     "excludes": "p2B",
+    "opens": null,
+    "text": {
+     "en": "You leave fire behind you as you walk",
+     "tr": "Yürürken arkanda ateş bırakırsın"
+    },
     "cost": [
      14
     ],
@@ -21423,6 +22771,11 @@
      "p2a"
     ],
     "excludes": "p2A",
+    "opens": null,
+    "text": {
+     "en": "Foes explode when they die",
+     "tr": "Ölen düşman patlar"
+    },
     "cost": [
      14
     ],
@@ -21442,6 +22795,11 @@
      "p2B"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Skill damage +20%, Magic resistance piercing +6%",
+     "tr": "Yetenek hasarı +%20, Büyü direnci delme +%6"
+    },
     "cost": [
      6,
      8
@@ -21462,6 +22820,11 @@
      "p2b"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "The skill leaves fire on the ground for 5 seconds. Your skill first pulls foes toward you",
+     "tr": "Yetenek yerde 5 saniye ateş bırakır. Yeteneğin önce düşmanları kendine çeker"
+    },
     "cost": [
      24
     ],
@@ -21481,6 +22844,11 @@
     "branch": "root",
     "needs": [],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Start the game with +12 gold",
+     "tr": "Oyuna +12 altınla başla"
+    },
     "cost": [
      2,
      3,
@@ -21501,6 +22869,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Health +12",
+     "tr": "Can +12"
+    },
     "cost": [
      3,
      4,
@@ -21521,6 +22894,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Damage +7%",
+     "tr": "Hasar +%7"
+    },
     "cost": [
      3,
      4,
@@ -21541,6 +22919,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Skill recharge speed +9%",
+     "tr": "Yetenek dolma hızı +%9"
+    },
     "cost": [
      3,
      4,
@@ -21561,6 +22944,11 @@
      "hp"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Once a game you come back from death with 50% health",
+     "tr": "Oyunda bir kez ölümden %50 canla dönersin"
+    },
     "cost": [
      18
     ],
@@ -21579,6 +22967,11 @@
      "might"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Your first weapon starts out rare",
+     "tr": "İlk silahın nadir başlar"
+    },
     "cost": [
      18
     ],
@@ -21597,6 +22990,11 @@
      "calm"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Armor +2",
+     "tr": "Zırh +2"
+    },
     "cost": [
      6,
      8
@@ -21616,6 +23014,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": 0,
+    "text": {
+     "en": "A shield of 30 health, renewed when you go 4 seconds without being hit",
+     "tr": "30 canlık kalkan, 4 saniye vurulmazsan yenilenir"
+    },
     "cost": [
      8
     ],
@@ -21634,6 +23037,11 @@
      "p0k"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Health +10, Armor +2",
+     "tr": "Can +10, Zırh +2"
+    },
     "cost": [
      4,
      6
@@ -21654,6 +23062,11 @@
      "p0a"
     ],
     "excludes": "p0B",
+    "opens": null,
+    "text": {
+     "en": "You swallow shots that come near, one every 1.5 seconds. Taking damage causes a blast around you",
+     "tr": "Yaklaşan mermileri yutarsın, 1,5 saniyede bir. Hasar alınca çevrende patlama olur"
+    },
     "cost": [
      14
     ],
@@ -21673,6 +23086,11 @@
      "p0a"
     ],
     "excludes": "p0A",
+    "opens": null,
+    "text": {
+     "en": "Armor +6. You take 40% less damage below 35% health",
+     "tr": "Zırh +6. Canın %35 altındayken %40 az hasar alırsın"
+    },
     "cost": [
      14
     ],
@@ -21693,6 +23111,11 @@
      "p0B"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Health per second +0.4, Health +8",
+     "tr": "Saniyede can +0,4, Can +8"
+    },
     "cost": [
      6,
      8
@@ -21713,6 +23136,11 @@
      "p0b"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "The skill gives a shield worth 20% of your health. Your skill first pulls foes toward you",
+     "tr": "Yetenek canının %20'si kadar kalkan verir. Yeteneğin önce düşmanları kendine çeker"
+    },
     "cost": [
      24
     ],
@@ -21732,6 +23160,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": 1,
+    "text": {
+     "en": "20% more damage when you change form. Sword and spell fill 25% faster. Walking without stopping raises your damage by up to 45%",
+     "tr": "Biçim değiştirince hasar %20 daha fazla. Kılıç ve büyü %25 daha çabuk dolar. Durmadan yürüdükçe hasarın %45'e kadar artar"
+    },
     "cost": [
      8
     ],
@@ -21752,6 +23185,11 @@
      "p1k"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Damage +7%",
+     "tr": "Hasar +%7"
+    },
     "cost": [
      4,
      6
@@ -21771,6 +23209,11 @@
      "p1a"
     ],
     "excludes": "p1B",
+    "opens": null,
+    "text": {
+     "en": "Your close swings send a cutting wave forward",
+     "tr": "Yakın savuruşların ileri bir kesik dalgası yollar"
+    },
     "cost": [
      14
     ],
@@ -21789,6 +23232,11 @@
      "p1a"
     ],
     "excludes": "p1A",
+    "opens": null,
+    "text": {
+     "en": "You get faster as you kill, up to 5 times over",
+     "tr": "Öldürdükçe hızlanırsın, 5 kata kadar"
+    },
     "cost": [
      14
     ],
@@ -21808,6 +23256,11 @@
      "p1B"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Critical chance +5%, Armor piercing +6%",
+     "tr": "Kritik ihtimali +%5, Zırh delme +%6"
+    },
     "cost": [
      6,
      8
@@ -21828,6 +23281,11 @@
      "p1b"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "You attack 50% faster for 3 seconds after a skill. You can use your skill twice in a row",
+     "tr": "Yetenekten sonra 3 saniye %50 hızlı saldırırsın. Yeteneğini üst üste iki kez kullanabilirsin"
+    },
     "cost": [
      24
     ],
@@ -21847,6 +23305,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": 2,
+    "text": {
+     "en": "Every attack also goes to a second target (half damage)",
+     "tr": "Her saldırı ikinci bir hedefe de gider (yarı hasar)"
+    },
     "cost": [
      8
     ],
@@ -21865,6 +23328,11 @@
      "p2k"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Skill recharge speed +8%, Range and area +3%",
+     "tr": "Yetenek dolma hızı +%8, Menzil ve alan +%3"
+    },
     "cost": [
      4,
      6
@@ -21885,6 +23353,11 @@
      "p2a"
     ],
     "excludes": "p2B",
+    "opens": null,
+    "text": {
+     "en": "The skill raises a rune pillar that fires for 8 seconds",
+     "tr": "Yetenek 8 saniye ateş eden bir rün direği diker"
+    },
     "cost": [
      14
     ],
@@ -21903,6 +23376,11 @@
      "p2a"
     ],
     "excludes": "p2A",
+    "opens": null,
+    "text": {
+     "en": "Rune burst fires in 4 more directions, Range and area +12%",
+     "tr": "Rün patlaması 4 yöne daha saçar, Menzil ve alan +%12"
+    },
     "cost": [
      14
     ],
@@ -21923,6 +23401,11 @@
      "p2B"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Skill damage +20%, Magic resistance piercing +6%",
+     "tr": "Yetenek hasarı +%20, Büyü direnci delme +%6"
+    },
     "cost": [
      6,
      8
@@ -21943,6 +23426,11 @@
      "p2b"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "The skill drops comets on 4 foes. Rune burst fires in 4 more directions",
+     "tr": "Yetenek 4 düşmanın üstüne kuyruklu yıldız düşürür. Rün patlaması 4 yöne daha saçar"
+    },
     "cost": [
      24
     ],
@@ -21962,6 +23450,11 @@
     "branch": "root",
     "needs": [],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Start the game with +12 gold",
+     "tr": "Oyuna +12 altınla başla"
+    },
     "cost": [
      2,
      3,
@@ -21982,6 +23475,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Health +12",
+     "tr": "Can +12"
+    },
     "cost": [
      3,
      4,
@@ -22002,6 +23500,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Damage +7%",
+     "tr": "Hasar +%7"
+    },
     "cost": [
      3,
      4,
@@ -22022,6 +23525,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Skill recharge speed +9%",
+     "tr": "Yetenek dolma hızı +%9"
+    },
     "cost": [
      3,
      4,
@@ -22042,6 +23550,11 @@
      "hp"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Once a game you come back from death with 50% health",
+     "tr": "Oyunda bir kez ölümden %50 canla dönersin"
+    },
     "cost": [
      18
     ],
@@ -22060,6 +23573,11 @@
      "might"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Your first weapon starts out rare",
+     "tr": "İlk silahın nadir başlar"
+    },
     "cost": [
      18
     ],
@@ -22078,6 +23596,11 @@
      "calm"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Armor +2",
+     "tr": "Zırh +2"
+    },
     "cost": [
      6,
      8
@@ -22097,6 +23620,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": 0,
+    "text": {
+     "en": "Every attack costs 1 health, your damage grows 40%. Health per kill +0.6",
+     "tr": "Her saldırı 1 can götürür, hasarın %40 artar. Öldürme başına can +0,6"
+    },
     "cost": [
      8
     ],
@@ -22116,6 +23644,11 @@
      "p0k"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Damage +7%",
+     "tr": "Hasar +%7"
+    },
     "cost": [
      4,
      6
@@ -22135,6 +23668,11 @@
      "p0a"
     ],
     "excludes": "p0B",
+    "opens": null,
+    "text": {
+     "en": "Damage +50% while your health is below half. You take 40% less damage below 35% health",
+     "tr": "Can yarının altındayken hasar +%50. Canın %35 altındayken %40 az hasar alırsın"
+    },
     "cost": [
      14
     ],
@@ -22154,6 +23692,11 @@
      "p0a"
     ],
     "excludes": "p0A",
+    "opens": null,
+    "text": {
+     "en": "Damage +45%, health -30%",
+     "tr": "Hasar +%45, can -%30"
+    },
     "cost": [
      14
     ],
@@ -22173,6 +23716,11 @@
      "p0B"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Critical chance +5%, Armor piercing +6%",
+     "tr": "Kritik ihtimali +%5, Zırh delme +%6"
+    },
     "cost": [
      6,
      8
@@ -22193,6 +23741,11 @@
      "p0b"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Blood pact lasts 2 seconds longer. Blood pact adds 8% less to your debt. The skill restores 8% of your health",
+     "tr": "Kan anlaşması 2 saniye uzun sürer. Kan anlaşması borcuna %8 daha az ekler. Yetenek canının %8'ini yeniler"
+    },
     "cost": [
      24
     ],
@@ -22213,6 +23766,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": 1,
+    "text": {
+     "en": "15% more of the damage is written to your debt, Your hits clear debt 20% faster",
+     "tr": "Hasarın %15 fazlası borca yazılır, Vuruşların borcu %20 daha çabuk siler"
+    },
     "cost": [
      8
     ],
@@ -22232,6 +23790,11 @@
      "p1k"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Skill recharge speed +8%, Range and area +3%",
+     "tr": "Yetenek dolma hızı +%8, Menzil ve alan +%3"
+    },
     "cost": [
      4,
      6
@@ -22252,6 +23815,11 @@
      "p1a"
     ],
     "excludes": "p1B",
+    "opens": null,
+    "text": {
+     "en": "Your hits clear debt 50% faster",
+     "tr": "Vuruşların borcu %50 daha çabuk siler"
+    },
     "cost": [
      14
     ],
@@ -22270,6 +23838,11 @@
      "p1a"
     ],
     "excludes": "p1A",
+    "opens": null,
+    "text": {
+     "en": "Clearing a large debt causes a blast around you",
+     "tr": "Büyük bir borcu sıfırlayınca çevrende patlama olur"
+    },
     "cost": [
      14
     ],
@@ -22289,6 +23862,11 @@
      "p1B"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Skill damage +20%, Magic resistance piercing +6%",
+     "tr": "Yetenek hasarı +%20, Büyü direnci delme +%6"
+    },
     "cost": [
      6,
      8
@@ -22309,6 +23887,11 @@
      "p1b"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "You can use your skill twice in a row. Your skill first pulls foes toward you",
+     "tr": "Yeteneğini üst üste iki kez kullanabilirsin. Yeteneğin önce düşmanları kendine çeker"
+    },
     "cost": [
      24
     ],
@@ -22328,6 +23911,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": 2,
+    "text": {
+     "en": "Foes around you burn all the time. Burning and bleeding +30%",
+     "tr": "Çevrendeki düşmanlar durmadan yanar. Yakma ve kanama +%30"
+    },
     "cost": [
      8
     ],
@@ -22347,6 +23935,11 @@
      "p2k"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Health +10, Armor +2",
+     "tr": "Can +10, Zırh +2"
+    },
     "cost": [
      4,
      6
@@ -22367,6 +23960,11 @@
      "p2a"
     ],
     "excludes": "p2B",
+    "opens": null,
+    "text": {
+     "en": "A shield of 30 health, renewed when you go 4 seconds without being hit, Armor +3",
+     "tr": "30 canlık kalkan, 4 saniye vurulmazsan yenilenir, Zırh +3"
+    },
     "cost": [
      14
     ],
@@ -22386,6 +23984,11 @@
      "p2a"
     ],
     "excludes": "p2A",
+    "opens": null,
+    "text": {
+     "en": "Foes explode when they die",
+     "tr": "Ölen düşman patlar"
+    },
     "cost": [
      14
     ],
@@ -22405,6 +24008,11 @@
      "p2B"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Health per second +0.4, Health +8",
+     "tr": "Saniyede can +0,4, Can +8"
+    },
     "cost": [
      6,
      8
@@ -22425,6 +24033,11 @@
      "p2b"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "The skill raises a rune pillar that fires for 8 seconds. The skill leaves fire on the ground for 5 seconds",
+     "tr": "Yetenek 8 saniye ateş eden bir rün direği diker. Yetenek yerde 5 saniye ateş bırakır"
+    },
     "cost": [
      24
     ],
@@ -22444,6 +24057,11 @@
     "branch": "root",
     "needs": [],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Start the game with +12 gold",
+     "tr": "Oyuna +12 altınla başla"
+    },
     "cost": [
      2,
      3,
@@ -22464,6 +24082,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Health +12",
+     "tr": "Can +12"
+    },
     "cost": [
      3,
      4,
@@ -22484,6 +24107,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Damage +7%",
+     "tr": "Hasar +%7"
+    },
     "cost": [
      3,
      4,
@@ -22504,6 +24132,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Skill recharge speed +9%",
+     "tr": "Yetenek dolma hızı +%9"
+    },
     "cost": [
      3,
      4,
@@ -22524,6 +24157,11 @@
      "hp"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Once a game you come back from death with 50% health",
+     "tr": "Oyunda bir kez ölümden %50 canla dönersin"
+    },
     "cost": [
      18
     ],
@@ -22542,6 +24180,11 @@
      "might"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Your first weapon starts out rare",
+     "tr": "İlk silahın nadir başlar"
+    },
     "cost": [
      18
     ],
@@ -22560,6 +24203,11 @@
      "calm"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Armor +2",
+     "tr": "Zırh +2"
+    },
     "cost": [
      6,
      8
@@ -22579,6 +24227,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": 0,
+    "text": {
+     "en": "Rage gained +35%",
+     "tr": "Öfke kazancı +%35"
+    },
     "cost": [
      8
     ],
@@ -22597,6 +24250,11 @@
      "p0k"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Damage +7%",
+     "tr": "Hasar +%7"
+    },
     "cost": [
      4,
      6
@@ -22616,6 +24274,11 @@
      "p0a"
     ],
     "excludes": "p0B",
+    "opens": null,
+    "text": {
+     "en": "Damage +50% while your health is below half",
+     "tr": "Can yarının altındayken hasar +%50"
+    },
     "cost": [
      14
     ],
@@ -22634,6 +24297,11 @@
      "p0a"
     ],
     "excludes": "p0A",
+    "opens": null,
+    "text": {
+     "en": "In a frenzy every kill gives 2 health",
+     "tr": "Çılgınken her öldürme 2 can verir"
+    },
     "cost": [
      14
     ],
@@ -22653,6 +24321,11 @@
      "p0B"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Critical chance +5%, Armor piercing +6%",
+     "tr": "Kritik ihtimali +%5, Zırh delme +%6"
+    },
     "cost": [
      6,
      8
@@ -22673,6 +24346,11 @@
      "p0b"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Frenzy lasts 2.5 seconds longer. You get faster as you kill, up to 5 times over",
+     "tr": "Çılgınlık 2,5 saniye uzun sürer. Öldürdükçe hızlanırsın, 5 kata kadar"
+    },
     "cost": [
      24
     ],
@@ -22692,6 +24370,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": 1,
+    "text": {
+     "en": "You become a giant: health +35%, range +15%, walking -12%",
+     "tr": "Devleşirsin: can +%35, menzil +%15, yürüme -%12"
+    },
     "cost": [
      8
     ],
@@ -22710,6 +24393,11 @@
      "p1k"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Health +10, Armor +2",
+     "tr": "Can +10, Zırh +2"
+    },
     "cost": [
      4,
      6
@@ -22730,6 +24418,11 @@
      "p1a"
     ],
     "excludes": "p1B",
+    "opens": null,
+    "text": {
+     "en": "Taking damage causes a blast around you",
+     "tr": "Hasar alınca çevrende patlama olur"
+    },
     "cost": [
      14
     ],
@@ -22748,6 +24441,11 @@
      "p1a"
     ],
     "excludes": "p1A",
+    "opens": null,
+    "text": {
+     "en": "You take 40% less damage below 35% health. A shield of 24 health, renewed when you go 4 seconds without being hit",
+     "tr": "Canın %35 altındayken %40 az hasar alırsın. 24 canlık kalkan, 4 saniye vurulmazsan yenilenir"
+    },
     "cost": [
      14
     ],
@@ -22768,6 +24466,11 @@
      "p1B"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Health per second +0.4, Health +8",
+     "tr": "Saniyede can +0,4, Can +8"
+    },
     "cost": [
      6,
      8
@@ -22788,6 +24491,11 @@
      "p1b"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "The skill gives a shield worth 20% of your health. Your skill first pulls foes toward you",
+     "tr": "Yetenek canının %20'si kadar kalkan verir. Yeteneğin önce düşmanları kendine çeker"
+    },
     "cost": [
      24
     ],
@@ -22807,6 +24515,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": 2,
+    "text": {
+     "en": "Three skulls circle you",
+     "tr": "Çevrende üç kafatası döner"
+    },
     "cost": [
      8
     ],
@@ -22825,6 +24538,11 @@
      "p2k"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Skill recharge speed +8%, Range and area +3%",
+     "tr": "Yetenek dolma hızı +%8, Menzil ve alan +%3"
+    },
     "cost": [
      4,
      6
@@ -22845,6 +24563,11 @@
      "p2a"
     ],
     "excludes": "p2B",
+    "opens": null,
+    "text": {
+     "en": "The skill raises a rune pillar that fires for 8 seconds",
+     "tr": "Yetenek 8 saniye ateş eden bir rün direği diker"
+    },
     "cost": [
      14
     ],
@@ -22863,6 +24586,11 @@
      "p2a"
     ],
     "excludes": "p2A",
+    "opens": null,
+    "text": {
+     "en": "Foes you hit take 20% more damage for 2 seconds",
+     "tr": "Vurduğun düşman 2 saniye %20 fazla hasar alır"
+    },
     "cost": [
      14
     ],
@@ -22882,6 +24610,11 @@
      "p2B"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Skill damage +20%, Magic resistance piercing +6%",
+     "tr": "Yetenek hasarı +%20, Büyü direnci delme +%6"
+    },
     "cost": [
      6,
      8
@@ -22902,6 +24635,11 @@
      "p2b"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "The skill drops comets on 4 foes. You can use your skill twice in a row",
+     "tr": "Yetenek 4 düşmanın üstüne kuyruklu yıldız düşürür. Yeteneğini üst üste iki kez kullanabilirsin"
+    },
     "cost": [
      24
     ],
@@ -22921,6 +24659,11 @@
     "branch": "root",
     "needs": [],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Start the game with +12 gold",
+     "tr": "Oyuna +12 altınla başla"
+    },
     "cost": [
      2,
      3,
@@ -22941,6 +24684,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Health +12",
+     "tr": "Can +12"
+    },
     "cost": [
      3,
      4,
@@ -22961,6 +24709,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Damage +7%",
+     "tr": "Hasar +%7"
+    },
     "cost": [
      3,
      4,
@@ -22981,6 +24734,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Skill recharge speed +9%",
+     "tr": "Yetenek dolma hızı +%9"
+    },
     "cost": [
      3,
      4,
@@ -23001,6 +24759,11 @@
      "hp"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Once a game you come back from death with 50% health",
+     "tr": "Oyunda bir kez ölümden %50 canla dönersin"
+    },
     "cost": [
      18
     ],
@@ -23019,6 +24782,11 @@
      "might"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Your first weapon starts out rare",
+     "tr": "İlk silahın nadir başlar"
+    },
     "cost": [
      18
     ],
@@ -23037,6 +24805,11 @@
      "calm"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Armor +2",
+     "tr": "Zırh +2"
+    },
     "cost": [
      6,
      8
@@ -23056,6 +24829,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": 0,
+    "text": {
+     "en": "A shield of 34 health, renewed when you go 4 seconds without being hit",
+     "tr": "34 canlık kalkan, 4 saniye vurulmazsan yenilenir"
+    },
     "cost": [
      8
     ],
@@ -23074,6 +24852,11 @@
      "p0k"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Health +10, Armor +2",
+     "tr": "Can +10, Zırh +2"
+    },
     "cost": [
      4,
      6
@@ -23094,6 +24877,11 @@
      "p0a"
     ],
     "excludes": "p0B",
+    "opens": null,
+    "text": {
+     "en": "Taking damage causes a blast around you. Damage to the marked +30%",
+     "tr": "Hasar alınca çevrende patlama olur. Damgalılara hasar +%30"
+    },
     "cost": [
      14
     ],
@@ -23113,6 +24901,11 @@
      "p0a"
     ],
     "excludes": "p0A",
+    "opens": null,
+    "text": {
+     "en": "You take 40% less damage below 35% health. Once a game you come back from death with 50% health",
+     "tr": "Canın %35 altındayken %40 az hasar alırsın. Oyunda bir kez ölümden %50 canla dönersin"
+    },
     "cost": [
      14
     ],
@@ -23133,6 +24926,11 @@
      "p0B"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Health per second +0.4, Health +8",
+     "tr": "Saniyede can +0,4, Can +8"
+    },
     "cost": [
      6,
      8
@@ -23153,6 +24951,11 @@
      "p0b"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "The skill gives a shield worth 20% of your health. Holy ground is 35% wider",
+     "tr": "Yetenek canının %20'si kadar kalkan verir. Kutsal zemin %35 daha geniş"
+    },
     "cost": [
      24
     ],
@@ -23172,6 +24975,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": 1,
+    "text": {
+     "en": "Light burst is 80% harder. Every 4th attack explodes around you",
+     "tr": "Işık patlaması %80 daha sert. Her 4. saldırı çevrende patlar"
+    },
     "cost": [
      8
     ],
@@ -23191,6 +24999,11 @@
      "p1k"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Damage +7%",
+     "tr": "Hasar +%7"
+    },
     "cost": [
      4,
      6
@@ -23210,6 +25023,11 @@
      "p1a"
     ],
     "excludes": "p1B",
+    "opens": null,
+    "text": {
+     "en": "Your close swings send a cutting wave forward",
+     "tr": "Yakın savuruşların ileri bir kesik dalgası yollar"
+    },
     "cost": [
      14
     ],
@@ -23228,6 +25046,11 @@
      "p1a"
     ],
     "excludes": "p1A",
+    "opens": null,
+    "text": {
+     "en": "You get faster as you kill, up to 5 times over",
+     "tr": "Öldürdükçe hızlanırsın, 5 kata kadar"
+    },
     "cost": [
      14
     ],
@@ -23247,6 +25070,11 @@
      "p1B"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Critical chance +5%, Armor piercing +6%",
+     "tr": "Kritik ihtimali +%5, Zırh delme +%6"
+    },
     "cost": [
      6,
      8
@@ -23267,6 +25095,11 @@
      "p1b"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "You attack 50% faster for 3 seconds after a skill. You can use your skill twice in a row",
+     "tr": "Yetenekten sonra 3 saniye %50 hızlı saldırırsın. Yeteneğini üst üste iki kez kullanabilirsin"
+    },
     "cost": [
      24
     ],
@@ -23286,6 +25119,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": 2,
+    "text": {
+     "en": "Foes around you burn all the time",
+     "tr": "Çevrendeki düşmanlar durmadan yanar"
+    },
     "cost": [
      8
     ],
@@ -23304,6 +25142,11 @@
      "p2k"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Skill recharge speed +8%, Range and area +3%",
+     "tr": "Yetenek dolma hızı +%8, Menzil ve alan +%3"
+    },
     "cost": [
      4,
      6
@@ -23324,6 +25167,11 @@
      "p2a"
     ],
     "excludes": "p2B",
+    "opens": null,
+    "text": {
+     "en": "Healing beyond full turns into a shield. Health per second +0.8",
+     "tr": "Fazla şifa kalkana dönüşür. Saniyede can +0,8"
+    },
     "cost": [
      14
     ],
@@ -23343,6 +25191,11 @@
      "p2a"
     ],
     "excludes": "p2A",
+    "opens": null,
+    "text": {
+     "en": "The skill raises a rune pillar that fires for 8 seconds",
+     "tr": "Yetenek 8 saniye ateş eden bir rün direği diker"
+    },
     "cost": [
      14
     ],
@@ -23362,6 +25215,11 @@
      "p2B"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Skill damage +20%, Magic resistance piercing +6%",
+     "tr": "Yetenek hasarı +%20, Büyü direnci delme +%6"
+    },
     "cost": [
      6,
      8
@@ -23382,6 +25240,11 @@
      "p2b"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "The skill drops comets on 4 foes. Holy ground is 35% wider",
+     "tr": "Yetenek 4 düşmanın üstüne kuyruklu yıldız düşürür. Kutsal zemin %35 daha geniş"
+    },
     "cost": [
      24
     ],
@@ -23401,6 +25264,11 @@
     "branch": "root",
     "needs": [],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Start the game with +12 gold",
+     "tr": "Oyuna +12 altınla başla"
+    },
     "cost": [
      2,
      3,
@@ -23421,6 +25289,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Health +12",
+     "tr": "Can +12"
+    },
     "cost": [
      3,
      4,
@@ -23441,6 +25314,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Damage +7%",
+     "tr": "Hasar +%7"
+    },
     "cost": [
      3,
      4,
@@ -23461,6 +25339,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Skill recharge speed +9%",
+     "tr": "Yetenek dolma hızı +%9"
+    },
     "cost": [
      3,
      4,
@@ -23481,6 +25364,11 @@
      "hp"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Once a game you come back from death with 50% health",
+     "tr": "Oyunda bir kez ölümden %50 canla dönersin"
+    },
     "cost": [
      18
     ],
@@ -23499,6 +25387,11 @@
      "might"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Your first weapon starts out rare",
+     "tr": "İlk silahın nadir başlar"
+    },
     "cost": [
      18
     ],
@@ -23517,6 +25410,11 @@
      "calm"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Armor +2",
+     "tr": "Zırh +2"
+    },
     "cost": [
      6,
      8
@@ -23536,6 +25434,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": 0,
+    "text": {
+     "en": "Healing beyond full turns into a shield",
+     "tr": "Fazla şifa kalkana dönüşür"
+    },
     "cost": [
      8
     ],
@@ -23554,6 +25457,11 @@
      "p0k"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Health +10, Armor +2",
+     "tr": "Can +10, Zırh +2"
+    },
     "cost": [
      4,
      6
@@ -23574,6 +25482,11 @@
      "p0a"
     ],
     "excludes": "p0B",
+    "opens": null,
+    "text": {
+     "en": "Armor +4, Souls wait for you 2 seconds longer, Health per second +0.6",
+     "tr": "Zırh +4, Ruhlar seni 2 saniye daha bekler, Saniyede can +0,6"
+    },
     "cost": [
      14
     ],
@@ -23594,6 +25507,11 @@
      "p0a"
     ],
     "excludes": "p0A",
+    "opens": null,
+    "text": {
+     "en": "You swallow shots that come near, one every 1.5 seconds. A shield of 20 health, renewed when you go 4 seconds without being hit",
+     "tr": "Yaklaşan mermileri yutarsın, 1,5 saniyede bir. 20 canlık kalkan, 4 saniye vurulmazsan yenilenir"
+    },
     "cost": [
      14
     ],
@@ -23614,6 +25532,11 @@
      "p0B"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Health per second +0.4, Health +8",
+     "tr": "Saniyede can +0,4, Can +8"
+    },
     "cost": [
      6,
      8
@@ -23634,6 +25557,11 @@
      "p0b"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Divine light gives 14% more health. You can use your skill twice in a row",
+     "tr": "İlahi ışık %14 daha fazla can verir. Yeteneğini üst üste iki kez kullanabilirsin"
+    },
     "cost": [
      24
     ],
@@ -23653,6 +25581,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": 1,
+    "text": {
+     "en": "Foes you hit take 20% more damage for 2 seconds",
+     "tr": "Vurduğun düşman 2 saniye %20 fazla hasar alır"
+    },
     "cost": [
      8
     ],
@@ -23671,6 +25604,11 @@
      "p1k"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Damage +7%",
+     "tr": "Hasar +%7"
+    },
     "cost": [
      4,
      6
@@ -23690,6 +25628,11 @@
      "p1a"
     ],
     "excludes": "p1B",
+    "opens": null,
+    "text": {
+     "en": "Every attack also goes to a second target (half damage)",
+     "tr": "Her saldırı ikinci bir hedefe de gider (yarı hasar)"
+    },
     "cost": [
      14
     ],
@@ -23708,6 +25651,11 @@
      "p1a"
     ],
     "excludes": "p1A",
+    "opens": null,
+    "text": {
+     "en": "You kill any foe that falls below 15% health",
+     "tr": "Canı %15 altına inen düşmanı öldürürsün"
+    },
     "cost": [
      14
     ],
@@ -23727,6 +25675,11 @@
      "p1B"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Critical chance +5%, Armor piercing +6%",
+     "tr": "Kritik ihtimali +%5, Zırh delme +%6"
+    },
     "cost": [
      6,
      8
@@ -23747,6 +25700,11 @@
      "p1b"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "The skill drops comets on 4 foes. You attack 50% faster for 3 seconds after a skill",
+     "tr": "Yetenek 4 düşmanın üstüne kuyruklu yıldız düşürür. Yetenekten sonra 3 saniye %50 hızlı saldırırsın"
+    },
     "cost": [
      24
     ],
@@ -23766,6 +25724,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": 2,
+    "text": {
+     "en": "Foes around you burn all the time",
+     "tr": "Çevrendeki düşmanlar durmadan yanar"
+    },
     "cost": [
      8
     ],
@@ -23784,6 +25747,11 @@
      "p2k"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Skill recharge speed +8%, Range and area +3%",
+     "tr": "Yetenek dolma hızı +%8, Menzil ve alan +%3"
+    },
     "cost": [
      4,
      6
@@ -23804,6 +25772,11 @@
      "p2a"
     ],
     "excludes": "p2B",
+    "opens": null,
+    "text": {
+     "en": "The skill raises a rune pillar that fires for 8 seconds",
+     "tr": "Yetenek 8 saniye ateş eden bir rün direği diker"
+    },
     "cost": [
      14
     ],
@@ -23822,6 +25795,11 @@
      "p2a"
     ],
     "excludes": "p2A",
+    "opens": null,
+    "text": {
+     "en": "You leave fire behind you as you walk. Your hits have a 20% chance to slow",
+     "tr": "Yürürken arkanda ateş bırakırsın. Vuruşların %20 ihtimalle yavaşlatır"
+    },
     "cost": [
      14
     ],
@@ -23842,6 +25820,11 @@
      "p2B"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Skill damage +20%, Magic resistance piercing +6%",
+     "tr": "Yetenek hasarı +%20, Büyü direnci delme +%6"
+    },
     "cost": [
      6,
      8
@@ -23862,6 +25845,11 @@
      "p2b"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "The skill leaves fire on the ground for 5 seconds. Your skill first pulls foes toward you",
+     "tr": "Yetenek yerde 5 saniye ateş bırakır. Yeteneğin önce düşmanları kendine çeker"
+    },
     "cost": [
      24
     ],
@@ -23881,6 +25869,11 @@
     "branch": "root",
     "needs": [],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Start the game with +12 gold",
+     "tr": "Oyuna +12 altınla başla"
+    },
     "cost": [
      2,
      3,
@@ -23901,6 +25894,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Health +12",
+     "tr": "Can +12"
+    },
     "cost": [
      3,
      4,
@@ -23921,6 +25919,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Damage +7%",
+     "tr": "Hasar +%7"
+    },
     "cost": [
      3,
      4,
@@ -23941,6 +25944,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Skill recharge speed +9%",
+     "tr": "Yetenek dolma hızı +%9"
+    },
     "cost": [
      3,
      4,
@@ -23961,6 +25969,11 @@
      "hp"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Once a game you come back from death with 50% health",
+     "tr": "Oyunda bir kez ölümden %50 canla dönersin"
+    },
     "cost": [
      18
     ],
@@ -23979,6 +25992,11 @@
      "might"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Your first weapon starts out rare",
+     "tr": "İlk silahın nadir başlar"
+    },
     "cost": [
      18
     ],
@@ -23997,6 +26015,11 @@
      "calm"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Armor +2",
+     "tr": "Zırh +2"
+    },
     "cost": [
      6,
      8
@@ -24016,6 +26039,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": 0,
+    "text": {
+     "en": "You become a giant: health +35%, range +15%, walking -12%",
+     "tr": "Devleşirsin: can +%35, menzil +%15, yürüme -%12"
+    },
     "cost": [
      8
     ],
@@ -24034,6 +26062,11 @@
      "p0k"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Health +10, Armor +2",
+     "tr": "Can +10, Zırh +2"
+    },
     "cost": [
      4,
      6
@@ -24054,6 +26087,11 @@
      "p0a"
     ],
     "excludes": "p0B",
+    "opens": null,
+    "text": {
+     "en": "A shield of 34 health, renewed when you go 4 seconds without being hit",
+     "tr": "34 canlık kalkan, 4 saniye vurulmazsan yenilenir"
+    },
     "cost": [
      14
     ],
@@ -24072,6 +26110,11 @@
      "p0a"
     ],
     "excludes": "p0A",
+    "opens": null,
+    "text": {
+     "en": "Taking damage causes a blast around you",
+     "tr": "Hasar alınca çevrende patlama olur"
+    },
     "cost": [
      14
     ],
@@ -24091,6 +26134,11 @@
      "p0B"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Health per second +0.4, Health +8",
+     "tr": "Saniyede can +0,4, Can +8"
+    },
     "cost": [
      6,
      8
@@ -24111,6 +26159,11 @@
      "p0b"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "The skill restores 8% of your health. The skill gives a shield worth 20% of your health. You can use your skill twice in a row",
+     "tr": "Yetenek canının %8'ini yeniler. Yetenek canının %20'si kadar kalkan verir. Yeteneğini üst üste iki kez kullanabilirsin"
+    },
     "cost": [
      24
     ],
@@ -24131,6 +26184,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": 1,
+    "text": {
+     "en": "You get faster as you kill, up to 5 times over. Critical chance +6%",
+     "tr": "Öldürdükçe hızlanırsın, 5 kata kadar. Kritik ihtimali +%6"
+    },
     "cost": [
      8
     ],
@@ -24150,6 +26208,11 @@
      "p1k"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Damage +7%",
+     "tr": "Hasar +%7"
+    },
     "cost": [
      4,
      6
@@ -24169,6 +26232,11 @@
      "p1a"
     ],
     "excludes": "p1B",
+    "opens": null,
+    "text": {
+     "en": "Dodge +18%. Dodging causes a blast around you",
+     "tr": "Sıyrılma +%18. Sıyrılınca çevrende patlama olur"
+    },
     "cost": [
      14
     ],
@@ -24188,6 +26256,11 @@
      "p1a"
     ],
     "excludes": "p1A",
+    "opens": null,
+    "text": {
+     "en": "You kill any foe that falls below 15% health",
+     "tr": "Canı %15 altına inen düşmanı öldürürsün"
+    },
     "cost": [
      14
     ],
@@ -24207,6 +26280,11 @@
      "p1B"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Critical chance +5%, Armor piercing +6%",
+     "tr": "Kritik ihtimali +%5, Zırh delme +%6"
+    },
     "cost": [
      6,
      8
@@ -24227,6 +26305,11 @@
      "p1b"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "You can use your skill twice in a row. You attack 50% faster for 3 seconds after a skill",
+     "tr": "Yeteneğini üst üste iki kez kullanabilirsin. Yetenekten sonra 3 saniye %50 hızlı saldırırsın"
+    },
     "cost": [
      24
     ],
@@ -24246,6 +26329,11 @@
      "purse"
     ],
     "excludes": null,
+    "opens": 2,
+    "text": {
+     "en": "You leave fire behind you as you walk. Burning and bleeding +30%",
+     "tr": "Yürürken arkanda ateş bırakırsın. Yakma ve kanama +%30"
+    },
     "cost": [
      8
     ],
@@ -24265,6 +26353,11 @@
      "p2k"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Skill recharge speed +8%, Range and area +3%",
+     "tr": "Yetenek dolma hızı +%8, Menzil ve alan +%3"
+    },
     "cost": [
      4,
      6
@@ -24285,6 +26378,11 @@
      "p2a"
     ],
     "excludes": "p2B",
+    "opens": null,
+    "text": {
+     "en": "Every attack also goes to a second target (half damage)",
+     "tr": "Her saldırı ikinci bir hedefe de gider (yarı hasar)"
+    },
     "cost": [
      14
     ],
@@ -24303,6 +26401,11 @@
      "p2a"
     ],
     "excludes": "p2A",
+    "opens": null,
+    "text": {
+     "en": "Buds ripen 35% faster, and rot faster too. The skill raises a rune pillar that fires for 8 seconds",
+     "tr": "Filizler %35 daha çabuk olgunlaşır, daha çabuk çürür. Yetenek 8 saniye ateş eden bir rün direği diker"
+    },
     "cost": [
      14
     ],
@@ -24323,6 +26426,11 @@
      "p2B"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "Skill damage +20%, Magic resistance piercing +6%",
+     "tr": "Yetenek hasarı +%20, Büyü direnci delme +%6"
+    },
     "cost": [
      6,
      8
@@ -24343,6 +26451,11 @@
      "p2b"
     ],
     "excludes": null,
+    "opens": null,
+    "text": {
+     "en": "The skill drops comets on 4 foes. Skill recharge speed +30%",
+     "tr": "Yetenek 4 düşmanın üstüne kuyruklu yıldız düşürür. Yetenek dolma hızı +%30"
+    },
     "cost": [
      24
     ],

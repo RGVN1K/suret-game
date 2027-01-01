@@ -45,6 +45,7 @@ namespace Suret.Core
             hero.HurtFor -= dt;
             hero.AttackIn -= dt;
             hero.KillRushFor -= dt;
+            hero.FrenzyFor -= dt;
             if (hero.KillRushFor <= 0) hero.KillRush = 0;
             hero.WalkingFor = walks ? hero.WalkingFor + dt : 0;
             hero.StillFor = walks ? 0 : hero.StillFor + dt;
@@ -53,7 +54,10 @@ namespace Suret.Core
             hero.Hp = Math.Min(stats.MaxHp, hero.Hp + _loadout.Mods["regen"] * Healing * dt);
 
             RememberPresses(ref input);
-            if (input.Skill && hero.SkillIn <= 0 && hero.Dash == null) Charge(input, stats);
+            var early = _loadout.Mods.Has("charge") ? stats.SkillCooldown : 0;   // a second charge waits behind the first
+            if (input.Skill && hero.SkillIn <= early && hero.Dash == null) Charge(input, stats);
+            GoOnWithAct(stats, dt);
+            if (input.Second && _second != null && hero.SecondIn <= 0 && hero.Dash == null && hero.Act == Act.None) UseSecond();
             hero.StepIn -= dt;
             if (input.Dash && hero.StepIn <= 0 && hero.Dash == null) StepAside(x, y);
 
@@ -110,9 +114,12 @@ namespace Suret.Core
             var x = input.Aim is double a ? Math.Cos(a) : hero.LastX / length;
             var y = input.Aim is double b ? Math.Sin(b) : hero.LastY / length;
             var watch = hero.Vigil;
-            hero.SkillIn = stats.SkillCooldown;
+            hero.SkillIn = (mods.Has("charge") ? Math.Max(0, hero.SkillIn) : 0) + stats.SkillCooldown;
+            var fromX = hero.X;
+            var fromY = hero.Y;
             var skill = 1 + mods["skillDmg"];
             if (mods.Has("twin")) _later.Add(new Later { TimeLeft = 1, Kind = LaterKind.Twin, Damage = 40 * skill * (1 + mods["dmg"]) });
+            PullTheCrowd();
             hero.Vigil = watch * .5;
             hero.HasPost = false;
             hero.CarriesPost = true;
@@ -123,7 +130,7 @@ namespace Suret.Core
                 SpeedY = y * ChargeSpeed,
                 Damage = ChargeDamage * skill * (1 + 1.2 * watch) * (1 + mods["dmg"]),
             });
-            if (mods.Has("skillHeal")) Heal(stats.MaxHp * .08);
+            LeaveBehind(fromX, fromY, stats);
             if (_loadout.Walks(Road.Caster, 6))
                 _later.Add(new Later { TimeLeft = .12, Kind = LaterKind.Blast, X = hero.X, Y = hero.Y, Radius = 80 * stats.Area, Damage = (16 + 8 * Round) * skill, Blow = "spell:dark" });
         }
@@ -166,6 +173,7 @@ namespace Suret.Core
             {
                 if (foe.DashThatHit == _dashes || AwayFromHero(foe.X, foe.Y) >= foe.Radius + 15) continue;
                 foe.DashThatHit = _dashes;
+                if (!dash.IsStep && _loadout.Mods.Has("dashStun")) Stun(foe, _loadout.Mods["dashStun"]);
                 HitFoe(foe, dash.Damage, 170, Math.Atan2(foe.Y - hero.Y, foe.X - hero.X));
             }
             dash.TimeLeft -= dt;
@@ -241,6 +249,15 @@ namespace Suret.Core
             var mods = _loadout.Mods;
             if (by != null && by.WetFor > 0) damage *= 1 - by.WetPower;
             if (hero.SafeFor > 0 || hero.Dash != null || hero.Dead) return;
+            if (hero.Act == Act.Wall)
+            {
+                damage *= .3;
+                if (by != null)
+                {
+                    HitFoe(by, hero.ActDamage, 150, AngleFromHero(by), "crush");
+                    Numb(by, .6);
+                }
+            }
             if (by != null && _loadout.Walks(Road.Tank, 6)) HitFoe(by, 10 + 6 * Round);
             if (by != null && mods.Has("thorn")) HitFoe(by, mods["thorn"]);
 
@@ -280,7 +297,7 @@ namespace Suret.Core
             hero.Hp -= taken;
             hero.HurtFor = .2;
             Say(HappeningKind.HeroHurt, hero.X, hero.Y, taken);
-            if (hero.Hp > 0) return;
+            if (hero.Hp > 0 || ComesBack()) return;
             hero.Hp = 0;
             hero.Dead = true;
             Say(HappeningKind.HeroDied, hero.X, hero.Y);

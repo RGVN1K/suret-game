@@ -39,6 +39,7 @@ namespace Suret.Game
             else input.X = input.Y = 0;
             if (nearest != null) input.Aim = Math.Atan2(nearest.Y - hero.Y, nearest.X - hero.X);
             input.Skill = close > 3;
+            input.Second = close > 1;
             input.Dash = close > 1;
             return input;
         }

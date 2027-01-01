@@ -12,6 +12,7 @@ namespace Suret.Game
     public sealed class PlayerInput
     {
         private bool _skill;
+        private bool _second;
         private bool _dash;
 
         public bool PausePressed { get; private set; }
@@ -23,16 +24,17 @@ namespace Suret.Game
             var mouse = Mouse.current;
             if (keys == null) return;
             _dash |= keys.spaceKey.wasPressedThisFrame;
-            _skill |= keys.qKey.wasPressedThisFrame || mouse != null && (mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame);
+            _skill |= keys.qKey.wasPressedThisFrame || mouse != null && mouse.leftButton.wasPressedThisFrame;
+            _second |= keys.eKey.wasPressedThisFrame || mouse != null && mouse.rightButton.wasPressedThisFrame;
             PausePressed = keys.pKey.wasPressedThisFrame || keys.escapeKey.wasPressedThisFrame;
             AgainPressed = keys.enterKey.wasPressedThisFrame || keys.rKey.wasPressedThisFrame;
         }
 
-        public void Forget() => _skill = _dash = false;
+        public void Forget() => _skill = _second = _dash = false;
 
         public FightInput Take(HeroBody hero, CameraRig camera)
         {
-            var input = new FightInput { Skill = _skill, Dash = _dash };
+            var input = new FightInput { Skill = _skill, Second = _second, Dash = _dash };
             Forget();
             var keys = Keyboard.current;
             if (keys != null)

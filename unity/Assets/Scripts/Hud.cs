@@ -14,11 +14,10 @@ namespace Suret.Game
         private readonly RectTransform _page;
         private Text _where, _health, _watchText, _time, _gold, _goal, _tip, _message;
         private RectTransform _healthBar, _shellBar, _watchBar;
-        private PowerButton _step, _charge;
-        private GameObject _panel, _bossFrame;
+        private PowerButton _step, _charge, _second;
+        private GameObject _bossFrame;
         private RectTransform _bossBar;
         private Text _bossName;
-        private Text _title, _detail;
         private float _messageAt = -9, _messageShows = MessageShows;
 
         /// <summary>A button that fills up while its power comes back.</summary>
@@ -64,11 +63,12 @@ namespace Suret.Game
 
             _step = NewButton(76, 176, "boots", "Step (Space)");
             _charge = NewButton(260, 196, "w_" + hero.WeaponId, "Charge (left click)");
-            _ui.Body(_page, 470, 668, 200, 24, 15, Ui.Dim, "Pause (P)");
+            var road = hero.Path;
+            _second = road == null ? null : NewButton(464, 236, "c_neck4", climb.Rules.Paths[hero.HeroId][road.Value].Second.Name.En + " (right click)");
+            _ui.Body(_page, road == null ? 470 : 712, 668, 120, 24, 15, Ui.Dim, "Pause (P)");
             DrawWorn(hero);
             DrawBossBar(fight);
             _message.text = "";
-            _panel = null;
         }
 
         /// <summary>The gate is named after the one who holds it.</summary>
@@ -117,20 +117,8 @@ namespace Suret.Game
             _messageAt = time;
         }
 
-        public void ShowPanel(string title, string detail)
-        {
-            HidePanel();
-            var box = _ui.Framed(_page, 300, 230, 680, 230, Ui.Gold, new Color32(20, 16, 25, 255));
-            _panel = box.transform.parent.gameObject;
-            _title = _ui.Title(box.transform, 20, 22, 636, 60, 50, Ui.Paper, title, TextAnchor.UpperCenter);
-            _detail = _ui.Body(box.transform, 20, 96, 636, 110, 20, Ui.Paper, detail, TextAnchor.UpperCenter);
-        }
-
-        public void HidePanel()
-        {
-            if (_panel != null) Object.Destroy(_panel);
-            _panel = null;
-        }
+        /// <summary>Between climbs nothing stands around the arena.</summary>
+        public void Hide() => Ui.Clear(_page);
 
         public void Draw(Fight fight, float time)
         {
@@ -153,6 +141,7 @@ namespace Suret.Game
             }
             Fill(_step, hero.StepIn, 3.2, 172);
             Fill(_charge, hero.SkillIn, fight.Now.SkillCooldown, 192);
+            if (_second != null) Fill(_second, hero.SecondIn, fight.SecondRests ?? 1, 232);
             Fade(_tip, TipShows - (float)fight.Time);
             Fade(_message, (_messageShows - (time - _messageAt)) * 2);
         }

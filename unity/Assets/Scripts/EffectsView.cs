@@ -13,7 +13,7 @@ namespace Suret.Game
             public Color Color;
             public float At, Lasts, From, To;
             /// <summary>Length of a strip of lightning. 0: it is no strip and grows evenly.</summary>
-            public float Long;
+            public float Long, Thick;
         }
 
         private sealed class Number
@@ -92,6 +92,19 @@ namespace Suret.Game
                     Burst(_disc, what.X, what.Y, new Color32(150, 134, 116, 230), .3f, .3f, (float)what.Value / 40, time);
                     ShakeFor(.35f);
                     break;
+                case HappeningKind.LineThrown:
+                    var hand = new Vector2((float)what.X, (float)what.Y);
+                    var way = new Vector2(Mathf.Cos((float)what.Angle), Mathf.Sin((float)what.Angle)) * (float)what.Value;
+                    var beam = ColorOf(what.Blow);
+                    Strip(hand, hand + way, new Color(beam.r, beam.g, beam.b, .4f), time, 20, .3f);
+                    Strip(hand, hand + way, Color.Lerp(beam, Color.white, .6f), time, 7, .26f);
+                    ShakeFor(.12f);
+                    break;
+                case HappeningKind.SecondUsed: Burst(_ring, what.X, what.Y, new Color32(201, 210, 216, 255), .35f, .3f, 1, time); break;
+                case HappeningKind.CameBack:
+                    Burst(_ring, what.X, what.Y, new Color32(168, 230, 255, 255), .7f, .2f, 2.25f, time);
+                    ShakeFor(.4f);
+                    break;
                 case HappeningKind.Fed: Burst(_ring, what.X, what.Y, green, .5f, .1f, .5f, time); break;
                 case HappeningKind.StoneLit: Burst(_ring, what.X, what.Y, new Color32(150, 230, 240, 255), .5f, .2f, 1.75f, time); break;
                 case HappeningKind.GoalDone: Burst(_ring, what.X, what.Y, gold, .6f, .2f, 1.5f, time); break;
@@ -143,13 +156,14 @@ namespace Suret.Game
             Strip(two, to, color, time);
         }
 
-        private void Strip(Vector2 from, Vector2 to, Color color, float time)
+        private void Strip(Vector2 from, Vector2 to, Color color, float time, float thick = 2.4f, float lasts = .18f)
         {
             var middle = (from + to) / 2;
-            var flash = Burst(_box, middle.x, middle.y, color, .18f, 0, 0, time);
+            var flash = Burst(_box, middle.x, middle.y, color, lasts, 0, 0, time);
+            flash.Thick = thick;
             flash.Long = (to - from).magnitude;
             flash.Renderer.transform.localRotation = Stage.Turn(Mathf.Atan2(to.y - from.y, to.x - from.x));
-            flash.Renderer.transform.localScale = new Vector3(flash.Long, 2.4f, 1);
+            flash.Renderer.transform.localScale = new Vector3(flash.Long, thick, 1);
         }
 
         public void Draw(float time)
@@ -195,7 +209,7 @@ namespace Suret.Game
                     continue;
                 }
                 var size = Mathf.Lerp(flash.From, flash.To, done);
-                flash.Renderer.transform.localScale = flash.Long > 0 ? new Vector3(flash.Long, 2.4f * (1 - done * .6f), 1) : new Vector3(size, size, 1);
+                flash.Renderer.transform.localScale = flash.Long > 0 ? new Vector3(flash.Long, flash.Thick * (1 - done * .6f), 1) : new Vector3(size, size, 1);
                 var color = flash.Color;
                 color.a *= 1 - done;
                 flash.Renderer.color = color;

@@ -45,7 +45,7 @@ namespace Suret.Game
 
         private readonly List<Pool> _pools = new List<Pool>();
         private readonly List<(RuneStone Stone, SpriteRenderer Picture, SpriteRenderer Ring)> _stones = new List<(RuneStone, SpriteRenderer, SpriteRenderer)>();
-        private Pool _coins, _marks, _strips, _rocks, _mud, _balls, _skulls, _shots, _links, _boxes, _webs, _flames, _lava, _stonePool;
+        private Pool _coins, _marks, _strips, _rocks, _mud, _balls, _skulls, _shots, _links, _boxes, _webs, _flames, _lava, _stonePool, _pillars;
         private SpriteRenderer _chest, _chestLid, _fire, _fireGlow, _fireBack, _fireBar;
         private Sprite _litStone, _deadStone;
 
@@ -59,6 +59,7 @@ namespace Suret.Game
             _lava = NewPool(Shapes.Disc(30, .8f), Stage.OnGround - 1);
             _webs = NewPool(Shapes.Web(60), Stage.OnGround);
             _flames = NewPool(Shapes.Disc(6), Stage.OnGround + 1);
+            _pillars = NewPool(FoesView.PropSprite("stonelit"), 0);
             _stonePool = NewPool(Shapes.Disc(16, .85f), Stage.OnGround + 3);
             _balls = NewPool(Shapes.Disc(12), Stage.Overlay - 1);
             _skulls = NewPool(Shapes.Skull(), Stage.Overlay - 1);
@@ -150,6 +151,7 @@ namespace Suret.Game
         /// <summary>What a boss does to the ground: webs, flames, cracks full of fire and stones that were not there before.</summary>
         private void DrawTornGround(Fight fight, float time)
         {
+            DrawZones(fight, time);
             foreach (var pool in fight.Arena.Lava)
             {
                 var size = (float)pool.Radius / 30;
@@ -182,6 +184,28 @@ namespace Suret.Game
                 Put(_stonePool, stone.X, stone.Y + 2, new Color32(20, 16, 22, 255), size * 1.12f);
                 Put(_stonePool, stone.X, stone.Y, new Color32(108, 98, 92, 255), size);
                 Put(_stonePool, stone.X - 2, stone.Y - 3, new Color32(150, 138, 126, 255), size * .6f);
+            }
+        }
+
+        /// <summary>What the hero left behind: burning ground and a pillar of runes.</summary>
+        private void DrawZones(Fight fight, float time)
+        {
+            foreach (var zone in fight.Zones)
+            {
+                var fades = Mathf.Clamp01((float)zone.TimeLeft * 2);
+                if (zone.Kind == ZoneKind.Pillar)
+                {
+                    Put(_pillars, zone.X, zone.Y + 4, new Color(1, 1, 1, fades), .8f).sortingOrder = Stage.Depth(zone.Y);
+                    continue;
+                }
+                var size = (float)zone.Radius / 30;
+                Put(_lava, zone.X, zone.Y, new Color(1, .47f, .16f, .32f * fades), size);
+                for (var i = 0; i < 7; i++)
+                {
+                    var angle = i * 2.4 + zone.X;
+                    var away = zone.Radius * (.2 + i * .1);
+                    Put(_strips, zone.X + Math.Cos(angle) * away, zone.Y + Math.Sin(angle) * away * .8 - Mathf.Repeat(time * 9 + i * 3, 7), new Color(1, .71f, .28f, fades), 2).transform.localRotation = Quaternion.identity;
+                }
             }
         }
 

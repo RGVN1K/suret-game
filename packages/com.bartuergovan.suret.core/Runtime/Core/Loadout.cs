@@ -119,6 +119,9 @@ namespace Suret.Core
         /// <summary>The road most items lean to, once there are three of them.</summary>
         public Road? Lead { get; private set; }
 
+        /// <summary>The road chosen in the tree, 0 to 2. It brings the second skill.</summary>
+        public int? Path { get; private set; }
+
         public int CountOf(Road road) => _roads[(int)road];
         public bool Walks(Road road, int pieces) => CountOf(road) >= pieces;
         /// <summary>"cut", "crush"... or "spell:fire" for a weapon of magic.</summary>
@@ -142,9 +145,11 @@ namespace Suret.Core
 
         private void AddTree()
         {
+            Path = null;
             foreach (var node in _rules.Trees[HeroId])
             {
                 TreeRanks.TryGetValue(node.Id, out var ranks);
+                if (ranks > 0 && node.Opens != null) Path = node.Opens;
                 for (var i = 0; i < ranks; i++) Mods.Add(node.Mods);
             }
         }

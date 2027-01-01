@@ -280,6 +280,15 @@ namespace Suret.Core
             foe.Hp -= damage;
             if (struck && foe.Alive) CarryElements(foe, damage);
             if (struck && mods.Has("execute") && !foe.IsBoss && foe.Hp < foe.MaxHp * mods["execute"]) foe.Hp = 0;
+            if (struck)
+            {
+                if (mods.Has("hitBurn"))
+                {
+                    foe.BurnFor = Math.Max(foe.BurnFor, 2);
+                    foe.BurnDamage = Math.Max(foe.BurnDamage, mods["hitBurn"]);
+                }
+                if (mods.Has("hitSlow") && _rng.Next() < mods["hitSlow"]) foe.SlowFor = 1.5;
+            }
             if (struck && !foe.IsTotem && !foe.IsBoss)
             {
                 foe.PushX += Math.Cos(angle) * push / (foe.Radius / 6);
@@ -294,6 +303,7 @@ namespace Suret.Core
             var mods = _loadout.Mods;
             if (!foe.IsTotem && !foe.IsBoss) TellTheGhouls(foe);
             _climb.Kills++;
+            if (foe.IsBoss) _climb.Fell(foe.Kind);
             _happenings.Add(new Happening { Kind = HappeningKind.FoeDied, X = foe.X, Y = foe.Y, Foe = foe });
             if (foe.Splits)
                 foreach (var side in new[] { -9, 9 })

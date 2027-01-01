@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using NUnit.Framework;
 using Suret.Core;
+using Suret.Data;
 
 namespace Suret.Tests
 {
@@ -40,6 +41,29 @@ namespace Suret.Tests
             }
         }
 
+        [Test]
+        public void Every_road_of_the_tree_fights_as_in_the_web_game()
+        {
+            foreach (var expected in Golden.Read<PowerCase>("powers.json"))
+            {
+                var saves = new Saves { Rune = expected.Rune };
+                saves.Of("knight").Ranks = expected.Tree;
+                if (expected.Rune != null) saves.Runes.Add(expected.Rune, expected.RuneRarity);
+                var knight = saves.Equip(_rules, "knight");
+                knight.WeaponId = expected.Weapon;
+                knight.Blessings.Add("hp", expected.Health);
+                knight.Rebuild();
+                var name = "powers " + expected.Seed + ": ";
+                var climb = new Climb(_rules, knight, expected.Seed, Array.Empty<int>(), "troll");
+                Assert.That(climb.Gold, Is.EqualTo(expected.Gold), name + "gold at the start");
+                Assert.That(climb.Loadout.WeaponRarity, Is.EqualTo(expected.Rarity), name + "weapon at the start");
+                if (expected.Place != null) climb.Climbs(new RoadChoice { Place = expected.Place, Variant = 0 }, expected.Start);
+                Fight(climb, expected.Round, name);
+                Assert.That(climb.Hero.CameBack, Is.EqualTo(expected.Revived), name + "came back");
+                Assert.That(climb.SoulsEarned, Is.EqualTo(expected.Souls), name + "souls");
+            }
+        }
+
         private void Replay(ClimbCase expected)
         {
             var knight = new Loadout(_rules, "knight") { WeaponId = expected.Weapon };
@@ -63,9 +87,13 @@ namespace Suret.Tests
                 CompareRest(round.End!, climb, name + "shop closes ");
                 CompareHero(round.End!, climb, name + "shop closes ");
                 var go = round.Actions.Find(a => a[0] == "go");
+                climb = LeaveAndComeBack(climb);   // a saved climb must go on as if nobody had left
                 if (go != null) climb.Go(climb.Roads[int.Parse(go[1])]);
+                climb = LeaveAndComeBack(climb);
             }
         }
+
+        private Climb LeaveAndComeBack(Climb climb) => Climb.Read(_rules, SavesJson.Read(SavesJson.Write(new Saves { Run = climb.Write() })).Run!);
 
         private static void Fight(Climb climb, ClimbRound round, string name, double tolerance = Tolerance)
         {
@@ -75,7 +103,7 @@ namespace Suret.Tests
             {
                 var hands = round.Inputs[step / ClimbRound.StepsPerInput];
                 var pressed = step % ClimbRound.StepsPerInput == 0;   // buttons are pressed once, walking goes on
-                fight.Step(new FightInput { X = hands[0]!.Value, Y = hands[1]!.Value, Aim = hands[2], Skill = pressed && hands[3] == 1, Dash = pressed && hands[4] == 1 });
+                fight.Step(new FightInput { X = hands[0]!.Value, Y = hands[1]!.Value, Aim = hands[2], Skill = pressed && hands[3] == 1, Second = pressed && hands.Count > 5 && hands[5] == 1, Dash = pressed && hands[4] == 1 });
                 if (frames.TryGetValue(step + 1, out var frame)) CompareFight(frame, fight, name + "step " + frame.Step + " ", tolerance);
             }
         }

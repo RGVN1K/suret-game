@@ -22,6 +22,7 @@ namespace Suret.Core
         private readonly List<Happening> _happenings = new List<Happening>();
         private readonly Crowd _crowd = new Crowd();
         private readonly PlaceDef _place;
+        private readonly SkillDef? _second;
 
         internal Fight(Climb climb)
         {
@@ -29,6 +30,7 @@ namespace Suret.Core
             _rules = climb.Rules;
             _loadout = climb.Loadout;
             _rng = climb.Rng;
+            _second = _loadout.Path is int path ? _rules.Paths[_loadout.HeroId][path].Second : null;
             _place = _rules.Places[climb.Road.Place];
             Hero = climb.Hero;
 
@@ -82,6 +84,7 @@ namespace Suret.Core
             LetFoesArrive(dt);
             MoveFoes(dt);
             SpreadMud(dt);
+            TendZones(dt);
             StrikeLater(dt);
             DropRocks(dt);
             FlyShots(dt);
@@ -109,6 +112,7 @@ namespace Suret.Core
             _lines.Clear();
             _mud.Clear();
             _patches.Clear();
+            _zones.Clear();
         }
 
         private Stats CurrentStats()
@@ -121,6 +125,8 @@ namespace Suret.Core
             _condition.KillRushTime = Hero.KillRushFor;
             _condition.KillRush = Hero.KillRush;
             _condition.Purse = Hero.Purse;
+            _condition.Act = Hero.Act;
+            _condition.FrenzyTime = Hero.FrenzyFor;
             return Stats.Of(_loadout, _condition);
         }
 

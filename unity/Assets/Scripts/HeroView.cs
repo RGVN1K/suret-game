@@ -17,7 +17,7 @@ namespace Suret.Game
         private SpriteRenderer _body, _ring, _ringBed;
         private SpriteRenderer _shadow;
         private SpriteRenderer _watch;
-        private SpriteRenderer _post;
+        private SpriteRenderer _post, _act;
         private readonly SpriteRenderer[] _ghosts = new SpriteRenderer[GhostCount];
         private SpriteRenderer _barBack, _bar, _shellBar, _shield;
         private readonly SpriteRenderer[] _arrows = new SpriteRenderer[2];
@@ -34,6 +34,7 @@ namespace Suret.Game
             _sheet = shelf.Take("knight_" + weapon, 136, 112, 56, 86, 21);
             _post = Stage.NewSprite("Watch circle", transform, Stage.OnGround, Shapes.Ring(48, 1.5f));
             _watch = Stage.NewSprite("Watch", transform, Stage.OnGround - 1, Shapes.Disc(48));
+            _act = Stage.NewSprite("Act", transform, Stage.Overlay + 6, Shapes.Ring(30, 2));
             _shadow = Stage.NewSprite("Shadow", transform, Stage.OnGround + 2, Shapes.Disc(10, .4f));
             _shadow.color = new Color(0, 0, 0, .35f);
             for (var i = 0; i < GhostCount; i++) _ghosts[i] = Stage.NewSprite("Ghost", transform, 0);
@@ -78,8 +79,8 @@ namespace Suret.Game
             var feet = Stage.At(place.x, place.y + FeetBelowMiddle);
             var shake = hero.HurtFor > .1 ? Mathf.Sin(time * 60) * 2 : 0;
             _body.transform.localPosition = feet + new Vector3(shake, 0, 0);
-            _body.sprite = Pick(hero, time);
             _body.flipX = hero.Face < 0;
+            _body.sprite = Pick(hero, time);
             _body.sortingOrder = Stage.Depth(place.y);
             _body.color = hero.HurtFor > 0 ? new Color(1, .55f, .5f) : Color.white;
             _shadow.transform.localPosition = feet;
@@ -87,6 +88,9 @@ namespace Suret.Game
 
             DrawGhosts(hero, feet, time);
             DrawWatch(hero);
+            _act.enabled = !hero.Dead && hero.Act == Act.Wall;
+            _act.transform.localPosition = Stage.At(place.x, place.y);
+            _act.color = new Color(.79f, .82f, .85f, .6f + .3f * Mathf.Sin(time * 12));
             DrawBars(hero, fullHealth, place);
             DrawAim(hero, place);
         }
@@ -158,6 +162,11 @@ namespace Suret.Game
                 return _sheet.Frame(Death, Mathf.Min(4, (int)((time - _diedAt) * 8)));
             }
             var leg = (int)(_stride * 12) % 12;
+            if (hero.Act == Act.Whirl)
+            {
+                _body.flipX = (int)(time * 12) % 2 == 0;
+                return Swing(0, 2 + (int)(time * 14) % 4, false, leg);
+            }
             if (hero.Dash != null) return _sheet.Frame(Charge, hero.Dash.IsStep ? 1 : (int)(time * 14) % 2);
 
             var since = time - _swungAt;

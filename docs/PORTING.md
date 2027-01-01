@@ -1,0 +1,26 @@
+# What is left of the move to Unity
+
+Ranked by what the game needs most. After every step the game can still be played from its first screen to its last.
+
+| | Step | State |
+|---|---|---|
+| 1 | Souls, skill tree with second skills, home screen, saving, save and leave | done |
+| 2 | The upper half of the mountain: stops 6 to 10, the remaining foes and places, the knight's three keepers on the summit, victory | next |
+| 3 | The knight's gaps: items with a power of their own, worn gear visible on him | |
+| 4 | Sound and music | |
+| 5 | The other eleven heroes: weapons, sin, step, skills, three keepers each | |
+| 6 | The underground and the twelve aspects | |
+| 7 | Sacrifice, story pages, the opening book | |
+| 8 | The Chosen One, the Void, the last scene | |
+| 9 | Codex, achievements, settings, Turkish | |
+| 10 | Touch controls | |
+
+| Counted | Here | Web version |
+|---|---|---|
+| Heroes | 1 | 12 and the Chosen One |
+| Weapons | 5 | 60 |
+| Bosses | 3 | 57 |
+| Ordinary foes | 11 | about 20 |
+| Places | 6 | 16 and the boss rooms |
+| Items | 300 | 300 |
+| Strangers on the road | 9 | 12 |

@@ -19,9 +19,11 @@ namespace Suret.Game
         [SerializeField, Tooltip("Same number and same choices, same climb. 0 picks a new one every time.")]
         private int _seed;
 
-        private enum Screen { Start, Fight, Shop, Road, End }
+        private enum Screen { Home, Tree, Fight, Shop, Road, End }
 
         private Rules _rules;
+        private SaveFile _file;
+        private Saves _saves;
         private Climb _climb;
         private Fight _fight;
         private PlayerInput _input;
@@ -39,7 +41,7 @@ namespace Suret.Game
         private WaterView _water;
         private Texture2D _cursor;
         private readonly SheetShelf _shelf = new SheetShelf();
-        private Screen _screen = Screen.Start;
+        private Screen _screen = Screen.Home;
         private float _behind, _clock, _waited;
         private bool _paused;
         private bool _botPlays;
@@ -48,7 +50,13 @@ namespace Suret.Game
         public bool BotPlays => _botPlays;
 
         /// <summary>Starts without waiting for a key and climbs again and again. Used from the Suret menu of the editor.</summary>
-        public void LetTheBotPlay() => _botPlays = true;
+        public void LetTheBotPlay()
+        {
+            _botPlays = true;
+            _file = new SaveFile(null);
+            _saves = new Saves();
+            NewClimb();
+        }
 
         private void Start()
         {
@@ -62,31 +70,65 @@ namespace Suret.Game
             var events = new GameObject("Events", typeof(EventSystem));
             events.AddComponent<InputSystemUIInputModule>().AssignDefaultActions();
 
-            NewClimb();
-            _hud.ShowPanel("Suret", "WASD walk     Mouse aim     Space step     Left click or Q charge\nThe knight swings by himself.\n\nPress Enter");
+            _file = new SaveFile(SaveFile.UsualPath);
+            _saves = _file.Read();
+            GoHome();
+        }
+
+        private void Save() => _file.Write(_saves);
+
+        private void GoHome()
+        {
+            TakeTheWorldDown();
+            Open(Screen.Home);
+            new HomeScreen(_ui, _page, _rules, _saves, NewClimb, GoOn, OpenTree, Save).Draw();
+        }
+
+        private void OpenTree()
+        {
+            TakeTheWorldDown();
+            Open(Screen.Tree);
+            new TreeScreen(_ui, _page, _rules, _saves, _saves.LastHero, GoHome, NewClimb, Save).Draw();
         }
 
         private void NewClimb()
         {
-            _climb = new Climb(_rules, new Loadout(_rules, "knight"), _seed != 0 ? _seed : Random.Range(1, int.MaxValue));
+            _climb = new Climb(_rules, _saves.Equip(_rules, _saves.LastHero), _seed != 0 ? _seed : Random.Range(1, int.MaxValue));
             BeginFight();
+        }
+
+        /// <summary>A climb that was left goes on: at its shop, or at the start of the fight that was not finished.</summary>
+        private void GoOn()
+        {
+            _climb = Climb.Read(_rules, _saves.Run);
+            if (_climb.Phase == ClimbPhase.Resting) OpenShop();
+            else BeginFight();
+        }
+
+        /// <summary>Written at every stop, so the game can be closed at any moment. A fight that was left begins again.</summary>
+        private void KeepTheClimb()
+        {
+            if (_climb == null || _climb.Phase != ClimbPhase.Resting && _climb.Phase != ClimbPhase.Fighting) return;
+            _saves.Run = _climb.Write();
+            Save();
+        }
+
+        private void OnApplicationQuit()
+        {
+            if (_screen == Screen.Shop || _screen == Screen.Road) KeepTheClimb();
         }
 
         private void BeginFight()
         {
             Ui.Clear(_page);
+            TakeTheWorldDown();
+            KeepTheClimb();
             _fight = _climb.StartFight();
             _toldWeakSpot = false;
             _behind = 0;
             _paused = false;
             _input.Forget();
 
-            if (_world != null)
-            {
-                _world.gameObject.SetActive(false);   // destroying waits for the end of the frame, hiding does not
-                Destroy(_world.gameObject);
-                Resources.UnloadUnusedAssets();   // the pictures the last round drew for itself
-            }
             _world = new GameObject("World").transform;
             _arena = View<ArenaView>("Arena");
             _ground = View<GroundView>("Ground");
@@ -101,6 +143,18 @@ namespace Suret.Game
             _effects.Show();
             _water.Show(_fight);
             _hud.Begin(_fight);
+            Open(Screen.Fight);
+        }
+
+        private void TakeTheWorldDown()
+        {
+            _fight = null;
+            _hud.Hide();
+            if (_world == null) return;
+            _world.gameObject.SetActive(false);   // destroying waits for the end of the frame, hiding does not
+            Destroy(_world.gameObject);
+            _world = null;
+            Resources.UnloadUnusedAssets();   // the pictures the last round drew for itself
         }
 
         private T View<T>(string name) where T : Component
@@ -117,23 +171,15 @@ namespace Suret.Game
         {
             _input.Read();
             _waited += seconds;
-            var goesOn = _input.AgainPressed || _botPlays && (_screen == Screen.Start || _waited > BotReads);
+            var goesOn = _botPlays && _waited > BotReads;
             switch (_screen)
             {
-                case Screen.Start when goesOn:
-                    _hud.HidePanel();
-                    _input.Forget();
-                    Open(Screen.Fight);
-                    break;
-                case Screen.End when goesOn:
-                    NewClimb();
-                    Open(Screen.Fight);
-                    break;
-                case Screen.Shop when _botPlays && goesOn:
+                case Screen.End when goesOn || _input.AgainPressed: NewClimb(); break;
+                case Screen.Shop when goesOn:
                     Bot.Shop(_climb);
                     OpenRoads();
                     break;
-                case Screen.Road when _botPlays && goesOn:
+                case Screen.Road when goesOn:
                     _waited = 0;
                     _roads.PressFirst();
                     break;
@@ -144,7 +190,7 @@ namespace Suret.Game
                     RunTheRules(seconds);
                     break;
             }
-            DrawTheArena();
+            if (_fight != null) DrawTheArena();
         }
 
         private void Open(Screen screen)
@@ -185,18 +231,20 @@ namespace Suret.Game
                 foreach (var happening in _fight.Happenings) Tell(happening);
             }
             if (_fight.Phase == FightPhase.Won) OpenShop();
-            else if (_fight.Phase == FightPhase.Lost) End("The knight has fallen", "In round " + _climb.Round + ", " + _hud.PlaceName(_climb).ToLowerInvariant() + ".");
+            else if (_fight.Phase == FightPhase.Lost) End("The knight has fallen", "At stop " + _climb.Round + ", " + _hud.PlaceName(_climb).ToLowerInvariant() + ".");
         }
 
         private void OpenShop()
         {
             Open(Screen.Shop);
-            new ShopScreen(_ui, _page, _climb, _fight.Goal, OpenRoads).Draw();
+            KeepTheClimb();
+            new ShopScreen(_ui, _page, _climb, OpenRoads, SaveAndLeave).Draw();
         }
 
         private void OpenRoads()
         {
             Open(Screen.Road);
+            KeepTheClimb();
             _roads = new RoadScreen(_ui, _page, _climb, OpenShop, Go);
             _roads.Draw();
         }
@@ -211,13 +259,31 @@ namespace Suret.Game
                 return;
             }
             BeginFight();
-            Open(Screen.Fight);
+        }
+
+        private void SaveAndLeave()
+        {
+            if (_screen != Screen.Fight) KeepTheClimb();
+            GoHome();
         }
 
         private void End(string title, string story)
         {
             Open(Screen.End);
-            _hud.ShowPanel(title, story + "\n" + _climb.Kills + " foes     " + Mathf.FloorToInt((float)_climb.Gold) + " gold\n\nPress Enter to climb again");
+            var earned = _climb.SoulsEarned;
+            var taken = _saves.Close(_rules, _climb);
+            Save();
+            Ui.Clear(_page);
+            _ui.Backdrop(_page, new Color(.05f, .04f, .07f, .72f));
+            var box = _ui.Framed(_page, 290, 190, 700, 310, Ui.Gold, new Color32(20, 16, 25, 255)).transform;
+            _ui.Title(box, 20, 18, 656, 60, 46, Ui.Paper, title, TextAnchor.UpperCenter);
+            _ui.Body(box, 20, 84, 656, 30, 20, Ui.Paper, story, TextAnchor.UpperCenter);
+            _ui.Body(box, 20, 118, 656, 30, 17, Ui.Dim, _climb.Kills + " foes     " + Mathf.FloorToInt((float)_climb.Gold) + " gold", TextAnchor.UpperCenter);
+            _ui.Title(box, 20, 150, 656, 44, 34, Ui.Soul, "+" + taken + " souls", TextAnchor.UpperCenter);
+            _ui.Body(box, 20, 194, 656, 24, 15, Ui.Dim, taken < earned ? "Your hero cannot hold more souls." : "You have " + _saves.Of(_climb.Loadout.HeroId).Souls + " to spend.", TextAnchor.UpperCenter);
+            _ui.Button(box, 30, 234, 200, 50, "Again", NewClimb, true, 19);
+            _ui.Button(box, 248, 234, 200, 50, "Spend souls", OpenTree, false, 19);
+            _ui.Button(box, 466, 234, 200, 50, "Home", GoHome, false, 19);
         }
 
         private void Tell(Happening what)
@@ -274,8 +340,14 @@ namespace Suret.Game
         {
             _paused = paused;
             SetCursor(!paused);
-            if (paused) _hud.ShowPanel("Paused", "Press P to go on");
-            else _hud.HidePanel();
+            Ui.Clear(_page);
+            if (!paused) return;
+            _ui.Backdrop(_page, new Color(.05f, .04f, .07f, .6f));
+            var box = _ui.Framed(_page, 400, 210, 480, 270, Ui.Gold, new Color32(20, 16, 25, 255)).transform;
+            _ui.Title(box, 20, 16, 436, 56, 44, Ui.Paper, "Paused", TextAnchor.UpperCenter);
+            _ui.Button(box, 88, 84, 300, 50, "Go on (P)", () => Pause(false), true, 19);
+            _ui.Button(box, 88, 146, 300, 50, "Save and leave", SaveAndLeave, false, 19);
+            _ui.Body(box, 20, 208, 436, 44, 14, Ui.Dim, "This fight will begin again from its start.", TextAnchor.UpperCenter);
         }
     }
 }

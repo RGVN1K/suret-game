@@ -12,6 +12,9 @@ namespace Suret.Core
 
         public Rng(int seed) => _state = unchecked((uint)seed);
 
+        /// <summary>Written into a saved climb, so the dice fall the same way after it is read again.</summary>
+        internal uint State { get => _state; set => _state = value; }
+
         /// <summary>A number from 0 (included) to 1 (not included).</summary>
         public double Next()
         {

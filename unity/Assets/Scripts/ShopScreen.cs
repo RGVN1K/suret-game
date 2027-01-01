@@ -19,33 +19,36 @@ namespace Suret.Game
         private readonly Ui _ui;
         private readonly Transform _page;
         private readonly Climb _climb;
-        private readonly Goal _goal;
-        private readonly Action _onward;
+        private readonly Action _onward, _leave;
         private int _choosing = -1;
         private string _picked;
         private string _forgeAt = "main";
 
-        public ShopScreen(Ui ui, Transform page, Climb climb, Goal goal, Action onward)
+        public ShopScreen(Ui ui, Transform page, Climb climb, Action onward, Action leave)
         {
             _ui = ui;
             _page = page;
             _climb = climb;
-            _goal = goal;
             _onward = onward;
+            _leave = leave;
         }
 
         private Loadout Hero => _climb.Loadout;
         private Rules Rules => _climb.Rules;
 
+        private string PlaceBehind =>
+            (_climb.Round == Climb.GateStop ? Rules.GateBoss(_climb.GateBoss).Place : Rules.Places[_climb.Road.Place].Name).En.ToLowerInvariant();
+
         public void Draw()
         {
             Ui.Clear(_page);
             _ui.Backdrop(_page, Ui.Ink);
-            _ui.Title(_page, 72, 14, 700, 44, 34, Ui.Paper, "The " + Rules.Places[_climb.Road.Place].Name.En.ToLowerInvariant() + " is behind you");
-            _ui.Title(_page, 760, 20, 210, 40, 28, Ui.Gold, Mathf.FloorToInt((float)_climb.Gold) + " gold", TextAnchor.UpperRight);
+            _ui.Title(_page, 72, 14, 700, 44, 34, Ui.Paper, "The " + PlaceBehind + " is behind you");
+            _ui.Button(_page, 660, 12, 136, 44, "Save and leave", _leave, false, 15);
+            _ui.Title(_page, 800, 20, 176, 40, 28, Ui.Gold, Mathf.FloorToInt((float)_climb.Gold) + " gold", TextAnchor.UpperRight);
             _ui.Button(_page, 990, 12, 218, 44, "On to the mountain", _onward, true);
             _ui.Box(_page, 72, 64, 1136, 2, Ui.Gold);
-            _ui.Body(_page, 72, 74, 1136, 24, 16, _goal.Done ? Ui.Good : Ui.Bad, WhatTheRoadSays());
+            _ui.Body(_page, 72, 74, 1136, 24, 16, _climb.GoalDone ? Ui.Good : Ui.Bad, WhatTheRoadSays());
 
             for (var i = 0; i < _climb.Shop.Count; i++) DrawCard(i, 72 + i * (CardWidth + 16));
             DrawReroll();
@@ -57,9 +60,9 @@ namespace Suret.Game
 
         private string WhatTheRoadSays()
         {
-            var task = Rules.Tasks[_goal.Task];
-            var says = _goal.Task == "survive" ? ""
-                : _goal.Done ? task.Name.En + " done" + (_goal.Task == "curse" ? ": gold fell twofold." : ": " + RoadScreen.GiftText(_climb.Road.Gift, _climb.Round) + ".")
+            var task = Rules.Tasks[_climb.Road.Task];
+            var says = _climb.Road.Task == "survive" ? ""
+                : _climb.GoalDone ? task.Name.En + " done" + (_climb.Road.Task == "curse" ? ": gold fell twofold." : ": " + RoadScreen.GiftText(_climb.Road.Gift, _climb.Round) + ".")
                 : task.Name.En + " was not finished, the reward is lost.";
             if (_climb.NextPenalty != null) says += "  " + Rules.Penalties[_climb.NextPenalty].Name.En + ": " + Rules.Penalties[_climb.NextPenalty].Text.En + ".";
             return says;

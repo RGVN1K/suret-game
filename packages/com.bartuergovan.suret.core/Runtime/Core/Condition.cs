@@ -1,7 +1,7 @@
 namespace Suret.Core
 {
     /// <summary>What a hero can be busy with. Most of these slow the walk while they last.</summary>
-    public enum Act { None, Gust, Sleep, Grace, Parry, Draw, Whirl }
+    public enum Act { None, Gust, Sleep, Grace, Parry, Draw, Whirl, Wall }
 
     /// <summary>
     /// The passing state of a hero in a fight: how hurt, how angry, how long standing still.

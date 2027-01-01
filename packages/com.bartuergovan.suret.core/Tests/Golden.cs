@@ -203,6 +203,40 @@ namespace Suret.Tests
         public bool Lost { get; set; }
     }
 
+    internal sealed class PowerCase
+    {
+        public int Seed { get; set; }
+        public Dictionary<string, int> Tree { get; set; } = new Dictionary<string, int>();
+        public string? Rune { get; set; }
+        public int RuneRarity { get; set; }
+        public string Weapon { get; set; } = "";
+        public double Gold { get; set; }
+        public int Rarity { get; set; }
+        /// <summary>Null: the first round, where the fight chooses the map.</summary>
+        public string? Place { get; set; }
+        public int Start { get; set; }
+        public double Health { get; set; }
+        public ClimbRound Round { get; set; } = new ClimbRound();
+        public int Souls { get; set; }
+        public bool Revived { get; set; }
+    }
+
+    internal sealed class TreeCase
+    {
+        public string Hero { get; set; } = "";
+        public int Most { get; set; }
+        public int Settled { get; set; }
+        public List<TreeWalk> Walks { get; set; } = new List<TreeWalk>();
+    }
+
+    internal sealed class TreeWalk
+    {
+        /// <summary>What was done, its details, what the web game said, souls after it.</summary>
+        public List<List<string>> Steps { get; set; } = new List<List<string>>();
+        public Dictionary<string, int> Ranks { get; set; } = new Dictionary<string, int>();
+        public int Held { get; set; }
+    }
+
     internal sealed class GateCase
     {
         public int Seed { get; set; }
