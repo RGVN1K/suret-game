@@ -46,7 +46,7 @@ namespace Suret.Game
             _shellBar = _ui.Box(health.transform, 0, 0, 0, 4, new Color32(170, 225, 255, 255)).rectTransform;
             _health = _ui.Bold(health.transform, 0, -1, BarWidth, 16, 13, Color.white, "", TextAnchor.MiddleCenter);
             var watch = _ui.Framed(_page, 136, 54, BarWidth + 4, 17, Ui.Edge, new Color32(18, 22, 34, 255));
-            _watchBar = _ui.Box(watch.transform, 0, 0, 0, 13, SinView.ColorOf(hero.HeroId)).rectTransform;
+            _watchBar = _ui.Box(watch.transform, 0, 0, 0, 13, Color.Lerp(SinView.ColorOf(hero.HeroId), Color.black, .38f)).rectTransform;   // darker than on the hero, so the words on it can be read
             _watchText = _ui.Bold(watch.transform, 0, -1, BarWidth, 14, 12, Color.white, "", TextAnchor.MiddleCenter);
             _watchText.gameObject.AddComponent<Outline>().effectColor = new Color(0, 0, 0, .8f);   // some bars are as light as the words
 
@@ -131,7 +131,7 @@ namespace Suret.Game
             var whole = (float)fight.Now.MaxHp;
             _healthBar.sizeDelta = new Vector2(BarWidth * Mathf.Clamp01((float)hero.Hp / whole), 15);
             _shellBar.sizeDelta = new Vector2(BarWidth * Mathf.Clamp01((float)hero.Shell / whole), 4);
-            _health.text = Mathf.CeilToInt((float)hero.Hp) + " / " + Mathf.RoundToInt(whole);
+            _health.text = Mathf.Min(Mathf.CeilToInt((float)hero.Hp), Mathf.RoundToInt(whole)) + " / " + Mathf.RoundToInt(whole);
             _watchBar.sizeDelta = new Vector2(BarWidth * (float)fight.SinNow, 13);
             _watchText.text = SinView.Say(fight, out var hot);
             _watchText.color = hot && Mathf.Sin(time * 12) > 0 ? Ui.Gold : Color.white;
