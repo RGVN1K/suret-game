@@ -312,6 +312,10 @@ namespace Suret.Core
         public LocalizedText Story { get; set; } = new LocalizedText();
         /// <summary>What is told when it falls. Only the keepers of the summit have one.</summary>
         public LocalizedText? Epitaph { get; set; }
+        /// <summary>What is said when it is wounded, once for each step.</summary>
+        public List<LocalizedText> Rage { get; set; } = new List<LocalizedText>();
+        /// <summary>What is said when the hero did the one thing it cannot bear.</summary>
+        public LocalizedText? Beaten { get; set; }
         public ArenaDef Arena { get; set; } = new ArenaDef();
     }
 
@@ -354,6 +358,8 @@ namespace Suret.Core
         public Dictionary<string, HeroDef> Heroes { get; set; } = new Dictionary<string, HeroDef>();
         public Dictionary<string, WeaponDef> Weapons { get; set; } = new Dictionary<string, WeaponDef>();
         public Dictionary<string, FoeDef> Foes { get; set; } = new Dictionary<string, FoeDef>();
+        /// <summary>Short words in the middle of a fight, by what happened.</summary>
+        public Dictionary<string, LocalizedText> Notes { get; set; } = new Dictionary<string, LocalizedText>();
         /// <summary>Place name to its painted maps. A round picks one of them.</summary>
         public Dictionary<string, List<ArenaDef>> Arenas { get; set; } = new Dictionary<string, List<ArenaDef>>();
         public List<CrowdEntry> Crowd { get; set; } = new List<CrowdEntry>();

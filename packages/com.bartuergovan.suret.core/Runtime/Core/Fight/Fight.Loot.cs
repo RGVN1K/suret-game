@@ -63,6 +63,11 @@ namespace Suret.Core
                     coin.X = Arena.KeepX(coin.X);
                     coin.Y = Arena.KeepY(coin.Y);
                 }
+                if (coin.HeldFor > 0)
+                {
+                    coin.HeldFor -= dt;
+                    continue;
+                }
                 var distance = AwayFromHero(coin.X, coin.Y);
                 if (distance >= Now.Magnet) continue;
                 if (distance > 0)
@@ -72,6 +77,11 @@ namespace Suret.Core
                     coin.Y += (hero.Y - coin.Y) / distance * pull;
                 }
                 if (distance >= 9) continue;
+                if (coin.IsFalse)
+                {
+                    TakeFalseGold(coin);
+                    continue;
+                }
                 coin.Taken = true;
                 hero.Pack += coin.Value;
                 _climb.Gold += _climb.GoldFrom(coin.Value) * (1 + _loadout.Mods["goldx"]);

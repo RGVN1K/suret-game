@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Suret.Core;
 using UnityEngine;
 
@@ -27,6 +28,8 @@ namespace Suret.Game
             public Sheet Sheet;
             public Clip Walk, Act, Wait, Open, Bare, Death;
             public float Size = 1;
+            /// <summary>All clips by name. Only for a boss and those who belong to it: some have a set for every shape they take.</summary>
+            public Dictionary<string, Clip> Clips;
         }
 
         private sealed class View
@@ -44,6 +47,7 @@ namespace Suret.Game
         private readonly List<(View View, float At)> _falling = new List<(View, float)>();
         private readonly Stack<View> _spare = new Stack<View>();
         private readonly List<FoeBody> _gone = new List<FoeBody>();
+        private LookBook _book;
         private Sprite _totem, _crown, _plate, _seal, _guard;
         private int _born;
         private float _drawnAt;
@@ -72,30 +76,43 @@ namespace Suret.Game
             _seal = Shapes.Diamond();
         }
 
-        /// <summary>The pictures of a boss are big, so only the one who stands here is loaded.</summary>
+        /// <summary>The pictures of a boss are big, so only the one who stands here is loaded, and those who belong to it.</summary>
         private void LoadBoss(SheetShelf shelf, string boss)
+        {
+            _book ??= LookBook.Read();
+            foreach (var kind in new[] { boss }.Concat(HelpersOf(boss)))
+            {
+                var page = _book.Of(kind);
+                var clips = page.clips.ToDictionary(clip => clip.name, clip => Frames(clip.first, clip.count, clip.speed));
+                Clip Find(string name) => clips.TryGetValue(name, out var clip) ? clip : clips["walk"];
+                _looks.Add(kind, new Look
+                {
+                    Size = boss == "troll" ? 1.4f : boss == "weaver" && kind == boss ? 1.3f : boss == "bull" ? 1.2f : 1,
+                    Sheet = shelf.Take(kind, page.width, page.height, page.feetX, page.feetY, 1),
+                    Clips = clips,
+                    Walk = Find("walk"),
+                    Wait = Find("wait"),
+                    Act = boss == "troll" ? Frames(Find("act").First, Find("act").Count, 11) : Find("act"),
+                    Open = boss == "troll" ? Frames(Find("act").First + Find("act").Count - 1, 1, 1) : Find("open"),
+                    Bare = Find("bare"),
+                    Death = Find("death"),
+                });
+            }
+            if (boss == "mask") _looks.Add("guest", _looks[boss]);   // that is the whole trick: everybody wears the same face
+            if (boss == "masters") _looks.Add("elder", _looks[boss]);
+        }
+
+        private static string[] HelpersOf(string boss)
         {
             switch (boss)
             {
-                case "troll":
-                    _looks.Add(boss, new Look { Size = 1.4f, Sheet = shelf.Take(boss, 179, 169, 67, 139, 1), Walk = Frames(0, 6, 7), Wait = Frames(6, 3, 7), Act = Frames(9, 5, 11), Open = Frames(13, 1, 1), Death = Frames(14, 3, 6) });
-                    break;
-                case "weaver":
-                    _looks.Add(boss, new Look { Size = 1.3f, Sheet = shelf.Take(boss, 166, 131, 71, 101, 1), Walk = Frames(0, 4, 9), Wait = Frames(4, 2, 9), Act = Frames(6, 2, 9), Open = Frames(8, 2, 6), Death = Frames(10, 3, 6) });
-                    _looks.Add("spider", new Look { Sheet = shelf.Take("spider", 34, 25, 16, 24, 1), Walk = Frames(0, 4, 14), Act = Frames(4, 2, 10), Death = Frames(6, 2, 10) });
-                    break;
-                case "bull":
-                    _looks.Add(boss, new Look { Size = 1.2f, Sheet = shelf.Take(boss, 154, 135, 58, 110, 1), Walk = Frames(0, 4, 9), Wait = Frames(4, 2, 10), Act = Frames(6, 4, 16), Open = Frames(10, 2, 6), Death = Frames(12, 3, 5) });
-                    break;
-                case "lancer":
-                    _looks.Add(boss, new Look { Sheet = shelf.Take(boss, 168, 170, 63, 140, 1), Walk = Frames(0, 4, 6), Wait = Frames(4, 2, 7), Act = Frames(6, 2, 9), Open = Frames(8, 2, 5), Death = Frames(10, 3, 5) });
-                    break;
-                case "bell":
-                    _looks.Add(boss, new Look { Sheet = shelf.Take(boss, 114, 180, 45, 150, 1), Walk = Frames(0, 4, 7), Wait = Frames(4, 2, 7), Act = Frames(6, 4, 10), Open = Frames(10, 2, 5), Bare = Frames(12, 2, 7), Death = Frames(14, 3, 5) });
-                    break;
-                case "sentry":
-                    _looks.Add(boss, new Look { Sheet = shelf.Take(boss, 133, 168, 35, 138, 1), Walk = Frames(0, 4, 6), Wait = Frames(4, 2, 7), Act = Frames(6, 2, 9), Open = Frames(8, 2, 5), Death = Frames(10, 3, 5) });
-                    break;
+                case "weaver": return new[] { "spider" };
+                case "lone": return new[] { "crumb" };
+                case "daughter": return new[] { "teddy" };
+                case "jars": return new[] { "jar", "recall" };
+                case "sewn": return new[] { "scrap" };
+                case "evergreen": return new[] { "peg" };
+                default: return new string[0];
             }
         }
 
@@ -151,8 +168,8 @@ namespace Suret.Game
                 return;
             }
             body.sortingOrder = Stage.Depth(place.y);
-            body.color = Tint(foe);
             var white = time - view.HitAt < FlashFor;
+            body.color = Tint(foe, white, time);
             var size = Size(foe);
             DrawMark(foe, view, place, size);
             if (foe.IsTotem)
@@ -167,6 +184,8 @@ namespace Suret.Game
             size *= view.Look.Size;
             DrawGuard(foe, view, place);
             view.LastFrame = foe.Kind == "troll" ? PickTroll(foe, view, time) : Pick(foe, view.Look, hero, view.Clock);
+            if (foe.Kind == "unpaid") size *= .92f + .5f * (float)foe.Fat;
+            if (foe.IsBoss) white = false;   // so big a white flash would blind
             // The second row of the wolf holds nothing but the eyes.
             body.sprite = view.Look.Sheet.Frame(foe.Ghost && !white ? 1 : 0, view.LastFrame, white);
             body.flipX = (foe.RushFor > 0 || foe.IsBoss && foe.Pose != BossPose.Walk) && foe.Kind != "goblin" ? body.flipX : hero.X < foe.X;
@@ -230,6 +249,7 @@ namespace Suret.Game
         private static int Pick(FoeBody foe, Look look, HeroBody hero, float clock)
         {
             if (foe.StunFor > 0) return look.Walk.First;
+            if (OwnClip(foe, look, hero, clock) is int own) return own;
             switch (foe.Pose)
             {
                 case BossPose.Open: return look.Open.At(clock);
@@ -238,6 +258,7 @@ namespace Suret.Game
                 case BossPose.Bare: return look.Bare.At(clock);
             }
             if (foe.IsBoss) return look.Walk.At(clock);
+            if (look.Clips != null && foe.Kind != "spider") return foe.Kind == "crumb" && foe.IsGoingHome ? look.Act.At(clock) : look.Walk.At(clock);
             switch (foe.Kind)
             {
                 case "wolf":
@@ -252,12 +273,39 @@ namespace Suret.Game
             return near ? look.Act.At(clock) : look.Walk.At(clock);
         }
 
+        /// <summary>Some bosses have a whole set of pictures for every shape they take. Null: the usual ones will do.</summary>
+        private static int? OwnClip(FoeBody foe, Look look, HeroBody hero, float clock)
+        {
+            int? Play(string name) => look.Clips.TryGetValue(name, out var clip) ? clip.At(clock) : (int?)null;
+            var pose = foe.Pose == BossPose.Warn ? "wait" : foe.Pose == BossPose.Strike ? "act" : foe.Pose == BossPose.Open ? "open" : "walk";
+            var open = foe.OpenFor > 0;
+            switch (foe.Kind)
+            {
+                case "daughter": return Play((foe.Phase == 0 ? "" : foe.Phase == 1 ? "b_" : "i_") + pose);
+                case "masters":
+                case "elder": return Play((foe.IsSage ? "m_" : "") + pose);
+                case "paper" when !open: return Play(foe.Shape == 0 ? "walk" : foe.Shape == 1 ? "act" : "wait");
+                case "arms" when !open && foe.Arms < 7:
+                    var arms = look.Clips["n" + Mathf.Clamp(Mathf.CeilToInt(Mathf.Max(2, foe.Arms) / 2f) * 2, 2, 6)];
+                    return arms.First + (foe.Pose == BossPose.Warn ? 4 : foe.Pose == BossPose.Strike ? 5 : (int)(clock * 7) % 4);
+                case "sewn" when !open && foe.Parts < 7:
+                    return look.Clips["p" + foe.Parts].First + (foe.Pose == BossPose.Warn ? 2 : foe.Pose == BossPose.Strike ? 3 : (int)(clock * 5) % 2);
+                case "scrap": return Play(foe.Part == 2 ? "b_walk" : foe.Part == 4 ? "o_walk" : "walk");
+                case "guest": return Play(foe.ShowsFor > 0 ? "act" : "walk");
+                case "mirror" when !open && foe.Pose != BossPose.Strike && System.Math.Cos(Geometry.Angle(foe.X, foe.Y, hero.X, hero.Y) - foe.LooksAt) < .3: return Play("back");
+                default: return null;
+            }
+        }
+
         private static float Size(FoeBody foe) =>
             foe.IsTotem ? 1 : foe.Champion ? 1.4f : foe.Splits ? 1.35f : foe.Small ? .75f : 1 + .13f * foe.Meals;
 
         /// <summary>What an element did to it shows as a color.</summary>
-        private static Color Tint(FoeBody foe)
+        private static Color Tint(FoeBody foe, bool hit, float time)
         {
+            if (foe.IsVeiled) return new Color(1, 1, 1, hit ? .42f : .07f);
+            if (foe.RagesFor > 0) return Color.Lerp(Color.white, new Color(1, .35f, .24f), .45f + .2f * Mathf.Sin(time * 18));
+            if (foe.IsBoss && hit) return new Color(1, .8f, .76f);
             if (foe.FrozenFor > 0) return new Color(.55f, .8f, 1);
             if (foe.BurnFor > 0) return new Color(1, .66f, .45f);
             if (foe.VenomFor > 0) return new Color(.7f, 1, .5f);

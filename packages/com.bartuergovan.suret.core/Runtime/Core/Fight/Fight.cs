@@ -16,7 +16,7 @@ namespace Suret.Core
         private readonly Loadout _loadout;
         private readonly Condition _condition = new Condition();
         private readonly Rng _rng;
-        private readonly List<FoeBody> _foes = new List<FoeBody>();
+        private readonly FoeList _foes = new FoeList();
         private readonly List<Arrival> _arrivals = new List<Arrival>();
         private readonly List<Coin> _coins = new List<Coin>();
         private readonly List<Happening> _happenings = new List<Happening>();
@@ -111,6 +111,15 @@ namespace Suret.Core
             _rocks.Clear();
             _lines.Clear();
             _patches.Clear();
+            _footprints.Clear();
+            _holes.Clear();
+            _kin.Clear();
+            _blackGrounds.Clear();
+            _lost.Clear();
+            _lamps.Clear();
+            _rots.Clear();
+            Grace = null;
+            Boat = null;
             _zones.Clear();
             _pleas.Clear();
         }
@@ -129,6 +138,8 @@ namespace Suret.Core
             _condition.FrenzyTime = Hero.FrenzyFor;
             _condition.Brew = Hero.Brew;
             _condition.Pack = Hero.Pack;
+            _condition.Gilded = Hero.Gilded;
+            _condition.Wading = Hero.Wading;
             _condition.Chain = Hero.Chain;
             _condition.FlowTime = Hero.FlowFor;
             _condition.Debt = Hero.Debt;

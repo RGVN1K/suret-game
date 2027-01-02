@@ -20,6 +20,7 @@ namespace Suret.Core
             Now = CurrentStats();
             var stats = Now;
 
+            LoseYourself(ref input, dt);
             var length = Geometry.Length(input.X, input.Y);
             var x = length > 1 ? input.X / length : input.X;
             var y = length > 1 ? input.Y / length : input.Y;
@@ -74,7 +75,7 @@ namespace Suret.Core
             GoOnWithAct(stats, dt);
             if (input.Second && _second != null && hero.SecondIn <= 0 && hero.Dash == null && hero.Act == Act.None) UseSecond();
             hero.StepIn -= dt;
-            if (input.Dash && hero.StepIn <= 0 && hero.Dash == null && hero.Act != Act.Sleep) StepAside(x, y);
+            if (input.Dash && hero.StepIn <= 0 && hero.Dash == null && hero.Act != Act.Sleep && hero.AwedFor <= 0) StepAside(x, y);
 
             if (hero.Dash != null) Rush(hero.Dash, dt);
             else Walk(x, y, stats.Speed, dt);
@@ -91,6 +92,22 @@ namespace Suret.Core
             RingTheBell(dt);
             LiveWithTheSin(stats, dt);
             if (!hero.Dead) TakeCoins(dt);
+        }
+
+        /// <summary>A voice or the cold holds him: he stands there and only looks. Without his weapon he walks, but does not strike.</summary>
+        private void LoseYourself(ref FightInput input, double dt)
+        {
+            var hero = Hero;
+            hero.DeafFor -= dt;
+            if (hero.DisarmedFor > 0)
+            {
+                hero.DisarmedFor -= dt;
+                hero.AttackIn = Math.Max(hero.AttackIn, .12);
+            }
+            if (hero.AwedFor <= 0) return;
+            hero.AwedFor -= dt;
+            hero.AttackIn = Math.Max(hero.AttackIn, .12);
+            input = new FightInput { Aim = input.Aim, AimAt = input.AimAt, Hold = input.Hold };
         }
 
         /// <summary>A key pressed a moment too early, while still dashing, is not lost. It works as soon as the dash ends.</summary>
@@ -125,10 +142,10 @@ namespace Suret.Core
             var length = Geometry.Length(x, y);
             if (length <= .05)
             {
-                x = hero.LastX;
-                y = hero.LastY;
-                length = Geometry.Length(x, y);
+                length = Geometry.Length(hero.LastX, hero.LastY);
                 if (length == 0) length = 1;
+                x = hero.LastX == 0 ? hero.Face * length : hero.LastX;   // he who walked straight up or down steps to the side he looks at, too
+                y = hero.LastY;
             }
             var step = _loadout.Hero.Step;
             hero.StepIn = step.Rests;
@@ -219,6 +236,7 @@ namespace Suret.Core
         /// <summary>The ward: four seconds without a scratch, and the shield of light grows back.</summary>
         private void GrowShell(double dt)
         {
+            Hero.Gilded = Math.Max(0, Hero.Gilded - .05 * dt);
             Hero.UnhurtFor += dt;
             var ward = _loadout.Mods["ward"];
             if (ward != 0 && Hero.UnhurtFor > 4) Hero.Shell = Math.Max(Hero.Shell, Math.Min(ward, Hero.Shell + ward * dt));

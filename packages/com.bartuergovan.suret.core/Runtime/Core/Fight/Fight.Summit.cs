@@ -69,7 +69,7 @@ namespace Suret.Core
             _lines.Add(new WarningLine { X = x, Y = y, Angle = angle, Length = length, Width = width, TimeLeft = lasts, Lasts = lasts, Damage = damage, What = what });
 
         private void Ring(double x, double y, double angle, double speed, double lasts, double damage) =>
-            _foeShots.Add(new Shot { X = x, Y = y, SpeedX = Math.Cos(angle) * speed, SpeedY = Math.Sin(angle) * speed, TimeLeft = lasts, Damage = damage, IsSound = true });
+            Throw(ShotLook.Sound, x, y, angle, speed, lasts, damage);
 
         private double AngleToHero(FoeBody boss) => Geometry.Angle(boss.X, boss.Y, Hero.X, Hero.Y);
 
@@ -83,7 +83,7 @@ namespace Suret.Core
 
         // ---- The Speared Wall. The long reach is the danger, its own feet are the safe place, until the shoulder comes.
 
-        private MoveEnd Thrust(FoeBody boss, BossMove move)
+        private MoveEnd Thrust(FoeBody boss, BossMove move, double dt)
         {
             const double every = .62;
             var count = 3 + boss.Phase;
@@ -119,7 +119,7 @@ namespace Suret.Core
             return move.Time > 3.1 ? MoveEnd.Done : MoveEnd.NotYet;
         }
 
-        private MoveEnd Shove(FoeBody boss, BossMove move)
+        private MoveEnd Shove(FoeBody boss, BossMove move, double dt)
         {
             if (!move.Begun)
             {
@@ -156,7 +156,7 @@ namespace Suret.Core
 
         // ---- The Bell. Rings with one gap: stand where the gap will be, or walk to it.
 
-        private MoveEnd Toll(FoeBody boss, BossMove move, double toHero)
+        private MoveEnd Toll(FoeBody boss, BossMove move, double dt)
         {
             boss.Pose = move.LastAt >= 0 && move.Time - move.LastAt < .3 ? BossPose.Strike : BossPose.Warn;
             var count = 3 + boss.Phase;
@@ -165,7 +165,7 @@ namespace Suret.Core
                 const int pieces = 30;
                 move.LastAt = move.Time;
                 Say(HappeningKind.BellRang, boss.X, boss.Y - 24);
-                var gap = toHero + (_rng.Next() - .5) * 2.2;
+                var gap = boss.ToHero + (_rng.Next() - .5) * 2.2;
                 for (var i = 0; i < pieces; i++)
                 {
                     var angle = i * 2 * Math.PI / pieces;
@@ -177,7 +177,7 @@ namespace Suret.Core
             return move.Time > .6 + count * .95 + .5 ? MoveEnd.Done : MoveEnd.NotYet;
         }
 
-        private MoveEnd SwingBell(FoeBody boss, BossMove move)
+        private MoveEnd SwingBell(FoeBody boss, BossMove move, double dt)
         {
             boss.Pose = BossPose.Strike;
             var count = 3 + boss.Phase;
@@ -189,7 +189,7 @@ namespace Suret.Core
             return move.Time > count * .55 + .6 ? MoveEnd.Done : MoveEnd.NotYet;
         }
 
-        private MoveEnd DropBell(FoeBody boss, BossMove move)
+        private MoveEnd DropBell(FoeBody boss, BossMove move, double dt)
         {
             if (!move.Begun)
             {
@@ -259,7 +259,7 @@ namespace Suret.Core
             sentry.Y = Geometry.Clamp(sentry.Y + Math.Sin(angle) * way, BossTop, Arena.Height - sentry.Radius);
         }
 
-        private MoveEnd Cross(FoeBody boss, BossMove move)
+        private MoveEnd Cross(FoeBody boss, BossMove move, double dt)
         {
             boss.Pose = BossPose.Warn;
             var count = 2 + boss.Phase;
@@ -276,7 +276,7 @@ namespace Suret.Core
             return move.Time > count * .7 + .5 ? MoveEnd.Done : MoveEnd.NotYet;
         }
 
-        private MoveEnd Lunge(FoeBody boss, BossMove move)
+        private MoveEnd Lunge(FoeBody boss, BossMove move, double dt)
         {
             var count = 3 + boss.Phase;
             boss.Pose = move.Time % .6 < .4 ? BossPose.Warn : BossPose.Strike;
@@ -285,7 +285,7 @@ namespace Suret.Core
         }
 
         /// <summary>The heavier his oath, the wider the sentence. A heavy one costs him the oath.</summary>
-        private MoveEnd Judge(FoeBody boss, BossMove move)
+        private MoveEnd Judge(FoeBody boss, BossMove move, double dt)
         {
             if (!move.Begun)
             {

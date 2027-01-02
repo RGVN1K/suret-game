@@ -1,0 +1,1885 @@
+{
+ "looks": [
+  {
+   "kind": "troll",
+   "width": 179,
+   "height": 169,
+   "feetX": 67,
+   "feetY": 139,
+   "clips": [
+    {
+     "name": "walk",
+     "first": 0,
+     "count": 6,
+     "speed": 7
+    },
+    {
+     "name": "wait",
+     "first": 6,
+     "count": 3,
+     "speed": 7
+    },
+    {
+     "name": "act",
+     "first": 9,
+     "count": 5,
+     "speed": 16
+    },
+    {
+     "name": "death",
+     "first": 14,
+     "count": 3,
+     "speed": 6
+    }
+   ]
+  },
+  {
+   "kind": "weaver",
+   "width": 166,
+   "height": 131,
+   "feetX": 71,
+   "feetY": 101,
+   "clips": [
+    {
+     "name": "walk",
+     "first": 0,
+     "count": 4,
+     "speed": 9
+    },
+    {
+     "name": "wait",
+     "first": 4,
+     "count": 2,
+     "speed": 9
+    },
+    {
+     "name": "act",
+     "first": 6,
+     "count": 2,
+     "speed": 9
+    },
+    {
+     "name": "open",
+     "first": 8,
+     "count": 2,
+     "speed": 6
+    },
+    {
+     "name": "death",
+     "first": 10,
+     "count": 3,
+     "speed": 6
+    }
+   ]
+  },
+  {
+   "kind": "bull",
+   "width": 154,
+   "height": 135,
+   "feetX": 58,
+   "feetY": 110,
+   "clips": [
+    {
+     "name": "walk",
+     "first": 0,
+     "count": 4,
+     "speed": 9
+    },
+    {
+     "name": "wait",
+     "first": 4,
+     "count": 2,
+     "speed": 10
+    },
+    {
+     "name": "act",
+     "first": 6,
+     "count": 4,
+     "speed": 16
+    },
+    {
+     "name": "open",
+     "first": 10,
+     "count": 2,
+     "speed": 6
+    },
+    {
+     "name": "death",
+     "first": 12,
+     "count": 3,
+     "speed": 5
+    }
+   ]
+  },
+  {
+   "kind": "lancer",
+   "width": 168,
+   "height": 170,
+   "feetX": 63,
+   "feetY": 140,
+   "clips": [
+    {
+     "name": "walk",
+     "first": 0,
+     "count": 4,
+     "speed": 6
+    },
+    {
+     "name": "wait",
+     "first": 4,
+     "count": 2,
+     "speed": 7
+    },
+    {
+     "name": "act",
+     "first": 6,
+     "count": 2,
+     "speed": 9
+    },
+    {
+     "name": "open",
+     "first": 8,
+     "count": 2,
+     "speed": 5
+    },
+    {
+     "name": "death",
+     "first": 10,
+     "count": 3,
+     "speed": 5
+    }
+   ]
+  },
+  {
+   "kind": "bell",
+   "width": 114,
+   "height": 180,
+   "feetX": 45,
+   "feetY": 150,
+   "clips": [
+    {
+     "name": "walk",
+     "first": 0,
+     "count": 4,
+     "speed": 7
+    },
+    {
+     "name": "wait",
+     "first": 4,
+     "count": 2,
+     "speed": 7
+    },
+    {
+     "name": "act",
+     "first": 6,
+     "count": 4,
+     "speed": 10
+    },
+    {
+     "name": "open",
+     "first": 10,
+     "count": 2,
+     "speed": 5
+    },
+    {
+     "name": "bare",
+     "first": 12,
+     "count": 2,
+     "speed": 7
+    },
+    {
+     "name": "death",
+     "first": 14,
+     "count": 3,
+     "speed": 5
+    }
+   ]
+  },
+  {
+   "kind": "sentry",
+   "width": 133,
+   "height": 168,
+   "feetX": 35,
+   "feetY": 138,
+   "clips": [
+    {
+     "name": "walk",
+     "first": 0,
+     "count": 4,
+     "speed": 6
+    },
+    {
+     "name": "wait",
+     "first": 4,
+     "count": 2,
+     "speed": 7
+    },
+    {
+     "name": "act",
+     "first": 6,
+     "count": 2,
+     "speed": 9
+    },
+    {
+     "name": "open",
+     "first": 8,
+     "count": 2,
+     "speed": 5
+    },
+    {
+     "name": "death",
+     "first": 10,
+     "count": 3,
+     "speed": 5
+    }
+   ]
+  },
+  {
+   "kind": "quiver",
+   "width": 135,
+   "height": 130,
+   "feetX": 66,
+   "feetY": 100,
+   "clips": [
+    {
+     "name": "walk",
+     "first": 0,
+     "count": 4,
+     "speed": 8
+    },
+    {
+     "name": "wait",
+     "first": 4,
+     "count": 2,
+     "speed": 9
+    },
+    {
+     "name": "act",
+     "first": 6,
+     "count": 4,
+     "speed": 14
+    },
+    {
+     "name": "open",
+     "first": 10,
+     "count": 2,
+     "speed": 5
+    },
+    {
+     "name": "death",
+     "first": 12,
+     "count": 3,
+     "speed": 5
+    }
+   ]
+  },
+  {
+   "kind": "stag",
+   "width": 146,
+   "height": 180,
+   "feetX": 62,
+   "feetY": 150,
+   "clips": [
+    {
+     "name": "walk",
+     "first": 0,
+     "count": 4,
+     "speed": 10
+    },
+    {
+     "name": "wait",
+     "first": 4,
+     "count": 2,
+     "speed": 8
+    },
+    {
+     "name": "act",
+     "first": 6,
+     "count": 2,
+     "speed": 10
+    },
+    {
+     "name": "open",
+     "first": 8,
+     "count": 2,
+     "speed": 5
+    },
+    {
+     "name": "death",
+     "first": 10,
+     "count": 3,
+     "speed": 5
+    }
+   ]
+  },
+  {
+   "kind": "undertow",
+   "width": 167,
+   "height": 165,
+   "feetX": 83,
+   "feetY": 135,
+   "clips": [
+    {
+     "name": "walk",
+     "first": 0,
+     "count": 4,
+     "speed": 7
+    },
+    {
+     "name": "wait",
+     "first": 4,
+     "count": 3,
+     "speed": 9
+    },
+    {
+     "name": "act",
+     "first": 7,
+     "count": 3,
+     "speed": 10
+    },
+    {
+     "name": "open",
+     "first": 10,
+     "count": 2,
+     "speed": 5
+    },
+    {
+     "name": "death",
+     "first": 12,
+     "count": 3,
+     "speed": 5
+    }
+   ]
+  },
+  {
+   "kind": "mirror",
+   "width": 111,
+   "height": 164,
+   "feetX": 55,
+   "feetY": 134,
+   "clips": [
+    {
+     "name": "walk",
+     "first": 0,
+     "count": 4,
+     "speed": 7
+    },
+    {
+     "name": "wait",
+     "first": 4,
+     "count": 2,
+     "speed": 8
+    },
+    {
+     "name": "act",
+     "first": 6,
+     "count": 2,
+     "speed": 9
+    },
+    {
+     "name": "open",
+     "first": 8,
+     "count": 2,
+     "speed": 5
+    },
+    {
+     "name": "death",
+     "first": 10,
+     "count": 3,
+     "speed": 5
+    },
+    {
+     "name": "back",
+     "first": 13,
+     "count": 4,
+     "speed": 6
+    }
+   ]
+  },
+  {
+   "kind": "hush",
+   "width": 143,
+   "height": 180,
+   "feetX": 40,
+   "feetY": 150,
+   "clips": [
+    {
+     "name": "walk",
+     "first": 0,
+     "count": 4,
+     "speed": 7
+    },
+    {
+     "name": "wait",
+     "first": 4,
+     "count": 2,
+     "speed": 8
+    },
+    {
+     "name": "act",
+     "first": 6,
+     "count": 2,
+     "speed": 9
+    },
+    {
+     "name": "open",
+     "first": 8,
+     "count": 2,
+     "speed": 5
+    },
+    {
+     "name": "death",
+     "first": 10,
+     "count": 3,
+     "speed": 5
+    }
+   ]
+  },
+  {
+   "kind": "glass",
+   "width": 165,
+   "height": 158,
+   "feetX": 82,
+   "feetY": 128,
+   "clips": [
+    {
+     "name": "walk",
+     "first": 0,
+     "count": 4,
+     "speed": 7
+    },
+    {
+     "name": "wait",
+     "first": 4,
+     "count": 2,
+     "speed": 8
+    },
+    {
+     "name": "act",
+     "first": 6,
+     "count": 2,
+     "speed": 9
+    },
+    {
+     "name": "open",
+     "first": 8,
+     "count": 2,
+     "speed": 5
+    },
+    {
+     "name": "death",
+     "first": 10,
+     "count": 3,
+     "speed": 5
+    }
+   ]
+  },
+  {
+   "kind": "tax",
+   "width": 134,
+   "height": 155,
+   "feetX": 53,
+   "feetY": 125,
+   "clips": [
+    {
+     "name": "walk",
+     "first": 0,
+     "count": 4,
+     "speed": 7
+    },
+    {
+     "name": "wait",
+     "first": 4,
+     "count": 2,
+     "speed": 8
+    },
+    {
+     "name": "act",
+     "first": 6,
+     "count": 2,
+     "speed": 9
+    },
+    {
+     "name": "open",
+     "first": 8,
+     "count": 2,
+     "speed": 5
+    },
+    {
+     "name": "death",
+     "first": 10,
+     "count": 3,
+     "speed": 5
+    }
+   ]
+  },
+  {
+   "kind": "gilt",
+   "width": 173,
+   "height": 170,
+   "feetX": 86,
+   "feetY": 140,
+   "clips": [
+    {
+     "name": "walk",
+     "first": 0,
+     "count": 4,
+     "speed": 7
+    },
+    {
+     "name": "wait",
+     "first": 4,
+     "count": 2,
+     "speed": 8
+    },
+    {
+     "name": "act",
+     "first": 6,
+     "count": 2,
+     "speed": 9
+    },
+    {
+     "name": "open",
+     "first": 8,
+     "count": 2,
+     "speed": 5
+    },
+    {
+     "name": "death",
+     "first": 10,
+     "count": 3,
+     "speed": 5
+    }
+   ]
+  },
+  {
+   "kind": "mole",
+   "width": 165,
+   "height": 141,
+   "feetX": 82,
+   "feetY": 111,
+   "clips": [
+    {
+     "name": "walk",
+     "first": 0,
+     "count": 4,
+     "speed": 7
+    },
+    {
+     "name": "wait",
+     "first": 4,
+     "count": 2,
+     "speed": 8
+    },
+    {
+     "name": "act",
+     "first": 6,
+     "count": 2,
+     "speed": 9
+    },
+    {
+     "name": "open",
+     "first": 8,
+     "count": 2,
+     "speed": 5
+    },
+    {
+     "name": "death",
+     "first": 10,
+     "count": 3,
+     "speed": 5
+    }
+   ]
+  },
+  {
+   "kind": "arms",
+   "width": 177,
+   "height": 180,
+   "feetX": 88,
+   "feetY": 150,
+   "clips": [
+    {
+     "name": "walk",
+     "first": 0,
+     "count": 4,
+     "speed": 7
+    },
+    {
+     "name": "wait",
+     "first": 4,
+     "count": 2,
+     "speed": 8
+    },
+    {
+     "name": "act",
+     "first": 6,
+     "count": 2,
+     "speed": 9
+    },
+    {
+     "name": "open",
+     "first": 8,
+     "count": 2,
+     "speed": 5
+    },
+    {
+     "name": "death",
+     "first": 10,
+     "count": 3,
+     "speed": 5
+    },
+    {
+     "name": "n6",
+     "first": 13,
+     "count": 6,
+     "speed": 7
+    },
+    {
+     "name": "n4",
+     "first": 19,
+     "count": 6,
+     "speed": 7
+    },
+    {
+     "name": "n2",
+     "first": 25,
+     "count": 6,
+     "speed": 7
+    }
+   ]
+  },
+  {
+   "kind": "puppet",
+   "width": 142,
+   "height": 180,
+   "feetX": 42,
+   "feetY": 150,
+   "clips": [
+    {
+     "name": "walk",
+     "first": 0,
+     "count": 4,
+     "speed": 7
+    },
+    {
+     "name": "wait",
+     "first": 4,
+     "count": 2,
+     "speed": 8
+    },
+    {
+     "name": "act",
+     "first": 6,
+     "count": 2,
+     "speed": 9
+    },
+    {
+     "name": "open",
+     "first": 8,
+     "count": 2,
+     "speed": 5
+    },
+    {
+     "name": "death",
+     "first": 10,
+     "count": 3,
+     "speed": 5
+    }
+   ]
+  },
+  {
+   "kind": "paper",
+   "width": 150,
+   "height": 132,
+   "feetX": 73,
+   "feetY": 106,
+   "clips": [
+    {
+     "name": "walk",
+     "first": 0,
+     "count": 4,
+     "speed": 7
+    },
+    {
+     "name": "wait",
+     "first": 4,
+     "count": 4,
+     "speed": 12
+    },
+    {
+     "name": "act",
+     "first": 8,
+     "count": 4,
+     "speed": 9
+    },
+    {
+     "name": "open",
+     "first": 12,
+     "count": 2,
+     "speed": 4
+    },
+    {
+     "name": "death",
+     "first": 14,
+     "count": 3,
+     "speed": 5
+    }
+   ]
+  },
+  {
+   "kind": "mask",
+   "width": 135,
+   "height": 159,
+   "feetX": 67,
+   "feetY": 129,
+   "clips": [
+    {
+     "name": "walk",
+     "first": 0,
+     "count": 4,
+     "speed": 7
+    },
+    {
+     "name": "wait",
+     "first": 4,
+     "count": 2,
+     "speed": 8
+    },
+    {
+     "name": "act",
+     "first": 6,
+     "count": 2,
+     "speed": 9
+    },
+    {
+     "name": "open",
+     "first": 8,
+     "count": 2,
+     "speed": 5
+    },
+    {
+     "name": "death",
+     "first": 10,
+     "count": 3,
+     "speed": 5
+    }
+   ]
+  },
+  {
+   "kind": "second",
+   "width": 165,
+   "height": 156,
+   "feetX": 82,
+   "feetY": 126,
+   "clips": [
+    {
+     "name": "walk",
+     "first": 0,
+     "count": 4,
+     "speed": 7
+    },
+    {
+     "name": "wait",
+     "first": 4,
+     "count": 2,
+     "speed": 8
+    },
+    {
+     "name": "act",
+     "first": 6,
+     "count": 2,
+     "speed": 9
+    },
+    {
+     "name": "open",
+     "first": 8,
+     "count": 2,
+     "speed": 5
+    },
+    {
+     "name": "death",
+     "first": 10,
+     "count": 3,
+     "speed": 5
+    }
+   ]
+  },
+  {
+   "kind": "lone",
+   "width": 175,
+   "height": 160,
+   "feetX": 87,
+   "feetY": 130,
+   "clips": [
+    {
+     "name": "walk",
+     "first": 0,
+     "count": 4,
+     "speed": 7
+    },
+    {
+     "name": "wait",
+     "first": 4,
+     "count": 2,
+     "speed": 8
+    },
+    {
+     "name": "act",
+     "first": 6,
+     "count": 2,
+     "speed": 9
+    },
+    {
+     "name": "open",
+     "first": 8,
+     "count": 2,
+     "speed": 5
+    },
+    {
+     "name": "death",
+     "first": 10,
+     "count": 3,
+     "speed": 5
+    }
+   ]
+  },
+  {
+   "kind": "masters",
+   "width": 176,
+   "height": 180,
+   "feetX": 68,
+   "feetY": 150,
+   "clips": [
+    {
+     "name": "walk",
+     "first": 0,
+     "count": 4,
+     "speed": 7
+    },
+    {
+     "name": "wait",
+     "first": 4,
+     "count": 2,
+     "speed": 8
+    },
+    {
+     "name": "act",
+     "first": 6,
+     "count": 2,
+     "speed": 9
+    },
+    {
+     "name": "open",
+     "first": 8,
+     "count": 2,
+     "speed": 5
+    },
+    {
+     "name": "death",
+     "first": 10,
+     "count": 3,
+     "speed": 5
+    },
+    {
+     "name": "m_walk",
+     "first": 13,
+     "count": 4,
+     "speed": 7
+    },
+    {
+     "name": "m_wait",
+     "first": 17,
+     "count": 2,
+     "speed": 8
+    },
+    {
+     "name": "m_act",
+     "first": 19,
+     "count": 2,
+     "speed": 9
+    },
+    {
+     "name": "m_open",
+     "first": 21,
+     "count": 2,
+     "speed": 5
+    }
+   ]
+  },
+  {
+   "kind": "fists",
+   "width": 113,
+   "height": 144,
+   "feetX": 56,
+   "feetY": 114,
+   "clips": [
+    {
+     "name": "walk",
+     "first": 0,
+     "count": 4,
+     "speed": 7
+    },
+    {
+     "name": "wait",
+     "first": 4,
+     "count": 2,
+     "speed": 8
+    },
+    {
+     "name": "act",
+     "first": 6,
+     "count": 2,
+     "speed": 9
+    },
+    {
+     "name": "open",
+     "first": 8,
+     "count": 2,
+     "speed": 5
+    },
+    {
+     "name": "death",
+     "first": 10,
+     "count": 3,
+     "speed": 5
+    }
+   ]
+  },
+  {
+   "kind": "client",
+   "width": 165,
+   "height": 180,
+   "feetX": 88,
+   "feetY": 150,
+   "clips": [
+    {
+     "name": "walk",
+     "first": 0,
+     "count": 4,
+     "speed": 7
+    },
+    {
+     "name": "wait",
+     "first": 4,
+     "count": 2,
+     "speed": 8
+    },
+    {
+     "name": "act",
+     "first": 6,
+     "count": 2,
+     "speed": 9
+    },
+    {
+     "name": "open",
+     "first": 8,
+     "count": 2,
+     "speed": 5
+    },
+    {
+     "name": "death",
+     "first": 10,
+     "count": 3,
+     "speed": 5
+    }
+   ]
+  },
+  {
+   "kind": "daughter",
+   "width": 145,
+   "height": 163,
+   "feetX": 72,
+   "feetY": 139,
+   "clips": [
+    {
+     "name": "walk",
+     "first": 0,
+     "count": 4,
+     "speed": 7
+    },
+    {
+     "name": "wait",
+     "first": 4,
+     "count": 2,
+     "speed": 8
+    },
+    {
+     "name": "act",
+     "first": 6,
+     "count": 2,
+     "speed": 9
+    },
+    {
+     "name": "open",
+     "first": 8,
+     "count": 2,
+     "speed": 5
+    },
+    {
+     "name": "death",
+     "first": 10,
+     "count": 5,
+     "speed": 5
+    },
+    {
+     "name": "b_walk",
+     "first": 15,
+     "count": 4,
+     "speed": 7
+    },
+    {
+     "name": "b_wait",
+     "first": 19,
+     "count": 2,
+     "speed": 8
+    },
+    {
+     "name": "b_act",
+     "first": 21,
+     "count": 2,
+     "speed": 9
+    },
+    {
+     "name": "b_open",
+     "first": 23,
+     "count": 2,
+     "speed": 5
+    },
+    {
+     "name": "i_walk",
+     "first": 25,
+     "count": 4,
+     "speed": 7
+    },
+    {
+     "name": "i_wait",
+     "first": 29,
+     "count": 2,
+     "speed": 8
+    },
+    {
+     "name": "i_act",
+     "first": 31,
+     "count": 2,
+     "speed": 9
+    },
+    {
+     "name": "i_open",
+     "first": 33,
+     "count": 2,
+     "speed": 5
+    }
+   ]
+  },
+  {
+   "kind": "jars",
+   "width": 138,
+   "height": 149,
+   "feetX": 69,
+   "feetY": 119,
+   "clips": [
+    {
+     "name": "walk",
+     "first": 0,
+     "count": 4,
+     "speed": 7
+    },
+    {
+     "name": "wait",
+     "first": 4,
+     "count": 2,
+     "speed": 8
+    },
+    {
+     "name": "act",
+     "first": 6,
+     "count": 2,
+     "speed": 9
+    },
+    {
+     "name": "open",
+     "first": 8,
+     "count": 2,
+     "speed": 5
+    },
+    {
+     "name": "death",
+     "first": 10,
+     "count": 3,
+     "speed": 5
+    }
+   ]
+  },
+  {
+   "kind": "unpaid",
+   "width": 157,
+   "height": 162,
+   "feetX": 78,
+   "feetY": 132,
+   "clips": [
+    {
+     "name": "walk",
+     "first": 0,
+     "count": 4,
+     "speed": 7
+    },
+    {
+     "name": "wait",
+     "first": 4,
+     "count": 2,
+     "speed": 8
+    },
+    {
+     "name": "act",
+     "first": 6,
+     "count": 2,
+     "speed": 9
+    },
+    {
+     "name": "open",
+     "first": 8,
+     "count": 2,
+     "speed": 5
+    },
+    {
+     "name": "death",
+     "first": 10,
+     "count": 3,
+     "speed": 5
+    }
+   ]
+  },
+  {
+   "kind": "tribe",
+   "width": 178,
+   "height": 180,
+   "feetX": 66,
+   "feetY": 150,
+   "clips": [
+    {
+     "name": "walk",
+     "first": 0,
+     "count": 4,
+     "speed": 7
+    },
+    {
+     "name": "wait",
+     "first": 4,
+     "count": 2,
+     "speed": 8
+    },
+    {
+     "name": "act",
+     "first": 6,
+     "count": 2,
+     "speed": 9
+    },
+    {
+     "name": "open",
+     "first": 8,
+     "count": 2,
+     "speed": 5
+    },
+    {
+     "name": "death",
+     "first": 10,
+     "count": 3,
+     "speed": 5
+    }
+   ]
+  },
+  {
+   "kind": "winter",
+   "width": 171,
+   "height": 172,
+   "feetX": 85,
+   "feetY": 142,
+   "clips": [
+    {
+     "name": "walk",
+     "first": 0,
+     "count": 4,
+     "speed": 7
+    },
+    {
+     "name": "wait",
+     "first": 4,
+     "count": 2,
+     "speed": 8
+    },
+    {
+     "name": "act",
+     "first": 6,
+     "count": 2,
+     "speed": 9
+    },
+    {
+     "name": "open",
+     "first": 8,
+     "count": 2,
+     "speed": 5
+    },
+    {
+     "name": "death",
+     "first": 10,
+     "count": 3,
+     "speed": 5
+    }
+   ]
+  },
+  {
+   "kind": "redself",
+   "width": 177,
+   "height": 180,
+   "feetX": 88,
+   "feetY": 150,
+   "clips": [
+    {
+     "name": "walk",
+     "first": 0,
+     "count": 4,
+     "speed": 7
+    },
+    {
+     "name": "wait",
+     "first": 4,
+     "count": 2,
+     "speed": 8
+    },
+    {
+     "name": "act",
+     "first": 6,
+     "count": 2,
+     "speed": 9
+    },
+    {
+     "name": "open",
+     "first": 8,
+     "count": 2,
+     "speed": 5
+    },
+    {
+     "name": "death",
+     "first": 10,
+     "count": 3,
+     "speed": 5
+    }
+   ]
+  },
+  {
+   "kind": "hangman",
+   "width": 174,
+   "height": 180,
+   "feetX": 62,
+   "feetY": 150,
+   "clips": [
+    {
+     "name": "walk",
+     "first": 0,
+     "count": 4,
+     "speed": 7
+    },
+    {
+     "name": "wait",
+     "first": 4,
+     "count": 2,
+     "speed": 8
+    },
+    {
+     "name": "act",
+     "first": 6,
+     "count": 2,
+     "speed": 9
+    },
+    {
+     "name": "open",
+     "first": 8,
+     "count": 2,
+     "speed": 5
+    },
+    {
+     "name": "death",
+     "first": 10,
+     "count": 3,
+     "speed": 5
+    }
+   ]
+  },
+  {
+   "kind": "oathless",
+   "width": 142,
+   "height": 180,
+   "feetX": 40,
+   "feetY": 150,
+   "clips": [
+    {
+     "name": "walk",
+     "first": 0,
+     "count": 4,
+     "speed": 7
+    },
+    {
+     "name": "wait",
+     "first": 4,
+     "count": 2,
+     "speed": 8
+    },
+    {
+     "name": "act",
+     "first": 6,
+     "count": 2,
+     "speed": 9
+    },
+    {
+     "name": "open",
+     "first": 8,
+     "count": 2,
+     "speed": 5
+    },
+    {
+     "name": "death",
+     "first": 10,
+     "count": 3,
+     "speed": 5
+    }
+   ]
+  },
+  {
+   "kind": "blind",
+   "width": 175,
+   "height": 180,
+   "feetX": 67,
+   "feetY": 150,
+   "clips": [
+    {
+     "name": "walk",
+     "first": 0,
+     "count": 4,
+     "speed": 7
+    },
+    {
+     "name": "wait",
+     "first": 4,
+     "count": 2,
+     "speed": 8
+    },
+    {
+     "name": "act",
+     "first": 6,
+     "count": 2,
+     "speed": 9
+    },
+    {
+     "name": "open",
+     "first": 8,
+     "count": 2,
+     "speed": 5
+    },
+    {
+     "name": "death",
+     "first": 10,
+     "count": 3,
+     "speed": 5
+    }
+   ]
+  },
+  {
+   "kind": "waiter",
+   "width": 114,
+   "height": 138,
+   "feetX": 57,
+   "feetY": 108,
+   "clips": [
+    {
+     "name": "walk",
+     "first": 0,
+     "count": 4,
+     "speed": 7
+    },
+    {
+     "name": "wait",
+     "first": 4,
+     "count": 2,
+     "speed": 8
+    },
+    {
+     "name": "act",
+     "first": 6,
+     "count": 2,
+     "speed": 9
+    },
+    {
+     "name": "open",
+     "first": 8,
+     "count": 2,
+     "speed": 5
+    },
+    {
+     "name": "death",
+     "first": 10,
+     "count": 3,
+     "speed": 5
+    }
+   ]
+  },
+  {
+   "kind": "flood",
+   "width": 133,
+   "height": 163,
+   "feetX": 67,
+   "feetY": 133,
+   "clips": [
+    {
+     "name": "walk",
+     "first": 0,
+     "count": 4,
+     "speed": 7
+    },
+    {
+     "name": "wait",
+     "first": 4,
+     "count": 2,
+     "speed": 8
+    },
+    {
+     "name": "act",
+     "first": 6,
+     "count": 2,
+     "speed": 9
+    },
+    {
+     "name": "open",
+     "first": 8,
+     "count": 2,
+     "speed": 5
+    },
+    {
+     "name": "death",
+     "first": 10,
+     "count": 3,
+     "speed": 5
+    }
+   ]
+  },
+  {
+   "kind": "lampless",
+   "width": 127,
+   "height": 149,
+   "feetX": 62,
+   "feetY": 119,
+   "clips": [
+    {
+     "name": "walk",
+     "first": 0,
+     "count": 4,
+     "speed": 7
+    },
+    {
+     "name": "wait",
+     "first": 4,
+     "count": 2,
+     "speed": 8
+    },
+    {
+     "name": "act",
+     "first": 6,
+     "count": 2,
+     "speed": 9
+    },
+    {
+     "name": "open",
+     "first": 8,
+     "count": 2,
+     "speed": 5
+    },
+    {
+     "name": "death",
+     "first": 10,
+     "count": 3,
+     "speed": 5
+    }
+   ]
+  },
+  {
+   "kind": "sewn",
+   "width": 145,
+   "height": 150,
+   "feetX": 72,
+   "feetY": 120,
+   "clips": [
+    {
+     "name": "walk",
+     "first": 0,
+     "count": 4,
+     "speed": 7
+    },
+    {
+     "name": "wait",
+     "first": 4,
+     "count": 2,
+     "speed": 8
+    },
+    {
+     "name": "act",
+     "first": 6,
+     "count": 2,
+     "speed": 9
+    },
+    {
+     "name": "open",
+     "first": 8,
+     "count": 2,
+     "speed": 5
+    },
+    {
+     "name": "death",
+     "first": 10,
+     "count": 3,
+     "speed": 5
+    },
+    {
+     "name": "p0",
+     "first": 13,
+     "count": 4,
+     "speed": 7
+    },
+    {
+     "name": "p1",
+     "first": 17,
+     "count": 4,
+     "speed": 7
+    },
+    {
+     "name": "p2",
+     "first": 21,
+     "count": 4,
+     "speed": 7
+    },
+    {
+     "name": "p3",
+     "first": 25,
+     "count": 4,
+     "speed": 7
+    },
+    {
+     "name": "p4",
+     "first": 29,
+     "count": 4,
+     "speed": 7
+    },
+    {
+     "name": "p5",
+     "first": 33,
+     "count": 4,
+     "speed": 7
+    },
+    {
+     "name": "p6",
+     "first": 37,
+     "count": 4,
+     "speed": 7
+    }
+   ]
+  },
+  {
+   "kind": "cleaner",
+   "width": 152,
+   "height": 176,
+   "feetX": 56,
+   "feetY": 146,
+   "clips": [
+    {
+     "name": "walk",
+     "first": 0,
+     "count": 4,
+     "speed": 7
+    },
+    {
+     "name": "wait",
+     "first": 4,
+     "count": 2,
+     "speed": 8
+    },
+    {
+     "name": "act",
+     "first": 6,
+     "count": 2,
+     "speed": 9
+    },
+    {
+     "name": "open",
+     "first": 8,
+     "count": 2,
+     "speed": 5
+    },
+    {
+     "name": "death",
+     "first": 10,
+     "count": 3,
+     "speed": 5
+    }
+   ]
+  },
+  {
+   "kind": "evergreen",
+   "width": 139,
+   "height": 167,
+   "feetX": 69,
+   "feetY": 137,
+   "clips": [
+    {
+     "name": "walk",
+     "first": 0,
+     "count": 4,
+     "speed": 7
+    },
+    {
+     "name": "wait",
+     "first": 4,
+     "count": 2,
+     "speed": 8
+    },
+    {
+     "name": "act",
+     "first": 6,
+     "count": 2,
+     "speed": 9
+    },
+    {
+     "name": "open",
+     "first": 8,
+     "count": 2,
+     "speed": 5
+    },
+    {
+     "name": "death",
+     "first": 10,
+     "count": 3,
+     "speed": 5
+    }
+   ]
+  },
+  {
+   "kind": "spider",
+   "width": 34,
+   "height": 25,
+   "feetX": 16,
+   "feetY": 24,
+   "clips": [
+    {
+     "name": "walk",
+     "first": 0,
+     "count": 4,
+     "speed": 14
+    },
+    {
+     "name": "act",
+     "first": 4,
+     "count": 2,
+     "speed": 10
+    },
+    {
+     "name": "death",
+     "first": 6,
+     "count": 2,
+     "speed": 10
+    }
+   ]
+  },
+  {
+   "kind": "crumb",
+   "width": 31,
+   "height": 30,
+   "feetX": 15,
+   "feetY": 27,
+   "clips": [
+    {
+     "name": "walk",
+     "first": 0,
+     "count": 4,
+     "speed": 9
+    },
+    {
+     "name": "act",
+     "first": 4,
+     "count": 2,
+     "speed": 8
+    },
+    {
+     "name": "death",
+     "first": 6,
+     "count": 3,
+     "speed": 9
+    }
+   ]
+  },
+  {
+   "kind": "teddy",
+   "width": 41,
+   "height": 61,
+   "feetX": 20,
+   "feetY": 47,
+   "clips": [
+    {
+     "name": "walk",
+     "first": 0,
+     "count": 4,
+     "speed": 8
+    },
+    {
+     "name": "act",
+     "first": 4,
+     "count": 2,
+     "speed": 8
+    },
+    {
+     "name": "death",
+     "first": 6,
+     "count": 3,
+     "speed": 8
+    }
+   ]
+  },
+  {
+   "kind": "jar",
+   "width": 38,
+   "height": 39,
+   "feetX": 17,
+   "feetY": 37,
+   "clips": [
+    {
+     "name": "walk",
+     "first": 0,
+     "count": 4,
+     "speed": 4
+    },
+    {
+     "name": "act",
+     "first": 4,
+     "count": 2,
+     "speed": 4
+    },
+    {
+     "name": "death",
+     "first": 6,
+     "count": 3,
+     "speed": 9
+    }
+   ]
+  },
+  {
+   "kind": "recall",
+   "width": 27,
+   "height": 47,
+   "feetX": 13,
+   "feetY": 47,
+   "clips": [
+    {
+     "name": "walk",
+     "first": 0,
+     "count": 4,
+     "speed": 8
+    },
+    {
+     "name": "act",
+     "first": 4,
+     "count": 2,
+     "speed": 8
+    },
+    {
+     "name": "death",
+     "first": 6,
+     "count": 3,
+     "speed": 9
+    }
+   ]
+  },
+  {
+   "kind": "scrap",
+   "width": 51,
+   "height": 41,
+   "feetX": 25,
+   "feetY": 35,
+   "clips": [
+    {
+     "name": "walk",
+     "first": 0,
+     "count": 4,
+     "speed": 8
+    },
+    {
+     "name": "b_walk",
+     "first": 4,
+     "count": 4,
+     "speed": 8
+    },
+    {
+     "name": "o_walk",
+     "first": 8,
+     "count": 4,
+     "speed": 8
+    },
+    {
+     "name": "death",
+     "first": 12,
+     "count": 2,
+     "speed": 8
+    }
+   ]
+  },
+  {
+   "kind": "peg",
+   "width": 33,
+   "height": 42,
+   "feetX": 15,
+   "feetY": 41,
+   "clips": [
+    {
+     "name": "walk",
+     "first": 0,
+     "count": 2,
+     "speed": 3
+    },
+    {
+     "name": "act",
+     "first": 2,
+     "count": 2,
+     "speed": 3
+    },
+    {
+     "name": "death",
+     "first": 4,
+     "count": 3,
+     "speed": 9
+    }
+   ]
+  },
+  {
+   "kind": "kin",
+   "width": 51,
+   "height": 60,
+   "feetX": 22,
+   "feetY": 58,
+   "clips": [
+    {
+     "name": "walk",
+     "first": 0,
+     "count": 1,
+     "speed": 4
+    },
+    {
+     "name": "free",
+     "first": 1,
+     "count": 4,
+     "speed": 7
+    },
+    {
+     "name": "act",
+     "first": 5,
+     "count": 2,
+     "speed": 6
+    }
+   ]
+  }
+ ]
+}

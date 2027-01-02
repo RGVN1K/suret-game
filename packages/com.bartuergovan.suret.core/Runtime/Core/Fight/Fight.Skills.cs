@@ -109,6 +109,8 @@ namespace Suret.Core
             var hero = Hero;
             var stun = _loadout.Mods["stun"];
             var radius = 78 * (1 + .4 * stun) * Math.Sqrt(CurrentStats().Area);
+            foreach (var hole in _holes)
+                if (!hole.IsShut && AwayFromHero(hole.X, hole.Y) < radius + 8) Shut(hole);
             Say(HappeningKind.Blast, hero.X, hero.Y, radius, 0, "crush");
             hero.SafeFor = Math.Max(hero.SafeFor, .3);
             foreach (var foe in _foes)
@@ -126,10 +128,16 @@ namespace Suret.Core
             var mods = _loadout.Mods;
             var spent = hero.Sheath * (mods.Has("charge") ? .6 : 1);
             hero.Sheath -= spent;
+            hero.Drawn = spent;
+            hero.DrawnAt = Time;
             var speed = (560 + mods["longcut"] * 160) * (1 + .45 * spent);
             _happenings.Add(new Happening { Kind = HappeningKind.Cut, X = hero.X, Y = hero.Y, Angle = Math.Atan2(y, x), Value = speed * .2, HalfArc = spent });
             StartDash(new Dash { TimeLeft = .2, SpeedX = x * speed, SpeedY = y * speed, Damage = (34 + 7 * Round) * SkillScale * (1 + 2.6 * spent) * Stronger, Cuts = true });
         }
+
+        /// <summary>At the ball nobody knows who is who. There he takes the nearest, or his skill would give the host away.</summary>
+        private bool IsBetterPrey(FoeBody foe, FoeBody than) =>
+            Boss != null && Boss.IsHidden ? AwayFromHero(foe.X, foe.Y) < AwayFromHero(than.X, than.Y) : foe.Hp > than.Hp;
 
         /// <summary>The assassin appears behind the strongest of them.</summary>
         private void StepThroughTheShadow()
@@ -137,7 +145,7 @@ namespace Suret.Core
             var hero = Hero;
             FoeBody? best = null;
             foreach (var foe in _foes)
-                if (!foe.IsUnder && AwayFromHero(foe.X, foe.Y) < 200 && (best == null || foe.Hp > best.Hp)) best = foe;
+                if (!foe.IsUnder && AwayFromHero(foe.X, foe.Y) < 200 && (best == null || IsBetterPrey(foe, best))) best = foe;
             if (best == null)
             {
                 hero.SkillIn = .5;

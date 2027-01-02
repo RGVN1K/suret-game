@@ -22,12 +22,39 @@ function meters(id, h) {
 const lastWords = {};
 { const text = fs.readFileSync(page, 'utf8'), from = text.indexOf('const EPI={'); for (const [, k, t, e] of text.slice(from, text.indexOf('};', from)).matchAll(/(\w+):\(TR_\?("(?:[^"\\]|\\.)*"):("(?:[^"\\]|\\.)*")\)/g)) lastWords[k] = both(JSON.parse(e), JSON.parse(t)); }
 function both(a, b) { return { en: a, tr: b }; }
+// What a wounded boss says stands in the middle of the rules of the web game.
+const lua = fs.readFileSync(page, 'utf8'), angers = lua.slice(lua.indexOf('function turnPhase('), lua.indexOf('const alone=G=>'));
+function rageOf(id) {
+  const at = angers.indexOf(`if(e.kind==="${id}")`); if (at < 0) return [];
+  const rest = angers.slice(at, angers.indexOf('\n', at)), pairs = [...rest.matchAll(/\(TR_\?("(?:[^"\\]|\\.)*"):("(?:[^"\\]|\\.)*")\)/g)].map(m => both(JSON.parse(m[2]), JSON.parse(m[1])));
+  return pairs.length > 1 ? [pairs[1], pairs[0]] : [pairs[0]];   // the last act is written first
+}
+const BEATEN = {
+  mirror: null, hush: ['You fooled it!', 'Kandırdın!'], glass: ['The glass cracked!', 'Cam çatladı!'], mole: ['You closed every hole!', 'Bütün delikleri kapattın!'],
+  arms: ['It has no arms left!', 'Kolsuz kaldı!'], paper: ['It came open at the fold!', 'Kat yerinden açıldı!'],
+  mask: ['You found the real one!', 'Gerçeğini buldun!'], second: ['You met the blow!', 'Karşıladın!'], lone: ['It lost its pieces, its inside is open!', 'Parçaları eksildi, içi açıldı!'],
+  fists: ['It raised the wrong hand!', 'Yanlış elini kaldırdı!'], client: ['You broke its balance!', 'Dengesini bozdun!'],
+  daughter: ['Her bear is down, her disguise is slipping!', 'Ayısı düştü, kılığı kayıyor!'], jars: ['His shelves are empty!', 'Rafları boşaldı!'], unpaid: ['The account is closed, it shrank!', 'Hesap kapandı, küçüldü!'],
+  tribe: ['The chief knew you!', 'Reis seni tanıdı!'], winter: ['The heart of winter melted!', 'Kışın içi eridi!'], redself: ['Its rage is spent, it is out of breath!', 'Öfkesi bitti, nefes nefese!'],
+  hangman: ['His axe is stuck in the stone!', 'Baltası taşa saplandı!'], oathless: ['All the black grounds are broken!', 'Bütün kara zeminler kırıldı!'], blind: ['Its sword came down on nothing!', 'Kılıcı boşa indi!'],
+  waiter: ['The light has turned away from him!', 'Işık ondan yüz çevirdi!'], flood: ['You saved three, the waters fell back!', 'Üçünü kurtardın, sular çekildi!'], lampless: ['All the lamps are lit!', 'Bütün kandiller yandı!'],
+  sewn: ['All its parts came apart!', 'Bütün parçaları söküldü!'], cleaner: ['Rot got on it!', 'Üstüne çürük bulaştı!'], evergreen: ['Autumn is free! The leaves are falling', 'Sonbahar serbest! Yapraklar düşüyor'],
+};
+const NOTES = {
+  weakspot: ['Its weak spot is open! Hits land 60% harder', 'Zayıf noktası açık! %60 fazla işler'], hushed: ['It hushed you! Your skill is delayed', 'Susturdu! Yeteneğin gecikti'],
+  disarmed: ['It took your weapon!', 'Silahını elinden aldı!'], awed: ['Its voice stopped you', 'Sesi seni durdurdu'], thawed: ['Your kin has thawed and stands beside you!', 'Akraban çözüldü, yanında!'],
+  frozen: ["You are frozen! Don't stop hitting", 'Dondun! Vurmayı bırakma'], executed: ['He executed, he grew stronger', 'İnfaz etti, güçlendi'], doomed: ['He is going to execute: kill the marked one before he does', 'İnfaz edecek: damgalıyı ondan önce öldür'],
+  scales: ['The scales have tipped, move!', 'Terazi ağır bastı, kıpırda!'], light: ['The light came down on you, his shield fell', 'Işık sana indi, kalkanı düştü'], flooded: ['The waters rose!', 'Sular bastı!'],
+  saved: ['Aboard the boat', 'Kayığa bindi'], drowned: ['The water took one of them', 'Birini su aldı'], jar: ['A memory came back: you hit 30% harder for 4 seconds', 'Bir anın geri geldi: 4 saniye %30 sert vur'],
+  torn: ['A part came apart, kill it before it is sewn back', 'Bir parçası söküldü, dikilmeden öldür'], joins: ['Its two hands are joining, get away!', 'İki eli birleşiyor, uzaklaş!'], rages: ['Your Red Self went into a frenzy!', 'Kızıl Hâlin çılgına döndü!'],
+  father: ['Father!', 'Baba!'], paid: ['PAID', 'ÖDENDİ'],
+};
 const about = (n, t, nTr, tTr) => ({ name: both(n, nTr), text: both(t, tTr) });
 const heroIds = Object.keys(en.HEROES).filter(id => en.PATHS[id].length === 3);
 // What the port already knows how to play. The rest of the crowd and the places come with their own steps.
 const KINDS = ['goblin', 'wolf', 'orc', 'bomber', 'wraith', 'archer', 'ghoul', 'ram', 'totem', 'shield', 'gargoyle', 'spider', 'digger', 'shaman'], GATE_ = en.GATE, PLACES_ = ['village', 'forest', 'mine', 'ruins', 'circle', 'glacier', 'lavas', 'ash'];
 // Who waits on the summit for each hero.
-const SUMMIT = { knight: en.LAIR.knight }, BOSSES = [...GATE_, ...Object.values(SUMMIT).flat()];
+const SUMMIT = Object.fromEntries(heroIds.map(id => [id, en.LAIR[id]])), HELPERS = ['guest', 'crumb', 'elder', 'teddy', 'jar', 'recall', 'scrap', 'peg'], BOSSES = [...GATE_, ...Object.values(SUMMIT).flat()];
 
 // The web game knows a second skill by its place in a list. Here each has a name.
 const SECONDS = {
@@ -41,7 +68,7 @@ const arenaOf = (k, a, i) => ({ name: both(a.name, tr.SCAPE[k][i].name), tip: bo
 const rules = {
   heroes: Object.fromEntries(heroIds.map(id => { const h = en.HEROES[id]; return [id, { name: both(h.name, tr.HEROES[id].name), hp: h.hp, speed: h.speed, skillCooldown: h.skillCd, armor: h.armor || 0, dodge: h.dodge || 0, damageScale: en.POW[id], family: en.FAM[id], weapons: h.weapons, meters: meters(id, h), text: both(h.text, tr.HEROES[id].text), essence: both(h.passive, tr.HEROES[id].passive), sin: about(en.SIN[id].n, en.SIN[id].d, tr.SIN[id].n, tr.SIN[id].d), skill: about(h.skill, h.skillText, tr.HEROES[id].skill, tr.HEROES[id].skillText), step: { ...about(en.STEP[id].n, en.STEP[id].t, tr.STEP[id].n, tr.STEP[id].t), length: en.STEP[id].d, lasts: en.STEP[id].T, rests: en.STEP[id].cd, push: en.STEP[id].push || 0, look: en.STEP[id].how, color: en.STEP[id].c } }]; })),
   weapons: Object.fromEntries(Object.entries(en.WEAPONS).filter(([k]) => heroIds.some(h => en.HEROES[h].weapons.includes(k))).map(([k, w]) => [k, { name: both(w.n, tr.WEAPONS[k].n), style: en.styleOf(k), damage: w.dmg, cooldown: w.cd, range: w.range, how: w.how, arc: w.arc || 0, push: w.push || 0, size: w.size || 0, jumps: w.jumps || w.bolt || 0, metal: !!w.metal, pierces: w.del || 0, radius: w.r || 0, arrowPierces: w.pierce || 0, arrows: w.shots || 0, wide: w.wide || 0, ice: !!w.ice, slow: !!w.slowBall, stun: w.stun || 0, drain: w.drain || 0, holy: !!w.holy, near: w.near || 0, text: both(w.d, tr.WEAPONS[k].d), twoHanded: en.TWO.has(k), innateElement: en.innate(k) || null }])),
-  foes: Object.fromEntries([...KINDS, ...BOSSES].map(k => { const f = en.FOES[k]; return [k, { hp: f.hp, speed: f.speed, damage: f.dmg, radius: f.r, gold: f.gold, shootsEvery: f.shoot || 0, guard: en.GUARD[k], ...(BOSSES.includes(k) ? { boss: true } : {}) }]; })),
+  foes: Object.fromEntries([...KINDS, ...BOSSES, ...HELPERS].map(k => { const f = en.FOES[k]; return [k, { hp: f.hp, speed: f.speed, damage: f.dmg, radius: f.r, gold: f.gold, shootsEvery: f.shoot || 0, guard: en.GUARD[k] || {}, ...(BOSSES.includes(k) ? { boss: true } : {}) }]; })),
   // Who comes from which round on, and how often: weight = base + growth x round, times what the place likes.
   crowd: en.MIX.filter(([k]) => KINDS.includes(k)).map(([kind, from, weight]) => ({ kind, fromRound: from, base: weight(0), growth: Math.round((weight(1) - weight(0)) * 1e6) / 1e6 })),
   crowdScale: { count: en.CROWD.n, health: en.CROWD.hp, damage: en.CROWD.dmg, gold: en.CROWD.gold },
@@ -49,8 +76,9 @@ const rules = {
   roads: en.MAPS.peak.slice(1),
   places: Object.fromEntries([...PLACES_, 'pass', 'summit'].map(k => [k, { name: both(en.PLACES[k].n, tr.PLACES[k].n), danger: both(en.PLACES[k].danger, tr.PLACES[k].danger), story: both(en.PLACES[k].story, tr.PLACES[k].story), likes: Object.fromEntries(KINDS.filter(x => x !== 'totem').map(x => [x, en.share(x, k)]).filter(([, v]) => v !== 1)) }])),
   arenas: Object.fromEntries(PLACES_.map(k => [k, en.SCAPE[k].map((a, i) => arenaOf(k, a, i))])),
+  notes: Object.fromEntries(Object.entries(NOTES).map(([k, v]) => [k, both(...v)])),
   gateBosses: GATE_, summitBosses: SUMMIT,
-  bosses: BOSSES.map(id => { const b = en.BOSSN[id], t = tr.BOSSN[id]; return { id, name: both(b.n, t.n), tip: both(b.tip, t.tip), place: both(b.place, t.place), story: both(b.story, t.story), epitaph: lastWords[id] || null, arena: arenaOf('lair' + id, en.SCAPE['lair' + id][0], 0) }; }),
+  bosses: BOSSES.map(id => { const b = en.BOSSN[id], t = tr.BOSSN[id]; return { id, name: both(b.n, t.n), tip: both(b.tip, t.tip), place: both(b.place, t.place), story: both(b.story, t.story), epitaph: lastWords[id] || null, rage: rageOf(id), beaten: BEATEN[id] ? both(...BEATEN[id]) : null, arena: arenaOf('lair' + id, en.SCAPE['lair' + id][0], 0) }; }),
   farewells: [0, 3, 6, 10].map(from => ({ fromRound: from, text: lastWords[from] })),
   elements: Object.entries(en.TAGS).map(([id, t]) => ({ id, name: both(t.n, tr.TAGS[id].n), color: t.c, power: t.v, text: [1, 2, 3].map(n => both(en.elText(id, n), tr.elText(id, n))) })),
   weaponElementOdds: en.ODDS.weapon, ringElementOdds: en.ODDS.ring,
@@ -72,7 +100,7 @@ const rules = {
 const write = (f, o, pretty) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(o, null, pretty ? 1 : 0) + '\n'); console.log(path.relative(process.cwd(), f), (fs.statSync(f).size / 1024 | 0) + ' KB'); };
 write(path.join(root, 'Runtime/Resources/suret-rules.json'), rules, true);
 if (process.argv.includes('--rules')) process.exit(0);   // the golden answers take some minutes
-const ONLY_HEROES = process.argv.includes('--heroes');   // and those of the twelve heroes alone take one
+const ONLY_HEROES = process.argv.includes('--heroes'), ONLY_KEEPERS = process.argv.includes('--keepers');   // and those of the twelve heroes alone take one
 
 // ---- golden answers
 const rng = en.rngFrom(20261230), int = n => Math.floor(rng() * n), pick = l => l[int(l.length)], maybe = (p, f) => rng() < p ? f() : undefined;
@@ -131,7 +159,8 @@ function playRound(G, p, way, hand) {
       if (way === 'brave' && e) go = e;
       else if (way !== 'still') { for (const q of near) { const d = en.dist(q, p) || 1; x += (p.x - q.x) / d / d; y += (p.y - q.y) / d / d; } x += (320 - p.x) * .0004; y += (180 - p.y) * .0004; }
       if (near.length < 5 && way !== 'still') go = G.chest || (g && g.stones && g.stones.find(q => q.v < 4)) || (g && g.k === 'totems' && G.foes.find(q => q.still)) || G.foes.find(q => q.prize) || go;
-      if (go) { x = go.x - p.x; y = go.y - p.y; if (Math.hypot(x, y) < 24 && !G.chest) x = y = 0; }
+      if (G.errand && G.boss) go = G.errand(G, p) || go;
+      if (go) { x = go.x - p.x; y = go.y - p.y; if (Math.hypot(x, y) < (G.errand ? 8 : 24) && !G.chest) x = y = 0; }
       const l = Math.hypot(x, y); if (l > .01) { x = round4(x / l); y = round4(y / l); } else x = y = 0;
       input = { x, y };
       if (way !== 'calm') input.aim = round4(wrap((e ? Math.atan2(e.y - p.y, e.x - p.x) : i * .01) + (hand() - .5) * .8));
@@ -207,6 +236,38 @@ function heroRound(id, n) {
   const C = { hero: id, seed, way, tree: ranks, weapon, rarity: p.rar, health, gear, place: round > 1 ? place : null, start: G.round, round: playRound(G, p, way, hand) };
   for (const k in p.m) if (p.m[k]) see('power ' + k); return C;
 }
+// ---- golden keepers: every hero in front of his own three. Half of the time the hands know what that keeper cannot bear, so its weak side is seen too.
+const helper = kind => G => G.foes.find(e => e.kind === kind && e.hp > 0), besideBoss = G => G.boss && G.t % 20 < 12 && G.boss;
+const ERRANDS = {
+  mole: G => (G.holes || []).find(h => !h.shut), tax: G => G.coins.find(c => !c.got),
+  mirror: G => G.boss && { x: G.boss.x - Math.cos(G.boss.look || 0) * 40, y: G.boss.y - Math.sin(G.boss.look || 0) * 40 },
+  arms: besideBoss, puppet: besideBoss, paper: besideBoss, mask: besideBoss, second: G => G.t % 9 < 5 && G.boss, lone: helper('crumb'),
+  masters: besideBoss, fists: besideBoss, client: besideBoss, daughter: helper('teddy'), jars: helper('jar'), unpaid: besideBoss,
+  tribe: G => G.kin.find(k => !(k.free > 0)), winter: besideBoss, redself: besideBoss, hangman: G => G.foes.find(e => e.doomed && e.hp > 0), oathless: G => G.vows[0],
+  waiter: G => G.grace, flood: G => G.lost.some(o => o.with) ? G.raft : G.lost[0], lampless: G => G.lamps.find(l => !l.on),
+  sewn: G => helper('scrap')(G) || besideBoss(G), cleaner: G => G.rots.find(o => o.age >= 5), evergreen: helper('peg'),
+};
+function keeperFight(id, boss, n) {
+  const seed = 5100 + n * 7 + boss.charCodeAt(0) * 31 + boss.charCodeAt(1), way = ['mouse', 'brave', 'calm', 'mouse', 'brave', 'mouse'][n % 6], weapon = en.HEROES[id].weapons[n % 5], hand = en.rngFrom(seed * 31), road = n % 3;
+  const ranks = {}; if (n % 2) for (const q of en.treeOf(id)) if (q.branch === 'root' || q.branch === 'p' + road && !(q.alt && !q.id.endsWith('A'))) ranks[q.id] = q.cost.length;
+  const G = en.newGame([id], 1, { [id]: { ranks }, runes: {} }), p = G.players[0], damage = [24, 12, 40, 6, 24, 60][n % 6], health = 2500;
+  G.rng = en.rngFrom(seed); G.talkAt = []; en.setBosses('troll', boss); G.bosses = ['troll', boss]; p.weapon = weapon;
+  p.base.hp = (p.base.hp || 0) + health; p.base.dmg = (p.base.dmg || 0) + damage; en.rebuild(p); if (n > 1) G.errand = ERRANDS[boss];
+  G.round = 9; en.nextRound(G, { place: 'summit', task: 'survive', gift: null, v: 0 });
+  return { hero: id, boss, seed, way, tree: ranks, weapon, rarity: p.rar, health, damage, round: playRound(G, p, way, hand) };
+}
+function exportKeepers() {
+  const all = []; let seconds = 0;
+  for (const id in SUMMIT) if (id !== 'knight') for (const boss of SUMMIT[id]) for (let n = 0; n < 6; n++) {
+    const C = keeperFight(id, boss, n), twin = pushed(() => keeperFight(id, boss, n), 1e-14).round.frames, frames = C.round.frames;
+    const parts = frames.findIndex((f, i) => !twin[i] || !alike(Object.values(f), Object.values(twin[i]), 1e-7));
+    if (parts >= 0) { C.round.frames = frames.slice(0, parts); C.round.inputs.length = Math.ceil((parts ? frames[parts - 1].step : 0) / 7); }
+    seconds += C.round.frames.at(-1)?.step / 60 || 0; all.push(C);
+  }
+  const file = path.join(root, 'Tests/Golden/keepers.json'); fs.writeFileSync(file, '[\n' + all.map(c => JSON.stringify(c)).join(',\n') + '\n]\n');
+  console.log('keepers:', all.length, 'fights,', Math.round(seconds), 'seconds in all,', fs.statSync(file).size >> 10, 'KB');
+  for (const boss of BOSSES) console.log(' ', Object.entries(had).filter(q => q[0].startsWith(boss + ' ')).map(q => q.join(':')).join('  '));
+}
 function exportHeroes() {
   const all = []; let seconds = 0;
   for (const id of heroIds.filter(id => id !== 'knight')) for (let n = 0; n < 20; n++) {
@@ -220,7 +281,9 @@ function exportHeroes() {
   console.log(Object.entries(had).filter(q => /^(act|zone|revived|frenzy|power)/.test(q[0])).map(q => q.join(':')).join('  '));
 }
 if (ONLY_HEROES) { exportHeroes(); process.exit(0); }
+if (ONLY_KEEPERS) { exportKeepers(); process.exit(0); }
 exportHeroes();
+exportKeepers();
 for (let seed = 1; seed <= 60 + SHAKY.length; seed++) {
   if (SHAKY.includes(seed)) continue;
   const G = en.newGame(['knight'], 1, {}), p = G.players[0], hand = en.rngFrom(seed * 977), weapon = en.HEROES.knight.weapons[seed % 5];

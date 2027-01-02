@@ -6,14 +6,14 @@ using UnityEngine;
 namespace Suret.Game
 {
     /// <summary>
-    /// What lies, falls and flies in the arena: coins, the chest, warnings on the ground, shots, stones and the holy fire.
+    /// What lies, falls and flies in the arena: coins, the chest, stones and the holy fire.
     /// Everything here is drawn from the lists of the rules in every frame, nothing remembers anything.
     /// </summary>
     public sealed class GroundView : MonoBehaviour
     {
         private readonly List<Pool> _pools = new List<Pool>();
         private readonly List<(RuneStone Stone, SpriteRenderer Picture, SpriteRenderer Ring)> _stones = new List<(RuneStone, SpriteRenderer, SpriteRenderer)>();
-        private Pool _coins, _marks, _strips, _rocks, _balls, _skulls, _shots, _links, _webs, _flames, _lava, _stonePool, _rings, _bells;
+        private Pool _coins, _marks, _strips, _balls, _skulls, _links, _webs, _flames, _lava, _stonePool, _bells;
         private ClosingCircle _closing;
         private SpriteRenderer _chest, _chestLid, _fire, _fireGlow, _fireBack, _fireBar;
         private Sprite _litStone, _deadStone;
@@ -23,17 +23,14 @@ namespace Suret.Game
             _coins = NewPool(Shapes.Disc(2), Stage.OnGround + 5);
             _marks = NewPool(Shapes.Ring(9, 2, .6f), Stage.OnGround + 1);
             _strips = NewPool(Shapes.Box(), Stage.OnGround + 2);
-            _rocks = NewPool(Shapes.Disc(25, .85f), Stage.OnGround + 2);
             _lava = NewPool(Shapes.Disc(30, .8f), Stage.OnGround - 1);
             _webs = NewPool(Shapes.Web(60), Stage.OnGround);
             _flames = NewPool(Shapes.Disc(6), Stage.OnGround + 1);
             _stonePool = NewPool(Shapes.Disc(16, .85f), Stage.OnGround + 3);
             _balls = NewPool(Shapes.Disc(12), Stage.Overlay - 1);
             _skulls = NewPool(Shapes.Skull(), Stage.Overlay - 1);
-            _rings = NewPool(Shapes.Ring(5, 3), Stage.Overlay - 1);
             _bells = NewPool(FoesView.PropSprite("bell"), 0);
             _closing = ClosingCircle.In(transform);
-            _shots = NewPool(Shapes.Disc(4), Stage.Overlay - 1);
             _links = NewPool(Shapes.Box(), Stage.Overlay - 2);
 
             var box = Shapes.Box();
@@ -86,35 +83,26 @@ namespace Suret.Game
         public void Draw(Fight fight, float time)
         {
             foreach (var pool in _pools) pool.Begin();
-            foreach (var coin in fight.Coins) Put(_coins, coin.X, coin.Y, new Color32(255, 210, 94, 255), coin.Value > 1 ? 1.4f : 1);
+            foreach (var coin in fight.Coins) DrawCoin(coin, time);
             foreach (var arrival in fight.Arrivals) Put(_marks, arrival.X, arrival.Y + 5, new Color(1, .35f, .28f, .55f + .35f * Mathf.Sin(time * 16)), 1);
             DrawTornGround(fight, time);
-            foreach (var line in fight.Lines) DrawLine(line);
-            foreach (var rock in fight.Rocks)
-            {
-                var size = (float)rock.Radius / 25;
-                Put(_rocks, rock.X, rock.Y, new Color(1, .3f, .2f, .22f), size);
-                Put(_rocks, rock.X, rock.Y, new Color(1, .3f, .2f, .35f), size * (1 - (float)(rock.TimeLeft / rock.Lasts)));   // full circle: now
-            }
             DrawOrbs(fight);
-            foreach (var shot in fight.FoeShots)
-            {
-                if (shot.IsSound)
-                {
-                    Put(_rings, shot.X, shot.Y, new Color32(26, 14, 8, 255), 1.35f);
-                    Put(_rings, shot.X, shot.Y, new Color32(216, 154, 74, 255), 1);
-                    Put(_shots, shot.X - 2, shot.Y - 4, new Color32(255, 233, 176, 255), .35f);
-                    continue;
-                }
-                // The same dark bed and red rim for everything that flies at the hero.
-                Put(_shots, shot.X, shot.Y, new Color32(20, 6, 10, 255), 2);
-                Put(_shots, shot.X, shot.Y, new Color32(255, 90, 60, 255), 1.65f);
-                Put(_shots, shot.X, shot.Y, new Color32(42, 10, 14, 255), 1.3f);
-                Put(_shots, shot.X, shot.Y, new Color32(255, 208, 192, 255), .7f);
-            }
             foreach (var pool in _pools) pool.End();
             DrawChest(fight.Chest, time);
             DrawGoal(fight.Goal, time);
+        }
+
+        /// <summary>False gold is bigger than the true one, and turns. That is how one tells them apart.</summary>
+        private void DrawCoin(Coin coin, float time)
+        {
+            if (!coin.IsFalse)
+            {
+                Put(_coins, coin.X, coin.Y, new Color32(255, 210, 94, 255), coin.Value > 1 ? 1.4f : 1);
+                return;
+            }
+            var turned = Mathf.Abs(Mathf.Cos(time * 4 + (float)coin.X)) * 4 + 1;
+            Put(_coins, coin.X, coin.Y, new Color32(58, 36, 18, 255), 1).transform.localScale = new Vector3((turned + 2) / 2, 3.2f, 1);
+            Put(_coins, coin.X, coin.Y, coin.HeldFor > 0 ? new Color32(255, 240, 168, 255) : new Color32(255, 176, 30, 255), 1).transform.localScale = new Vector3(turned / 2, 2.4f, 1);
         }
 
         /// <summary>What a boss does to the ground: webs, flames, cracks full of fire and stones that were not there before.</summary>
@@ -168,7 +156,7 @@ namespace Suret.Game
         {
             foreach (var foe in fight.Foes)
             {
-                if (!foe.IsUnder) continue;
+                if (!foe.IsUnder || foe.IsBoss) continue;
                 void Clod(double x, double y, Color color, float width, float height)
                 {
                     var clod = Put(_strips, foe.X + x, foe.Y + y, color, 1);
@@ -208,19 +196,6 @@ namespace Suret.Game
             thing.transform.localScale = Vector3.one * size;
             thing.color = color;
             return thing;
-        }
-
-        /// <summary>The ground turns red along the way, and fills up until the arrow flies.</summary>
-        private void DrawLine(WarningLine line)
-        {
-            void Strip(double length, float alpha)
-            {
-                var strip = Put(_strips, line.X + Math.Cos(line.Angle) * length / 2, line.Y + Math.Sin(line.Angle) * length / 2, new Color(1, .32f, .24f, alpha), 1);
-                strip.transform.localScale = new Vector3((float)length, (float)line.Width, 1);
-                strip.transform.localRotation = Stage.Turn(line.Angle);
-            }
-            Strip(line.Length, .2f);
-            Strip(line.Length * (1 - line.TimeLeft / line.Lasts), .3f);
         }
 
         private void DrawOrbs(Fight fight)

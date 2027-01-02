@@ -21,7 +21,7 @@ namespace Suret.Editor
             importer.npotScale = TextureImporterNPOTScale.None;
             importer.mipmapEnabled = false;
             importer.alphaIsTransparency = true;
-            importer.maxTextureSize = 4096;
+            importer.maxTextureSize = 8192;
             importer.isReadable = true;   // Sheet makes a white copy of the frames for the flash when something is hit
         }
     }

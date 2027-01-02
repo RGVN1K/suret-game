@@ -19,6 +19,9 @@ namespace Suret.Core
         private bool _bossCalled;
         private double? _sips;
         private double _sippedAt;
+        private BossAct[]? _moves;
+        /// <summary>How far the hero was from the boss when the step began.</summary>
+        private double _bossAway;
 
         /// <summary>The keeper of the gate, from the moment it stands. It stays here after its death.</summary>
         public FoeBody? Boss { get; private set; }
@@ -45,8 +48,10 @@ namespace Suret.Core
                 boss.Phase = phase;
                 Enrage(boss);
             }
-            if (boss.Kind == "sentry") KeepOath(boss, dt);
-            if (boss.Kind != "troll" && boss.StunFor <= 0) return Think(boss, intent, dt);
+            boss.ToHero = Math.Atan2(intent.Y, intent.X);
+            _bossAway = distance;
+            KeepItsRule(boss, dt);
+            if (boss.Kind != "troll" && boss.StunFor <= 0) return Think(boss, dt);
             boss.Pose = boss.OpenFor > 0 ? BossPose.Open : boss.WaitFor > 0 ? BossPose.Warn : BossPose.Walk;
             return boss.OpenFor > 0 ? 0 : 1;
         }
@@ -69,56 +74,145 @@ namespace Suret.Core
             });
         }
 
-        private static string[] MovesOf(string boss)
+        /// <summary>One move of a boss. It is called every step until it says that it is over.</summary>
+        internal delegate MoveEnd BossAct(FoeBody boss, BossMove move, double dt);
+
+        /// <summary>The moves of a boss, in the order it makes them, again and again.</summary>
+        private BossAct[] MovesOf(string boss)
         {
             switch (boss)
             {
-                case "weaver": return new[] { "spit", "leap", "eggs", "leap" };
-                case "bull": return new[] { "charge", "stomp", "charge", "charge" };
-                case "lancer": return new[] { "thrust", "sweep", "shove", "fence", "sweep" };
-                case "bell": return new[] { "toll", "drop", "swing", "toll", "drop" };
-                case "sentry": return new[] { "cross", "lunge", "judge", "wheel", "judge" };
+                case "weaver": return new BossAct[] { Spit, LeapAt, LayEggs, LeapAt };
+                case "bull": return new BossAct[] { ChargeAtWall, Stomp, ChargeAtWall, ChargeAtWall };
+                case "lancer": return new BossAct[] { Thrust, SweepPike, Shove, Fence, SweepPike };
+                case "bell": return new BossAct[] { Toll, DropBell, SwingBell, Toll, DropBell };
+                case "sentry": return new BossAct[] { Cross, Lunge, Judge, Wheel, Judge };
+                case "quiver": return new BossAct[] { RainQuills, Roll, ShakeOff, Volley, ShakeOff };
+                case "stag": return new BossAct[] { Roam, Bellow, Roam, GrowAntlers };
+                case "undertow": return new BossAct[] { Inhale, SpinGrit, TossRocks, Inhale, Gale };
+                case "mirror": return new BossAct[] { CastRays, ThrowShards, StepThroughMirror, Pray };
+                case "hush": return new BossAct[] { Stitch, CloseIn, LungeAtVoice, Stitch, CloseIn };
+                case "glass": return new BossAct[] { Prism, RainGlass, StompGlass, Panes };
+                case "tax": return new BossAct[] { Levy, Collect, Stamp, Audit, Collect };
+                case "gilt": return new BossAct[] { SpillGold, GoldenFists, Melt, Magnet, GoldenFists };
+                case "mole": return new BossAct[] { PopUp, Tremor, PopUp, Flurry, PopUp };
+                case "arms": return new BossAct[] { FanOfSwords, PressPalms, WheelOfSwords, HurlSwords };
+                case "puppet": return new BossAct[] { PuppetCut, PuppetSweep, PuppetThrust, PuppetSpin, PuppetBow };
+                case "paper": return new BossAct[] { ShredPaper, DivePaper, SpinPaper, DivePaper, TurnPage };
+                case "mask": return new BossAct[] { Mingle, FanOfKnives, Waltz, Mingle, Toast };
+                case "second": return new BossAct[] { StabInTheBack, KnivesFromBothSides, StabInTheBack, WalkInSmoke, CrossTheRoom };
+                case "lone": return new BossAct[] { ShakeCrumbs, Clap, TossCrumbs, ReachForHim };
+                case "masters": return new BossAct[] { FirstLesson, SecondLesson, ThirdLesson, LastLesson };
+                case "fists": return new BossAct[] { Jab, Grab, SlapTheGround, ClapHands, ReachForHands };
+                case "client": return new BossAct[] { ClientCuts, ClientOrbs, ClientLeap, ClientRain, ClientBurst };
+                case "daughter": return new BossAct[] { Play, CallFather, BringTheBear, Tantrum, CallFather };
+                case "jars": return new BossAct[] { FillShelves, TossJars, CallNames, RattleJars, TossJars };
+                case "unpaid": return new BossAct[] { ShadeClaws, ShadePools, ShadeCollects, ShadeWaves, ShadeSwallows };
+                case "tribe": return new BossAct[] { CallTheVillage, ChiefsAxe, ChiefsHail, ChiefsBreath, ChiefsAxe };
+                case "winter": return new BossAct[] { Gusts, WinterIcicles, Whiteout, Gusts, Avalanche };
+                case "redself": return new BossAct[] { Chop, RedLeap, ThrowHatchets, RedWhirl, Chop, RedRoar };
+                case "hangman": return new BossAct[] { Execute, Cleave, DropBlocks, Execute, GreatAxe };
+                case "oathless": return new BossAct[] { Profane, MarchOfSentences, BlackHammer, BlackCharge, RingOfTheOath };
+                case "blind": return new BossAct[] { TapWithTheSword, DropWeights, TapWithTheSword, Gavel };
+                case "waiter": return new BossAct[] { SkyFalls, Halo, Suns, SkyFalls, Doze };
+                case "flood": return new BossAct[] { Waves, Swirls, HeavyRain, Tide };
+                case "lampless": return new BossAct[] { LampSmoke, Sigh, Sparks, Soot, Sigh };
+                case "sewn": return new BossAct[] { BiteWithWolf, MaulWithBear, ThrowFeathers, Lurch };
+                case "cleaner": return new BossAct[] { TrimTheRot, Snip, SprayClean, TrimTheRot, Hedge };
+                case "evergreen": return new BossAct[] { Shackle, Vines, PetalStorm, LashBranches, PetalStorm };
                 default: throw new InvalidOperationException(boss + " has no moves yet.");
             }
         }
 
-        private double Think(FoeBody boss, Intent intent, double dt)
+        /// <summary>A small rule of its own that runs beside the moves, also while it is stunned.</summary>
+        private void KeepItsRule(FoeBody boss, double dt)
         {
+            switch (boss.Kind)
+            {
+                case "sentry": KeepOath(boss, dt); break;
+                case "undertow": if (boss.OpenFor <= 0) DragHero(boss, (12 + 6 * boss.Phase) * dt); break;
+                case "mirror": TurnMirror(boss, dt); break;
+                case "hush": ListenForSpell(boss, dt); break;
+                case "glass": BreakGlass(boss); break;
+                case "tax": PocketCoins(boss); break;
+                case "mole": TreadOnHoles(dt); break;
+                case "arms": GrowArms(boss); break;
+                case "paper": UnfoldPaper(boss); break;
+                case "mask": LeadTheDance(boss, dt); break;
+                case "lone": FallApart(boss, dt); break;
+                case "masters": CallTheOther(boss); break;
+                case "client": JoinHisHands(boss); break;
+                case "unpaid": GrowWithTheDebt(boss, dt); break;
+                case "tribe": WarmTheKin(boss, dt); break;
+                case "winter": FreezeTheHero(boss, dt); break;
+                case "redself": FeedTheRedSelf(boss, dt); break;
+                case "oathless": PressTheSeals(boss, dt); break;
+                case "blind": Listen(boss, dt); break;
+                case "waiter": LetLightFall(boss, dt); break;
+                case "flood": LetWaterRise(boss, dt); break;
+                case "lampless": LightTheLamps(boss, dt); break;
+                case "sewn": SewItBack(boss, dt); break;
+                case "cleaner": LetThingsRot(boss, dt); break;
+                case "evergreen": PullTheChains(boss, dt); break;
+            }
+        }
+
+        /// <summary>What a blow is still worth against a boss that is not open. Some of them remember the blow.</summary>
+        private double MeetTheKeeper(FoeBody boss, double damage, bool struck, double angle, ref bool held)
+        {
+            switch (boss.Kind)
+            {
+                case "mirror": return struck ? StrikeMirror(boss, damage, angle, ref held) : damage;
+                case "glass": return StrikeGlass(boss, damage, struck, ref held);
+                case "tax": return damage * (1 - Math.Min(.5, .02 * boss.Bag.Count));
+                case "arms": return StrikeArms(boss, damage, struck, ref held);
+                case "puppet": return StrikePuppet(boss, damage, ref held);
+                case "paper": return StrikePaper(boss, damage, struck, angle, ref held);
+                case "mask": return StrikeHost(boss, damage, struck);
+                case "lone": return StrikeGiant(boss, damage, ref held);
+                case "masters": return _throughElder != null ? damage : StrikeMaster(boss, damage, ref held);
+                case "fists": return StrikePalms(boss, damage, struck, ref held);
+                case "client":
+                    if (struck) PayTheClient(boss);
+                    return damage;
+                case "daughter": return StrikeDaughter(damage, ref held);
+                case "jars": return StrikeJarKeeper(damage, ref held);
+                case "unpaid": return StrikeShade(boss, damage, struck, ref held);
+                case "tribe": return StrikeChief(damage, ref held);
+                case "redself": return damage * (boss.RagesFor > 0 ? 1.2 : .78);
+                case "waiter": return StrikeWaiter(boss, damage, ref held);
+                case "lampless": return StrikeLamp(damage, ref held);
+                case "sewn": return StrikeSewn(boss, damage, struck);
+                case "cleaner": return StrikeCleaner(boss, damage, ref held);
+                case "evergreen": return StrikeEvergreen(damage, ref held);
+                default: return damage;
+            }
+        }
+
+        private double Think(FoeBody boss, double dt)
+        {
+            if (boss.Kind == "mole" && boss.OpenFor > 0) boss.IsUnder = false;
             if (boss.OpenFor > 0) return 0;
             boss.Pose = BossPose.Walk;
             if (boss.Move == null)
             {
                 if ((boss.NextMoveIn -= dt) > 0) return 1;
-                var order = MovesOf(boss.Kind);
-                boss.Move = new BossMove { Name = order[boss.Turn++ % order.Length] };
+                _moves ??= MovesOf(boss.Kind);
+                boss.Move = new BossMove(_moves[boss.Turn++ % _moves.Length]);
             }
             var move = boss.Move;
             move.Time += dt;
-            var end = move.Name switch
-            {
-                "spit" => Spit(boss, move),
-                "leap" => LeapAt(boss, move),
-                "eggs" => LayEggs(boss, move),
-                "charge" => ChargeAtWall(boss, move, dt),
-                "stomp" => Stomp(boss, move),
-                "thrust" => Thrust(boss, move),
-                "sweep" => SweepPike(boss, move, dt),
-                "shove" => Shove(boss, move),
-                "fence" => Fence(boss, move, dt),
-                "toll" => Toll(boss, move, Math.Atan2(intent.Y, intent.X)),
-                "drop" => DropBell(boss, move),
-                "swing" => SwingBell(boss, move),
-                "cross" => Cross(boss, move),
-                "lunge" => Lunge(boss, move),
-                "judge" => Judge(boss, move),
-                _ => Wheel(boss, move, dt),
-            };
+            boss.Stride = 0;
+            boss.IsPulling = false;
+            var end = move.Do(boss, move, dt);
+            if (end == MoveEnd.NotYet) return boss.Stride;
+            boss.IsVeiled = false;
             if (end == MoveEnd.Open)
             {
                 Expose(boss, 2.1);
                 boss.NextMoveIn = .9 - .2 * boss.Phase;
             }
-            else if (end == MoveEnd.Done)
+            else
             {
                 boss.Move = null;
                 boss.Flies = false;
@@ -127,10 +221,10 @@ namespace Suret.Core
             return 0;
         }
 
-        private enum MoveEnd { NotYet, Done, Open }
+        internal enum MoveEnd { NotYet, Done, Open }
 
         /// <summary>Three balls of web, one of them right at the hero. What it covers slows him down.</summary>
-        private MoveEnd Spit(FoeBody boss, BossMove move)
+        private MoveEnd Spit(FoeBody boss, BossMove move, double dt)
         {
             if (!move.Begun)
             {
@@ -148,7 +242,7 @@ namespace Suret.Core
             return move.Time > 1.3 ? MoveEnd.Done : MoveEnd.NotYet;
         }
 
-        private MoveEnd LeapAt(FoeBody boss, BossMove move)
+        private MoveEnd LeapAt(FoeBody boss, BossMove move, double dt)
         {
             const double lasts = .95, crouches = .3;
             if (!move.Begun)
@@ -180,7 +274,7 @@ namespace Suret.Core
             return true;
         }
 
-        private MoveEnd LayEggs(FoeBody boss, BossMove move)
+        private MoveEnd LayEggs(FoeBody boss, BossMove move, double dt)
         {
             boss.Pose = BossPose.Warn;
             if (!move.Begun && move.Time > .5)
@@ -228,7 +322,7 @@ namespace Suret.Core
             return Repeats(boss, move, .15) ? MoveEnd.NotYet : MoveEnd.Open;
         }
 
-        private MoveEnd Stomp(FoeBody boss, BossMove move)
+        private MoveEnd Stomp(FoeBody boss, BossMove move, double dt)
         {
             boss.Pose = BossPose.Warn;
             if (!move.Begun)
@@ -244,19 +338,23 @@ namespace Suret.Core
             return move.Time > 1.3 ? MoveEnd.Done : MoveEnd.NotYet;
         }
 
-        private (double X, double Y) NearHero(double spread)
+        private (double X, double Y) NearHero(double spread) => Near(Hero.X, Hero.Y, spread);
+
+        private (double X, double Y) Near(double x, double y, double spread)
         {
-            var x = Geometry.Clamp(Hero.X + (_rng.Next() - .5) * spread, 22, Arena.Width - 22);
-            var y = Geometry.Clamp(Hero.Y + (_rng.Next() - .5) * spread * .8, 22, Arena.Height - 22);
+            x = Geometry.Clamp(x + (_rng.Next() - .5) * spread, 22, Arena.Width - 22);
+            y = Geometry.Clamp(y + (_rng.Next() - .5) * spread * .8, 22, Arena.Height - 22);
             return (x, y);
         }
 
-        private static double ToWall(FoeBody boss, double angle)
+        private static double ToWall(FoeBody boss, double angle) => ToWall(boss, angle, boss.Radius);
+
+        private static double ToWall(FoeBody boss, double angle, double margin)
         {
             var cos = Math.Cos(angle);
             var sin = Math.Sin(angle);
-            var acrossX = cos > .001 ? (Arena.Width - boss.Radius - boss.X) / cos : cos < -.001 ? (boss.Radius - boss.X) / cos : 1e9;
-            var acrossY = sin > .001 ? (Arena.Height - boss.Radius - boss.Y) / sin : sin < -.001 ? (BossTop - boss.Y) / sin : 1e9;
+            var acrossX = cos > .001 ? (Arena.Width - margin - boss.X) / cos : cos < -.001 ? (margin - boss.X) / cos : 1e9;
+            var acrossY = sin > .001 ? (Arena.Height - margin - boss.Y) / sin : sin < -.001 ? (BossTop - boss.Y) / sin : 1e9;
             return Math.Max(0, Math.Min(acrossX, acrossY));
         }
 
@@ -289,6 +387,9 @@ namespace Suret.Core
                         _patches.Add(new Patch { Kind = PatchKind.Web, X = x, Y = y, Radius = 62, TimeLeft = 1000 });
                     break;
                 case "bull": SplitTheGround(3, 20); break;
+                case "daughter": ChangeDisguise(boss); break;
+                case "masters": ChangeMasters(boss); break;
+                case "flood": boss.Water = Math.Min(.9, boss.Water + .12); break;
                 case "lancer": _pikesEvery = boss.Phase > 1 ? 1.7 : 2.6; break;
                 case "bell": _echoesEvery = boss.Phase > 1 ? 2.4 : 3.6; break;
             }
@@ -326,6 +427,9 @@ namespace Suret.Core
         /// <summary>Fire and web on the ground, and the arrows and charges that were announced.</summary>
         private void LetTheGroundBite(double dt)
         {
+            ShineOnFoes();
+            foreach (var print in _footprints) print.TimeLeft -= dt;
+            _footprints.RemoveAll(print => print.TimeLeft <= 0);
             foreach (var patch in _patches) patch.TimeLeft -= dt;
             _patches.RemoveAll(patch => patch.TimeLeft <= 0);
             Hero.StingIn -= dt;

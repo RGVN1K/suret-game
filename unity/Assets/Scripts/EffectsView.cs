@@ -79,13 +79,33 @@ namespace Suret.Game
                     break;
                 case HappeningKind.Blast: Explode(what, time); break;
                 case HappeningKind.Bolt: Bolt(what.X, what.Y, what.ToX, what.ToY, what.Blow == null ? new Color32(214, 224, 232, 255) : ColorOf(what.Blow), time); break;
-                case HappeningKind.LineFired:
-                    var from = new Vector2((float)what.X, (float)what.Y);
-                    Strip(from, from + new Vector2(Mathf.Cos((float)what.Angle), Mathf.Sin((float)what.Angle)) * (float)what.Value, new Color32(255, 226, 180, 255), time);
-                    break;
-                case HappeningKind.RockLanded:
-                    Burst(_disc, what.X, what.Y, new Color32(150, 134, 116, 230), .3f, .3f, (float)what.Value / 40, time);
+                case HappeningKind.RockLanded:   // the blow itself is drawn by the warnings
                     ShakeFor(.2f);
+                    if (what.Fall == FallKind.Call) Word(what.X, what.Y - 72, fight.Climb.Rules.Notes["father"].En, new Color32(255, 240, 208, 255), time);
+                    if (what.Fall == FallKind.Stamp) Word(what.X, what.Y, fight.Climb.Rules.Notes["paid"].En, new Color32(216, 64, 74, 255), time);
+                    break;
+                case HappeningKind.KeeperBeaten:
+                    Burst(_ring, what.X, what.Y, Color.white, .5f, .3f, 2.2f, time);
+                    ShakeFor(.35f);
+                    break;
+                case HappeningKind.MirrorHeld: Burst(_ring, what.X, what.Y, new Color32(200, 240, 255, 255), .35f, .2f, .8f, time); break;
+                case HappeningKind.HoleShut:
+                case HappeningKind.SealBroken:
+                case HappeningKind.KinThawed: Burst(_ring, what.X, what.Y, gold, .45f, .2f, 1.1f, time); break;
+                case HappeningKind.Vanishes: Burst(_disc, what.X, what.Y, new Color(.12f, .09f, .18f, .7f), .35f, .4f, 1, time); break;
+                case HappeningKind.PartLost: Burst(_ring, what.X, what.Y, red, .4f, .3f, 1.2f, time); break;
+                case HappeningKind.Disarmed:
+                case HappeningKind.Hushed:
+                case HappeningKind.Awed: Burst(_ring, what.X, what.Y, red, .5f, 1.2f, .3f, time); break;
+                case HappeningKind.Frozen: Burst(_ring, what.X, what.Y, new Color32(159, 224, 255, 255), .5f, .3f, 1.2f, time); break;
+                case HappeningKind.Executed: Burst(_ring, what.X, what.Y, red, .5f, .3f, 1.6f, time); break;
+                case HappeningKind.LightTaken:
+                case HappeningKind.SoulSaved:
+                case HappeningKind.LampLit: Burst(_ring, what.X, what.Y, gold, .5f, .3f, 1.6f, time); break;
+                case HappeningKind.LampOut: Burst(_ring, what.X, what.Y, new Color32(154, 108, 240, 255), .45f, .6f, .1f, time); break;
+                case HappeningKind.Flooded: ShakeFor(.35f); break;
+                case HappeningKind.Tossed:
+                    Strip(new Vector2((float)what.X, (float)what.Y), new Vector2((float)what.ToX, (float)what.ToY), what.Blow == "rot" ? new Color32(138, 154, 52, 255) : new Color32(201, 210, 216, 255), time);
                     break;
                 case HappeningKind.BossCalled:
                 case HappeningKind.BossEnraged:

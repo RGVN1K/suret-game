@@ -102,7 +102,8 @@ namespace Suret.Core
         private double SpeedOf(FoeBody foe)
         {
             var ground = Arena.Wades(foe) ? .68 : 1;
-            var slowed = Math.Min(foe.SlowFor > 0 ? .5 : 1, foe.VenomFor > 0 ? 1 - (foe.VenomPower == 0 ? .3 : foe.VenomPower) : 1);
+            foe.LampFor -= StepTime;
+            var slowed = Math.Min(foe.SlowFor > 0 ? .5 : foe.LampFor > 0 ? .65 : 1, foe.VenomFor > 0 ? 1 - (foe.VenomPower == 0 ? .3 : foe.VenomPower) : 1);
             return foe.Speed * ground * slowed * (1 - Math.Min(.4, _loadout.Mods["chill"]));
         }
 
@@ -118,6 +119,12 @@ namespace Suret.Core
             var x = charges ? foe.RushX : intent.X;
             var y = charges ? foe.RushY : intent.Y;
             var (apartX, apartY) = _crowd.PushApart(foe);
+            if (foe.Flies)   // a piece of a keeper on its way back
+            {
+                foe.X = Geometry.Clamp(foe.X + foe.FlyX * dt, foe.Radius, Arena.Width - foe.Radius);
+                foe.Y = Geometry.Clamp(foe.Y + foe.FlyY * dt, BossTop, Arena.Height - foe.Radius);
+                intent.Speed = 0;
+            }
             foe.X = Geometry.Clamp(foe.X + (x * intent.Speed + foe.PushX + apartX * 7) * dt, 5, Arena.Width - 5);
             foe.Y = Geometry.Clamp(foe.Y + (y * intent.Speed + foe.PushY + apartY * 7) * dt, 5, Arena.Height - 5);
             if (foe.Kind != "wraith" && !foe.IsUnder && Arena.PushOut(ref foe.X, ref foe.Y, foe.Radius * .8, out var normalX, out var normalY))

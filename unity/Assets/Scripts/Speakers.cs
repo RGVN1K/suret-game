@@ -141,11 +141,55 @@ namespace Suret.Game
                 case HappeningKind.StoneLit:
                 case HappeningKind.CircleCloses: Play("boom"); break;
                 case HappeningKind.BellRang: Play("toll"); break;
-                case HappeningKind.RockLanded: Play(what.Fall == FallKind.Bell ? "belldrop" : "boom"); break;
-                case HappeningKind.LineFired:
-                    if (what.Blow == "pike" || what.Blow == "vow" || what.Blow == "bell") Play("l" + what.Blow);
-                    else Play("lbow", _book.Weapons["bow"].Cast, .06f);
-                    break;
+                case HappeningKind.RockLanded: Play(SoundOf(what.Fall)); break;
+                case HappeningKind.LineFired: HearLine(what.Blow); break;
+                case HappeningKind.Vanishes: Play("shade"); break;
+                case HappeningKind.KeeperBeaten:
+                case HappeningKind.LightTaken:
+                case HappeningKind.SoulSaved:
+                case HappeningKind.LampLit: Play("verdict"); break;
+                case HappeningKind.MirrorHeld: Play("block"); break;
+                case HappeningKind.HoleShut:
+                case HappeningKind.KinThawed:
+                case HappeningKind.SealBroken: Play("split"); break;
+                case HappeningKind.PartLost: Play("cut"); break;
+                case HappeningKind.Hushed: Play("lstitch"); break;
+                case HappeningKind.Disarmed:
+                case HappeningKind.LampOut: Play("torn"); break;
+                case HappeningKind.Frozen: HearBlast("ice"); break;
+                case HappeningKind.Executed: Play("heal"); break;
+                case HappeningKind.Tossed: Play("thrown"); break;
+            }
+        }
+
+        private static string SoundOf(FallKind fall)
+        {
+            switch (fall)
+            {
+                case FallKind.Bell: return "belldrop";
+                case FallKind.Call: return "lcall";
+                case FallKind.Stamp: return "lstamp";
+                case FallKind.Gold: case FallKind.Sky: return "lgold";
+                case FallKind.Smoke: return "lnight";
+                case FallKind.Glass: case FallKind.IceShard: return "lglass";
+                default: return "boom";
+            }
+        }
+
+        private void HearLine(string what)
+        {
+            switch (what)
+            {
+                case "pike": case "vow": case "bell": case "gale": case "stitch": case "ledger": case "claw": Play("l" + what); break;
+                case "shield": Play("lwall"); break;
+                case "gaze": Play("lbeam"); break;
+                case "blade": case "stab": case "verdict": Play("lblade"); break;
+                case "wood": case "flesh": case "fist": case "rage": Play("lwood"); break;
+                case "page": case "ribbon": case "snow": case "hedge": case "tide": Play("lpage"); break;
+                case "mirror": case "prism": case "breath": Play("lglass"); break;
+                case "shade": case "names": Play("lnight"); break;
+                case "fire": Play("lfire", _book.Weapons["fire"].Cast, .12f); break;
+                default: Play("lbow", _book.Weapons["bow"].Cast, .06f); break;
             }
         }
 

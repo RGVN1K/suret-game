@@ -304,6 +304,18 @@ namespace Suret.Tests
         public uint Hash { get; set; }
     }
 
+    internal sealed class KeeperCase
+    {
+        public string Hero { get; set; } = "";
+        public string Boss { get; set; } = "";
+        public int Seed { get; set; }
+        public Dictionary<string, int> Tree { get; set; } = new Dictionary<string, int>();
+        public string Weapon { get; set; } = "";
+        public double Health { get; set; }
+        public double Damage { get; set; }
+        public ClimbRound Round { get; set; } = new ClimbRound();
+    }
+
     internal sealed class GateCase
     {
         public int Seed { get; set; }

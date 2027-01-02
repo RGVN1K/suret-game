@@ -39,6 +39,8 @@ namespace Suret.Game
         private Transform _world;
         private ArenaView _arena;
         private GroundView _ground;
+        private WarningView _warnings;
+        private KeeperView _keepers;
         private HeroView _hero;
         private FoesView _foes;
         private EffectsView _effects;
@@ -143,6 +145,8 @@ namespace Suret.Game
             _world = new GameObject("World").transform;
             _arena = View<ArenaView>("Arena");
             _ground = View<GroundView>("Ground");
+            _keepers = View<KeeperView>("Keepers");
+            _warnings = View<WarningView>("Warnings");
             _hero = View<HeroView>("Hero");
             _foes = View<FoesView>("Foes");
             _effects = View<EffectsView>("Effects");
@@ -151,6 +155,7 @@ namespace Suret.Game
             _water = View<WaterView>("Water");
             _arena.Show(_fight);
             _ground.Show(_fight);
+            _keepers.Show(_shelf, _fight);
             _hero.Show(_fight, new HeroDrawings(_wardrobe.Dress(_rules, _climb.Loadout.HeroId, _climb.Loadout.WeaponId, _climb.Loadout.Gear.ToDictionary(worn => worn.Key, worn => worn.Value))));
             _foes.Show(_shelf, _fight);
             _effects.Show(_climb.Loadout);
@@ -232,6 +237,8 @@ namespace Suret.Game
         {
             _arena.Draw(_fight, _clock);
             _ground.Draw(_fight, _clock);
+            _keepers.Draw(_fight, _clock);
+            _warnings.Draw(_fight, _clock);
             var aims = _screen == Screen.Fight && !_paused && !_botPlays;
             _hero.PointAt(aims ? (float?)PlayerInput.AimOf(_fight.Hero, _camera) : null);
             _hero.Draw(_fight.Hero, _fight.Now.MaxHp, Between, _clock);
@@ -324,6 +331,7 @@ namespace Suret.Game
         private void Tell(Happening what)
         {
             _effects.Tell(what, _fight, _clock);
+            _warnings.Show(what, _clock);
             _sounds.Hear(what, _climb.Loadout.HeroId, _climb.Loadout.WeaponId);
             switch (what.Kind)
             {
@@ -335,11 +343,26 @@ namespace Suret.Game
                     break;
                 case HappeningKind.WeakSpotOpen when !_toldWeakSpot:
                     _toldWeakSpot = true;
-                    _hud.Say("Its weak spot is open! Hits land 60% harder", _clock);
+                    Note("weakspot");
                     break;
-                case HappeningKind.BossEnraged: _hud.Say(RageText(what.Blow, what.Foe.Phase), _clock); break;
+                case HappeningKind.BossEnraged: _hud.Say(_rules.Boss(what.Blow).Rage is var rage && rage.Count > 0 ? rage[Mathf.Min(what.Foe.Phase, rage.Count) - 1].En : "", _clock); break;
                 case HappeningKind.SkillUsed: _hero.SkillNow(_clock); break;
                 case HappeningKind.SecondUsed: _hero.SecondNow(_climb.Loadout.Path ?? 0, _clock); break;
+                case HappeningKind.KeeperBeaten:
+                    _toldWeakSpot = true;   // its own words say more
+                    if (_rules.Boss(what.Blow).Beaten is LocalizedText beaten) _hud.Say(beaten.En, _clock);
+                    break;
+                case HappeningKind.Hushed: Note("hushed"); break;
+                case HappeningKind.Disarmed: Note("disarmed"); break;
+                case HappeningKind.Awed: Note("awed"); break;
+                case HappeningKind.KinThawed: Note("thawed"); break;
+                case HappeningKind.Frozen: Note("frozen"); break;
+                case HappeningKind.Executed: Note("executed"); break;
+                case HappeningKind.ScalesTipped: Note("scales"); break;
+                case HappeningKind.Flooded: Note("flooded"); break;
+                case HappeningKind.LightTaken when what.Value < 3: _hud.Say(_rules.Notes["light"].En + " (" + what.Value + "/3)", _clock); break;
+                case HappeningKind.SoulSaved when what.Value < 3: _hud.Say(_rules.Notes["saved"].En + " (" + what.Value + "/3)", _clock); break;
+                case HappeningKind.PartLost when what.Blow == "sewn": Note("torn"); break;
                 case HappeningKind.OathBroken: _hud.Say("You broke its watch!", _clock); break;
                 case HappeningKind.CircleCloses: _hud.Say("Time is up, the circle is closing", _clock); break;
                 case HappeningKind.AttackPlanned: _hud.Say(AttackText(what), _clock); break;
@@ -355,19 +378,7 @@ namespace Suret.Game
             }
         }
 
-        private static string RageText(string boss, int phase)
-        {
-            switch (boss)
-            {
-                case "troll": return "The Troll has gone mad: every blow tears out rock";
-                case "weaver": return "The Weaver is closing the edges with webs";
-                case "bull": return "Its furnace overflowed: the ground is splitting";
-                case "lancer": return phase > 1 ? "Spears come out of every side of the wall" : "The wall surrounds you: spears come from the edges";
-                case "bell": return phase > 1 ? "The bell cracked, the sound comes from everywhere" : "The bell's echo returns from the walls";
-                case "sentry": return phase > 1 ? "The Black Sentry renewed its oath in blood" : "Its oath has quickened: push it out of its circle";
-                default: return "";
-            }
-        }
+        private void Note(string what) => _hud.Say(_rules.Notes[what].En, _clock);
 
         private static string AttackText(Happening what)
         {

@@ -3151,6 +3151,671 @@
     "thunder": -20
    },
    "boss": true
+  },
+  "mirror": {
+   "hp": 46000,
+   "speed": 22,
+   "damage": 24,
+   "radius": 18,
+   "gold": 40,
+   "shootsEvery": 0,
+   "guard": {
+    "arm": 14,
+    "mag": 10,
+    "light": 45,
+    "dark": -30,
+    "earth": -25,
+    "crush": -30
+   },
+   "boss": true
+  },
+  "hush": {
+   "hp": 79000,
+   "speed": 30,
+   "damage": 26,
+   "radius": 18,
+   "gold": 40,
+   "shootsEvery": 0,
+   "guard": {
+    "arm": 10,
+    "mag": 16,
+    "dark": 35,
+    "bleed": 20,
+    "fire": -35,
+    "light": -25,
+    "cut": -15
+   },
+   "boss": true
+  },
+  "glass": {
+   "hp": 52000,
+   "speed": 21,
+   "damage": 28,
+   "radius": 24,
+   "gold": 40,
+   "shootsEvery": 0,
+   "guard": {
+    "arm": 20,
+    "mag": 6,
+    "ice": 30,
+    "light": 40,
+    "poison": 55,
+    "bleed": 55,
+    "thunder": -20,
+    "earth": -25,
+    "crush": -35
+   },
+   "boss": true
+  },
+  "quiver": {
+   "hp": 77000,
+   "speed": 30,
+   "damage": 28,
+   "radius": 25,
+   "gold": 40,
+   "shootsEvery": 0,
+   "guard": {
+    "arm": 22,
+    "mag": 12,
+    "poison": 35,
+    "earth": 25,
+    "fire": -40,
+    "ice": -20,
+    "reap": -20,
+    "cut": -15
+   },
+   "boss": true
+  },
+  "stag": {
+   "hp": 67500,
+   "speed": 34,
+   "damage": 26,
+   "radius": 20,
+   "gold": 40,
+   "shootsEvery": 0,
+   "guard": {
+    "arm": 10,
+    "mag": 24,
+    "water": 45,
+    "ice": 35,
+    "light": -35,
+    "fire": -30,
+    "stab": -15
+   },
+   "boss": true
+  },
+  "undertow": {
+   "hp": 75000,
+   "speed": 15,
+   "damage": 28,
+   "radius": 26,
+   "gold": 40,
+   "shootsEvery": 0,
+   "guard": {
+    "arm": 24,
+    "mag": 18,
+    "water": 55,
+    "poison": 25,
+    "thunder": -45,
+    "ice": -25,
+    "earth": -20
+   },
+   "boss": true
+  },
+  "tax": {
+   "hp": 37000,
+   "speed": 27,
+   "damage": 26,
+   "radius": 24,
+   "gold": 40,
+   "shootsEvery": 0,
+   "guard": {
+    "arm": 22,
+    "mag": 14,
+    "poison": 45,
+    "water": 30,
+    "fire": -25,
+    "stab": -25,
+    "ice": -20
+   },
+   "boss": true
+  },
+  "gilt": {
+   "hp": 43000,
+   "speed": 22,
+   "damage": 30,
+   "radius": 26,
+   "gold": 40,
+   "shootsEvery": 0,
+   "guard": {
+    "arm": 46,
+    "mag": 8,
+    "poison": 60,
+    "bleed": 60,
+    "light": 20,
+    "thunder": -40,
+    "fire": -25,
+    "crush": -30
+   },
+   "boss": true
+  },
+  "mole": {
+   "hp": 38500,
+   "speed": 20,
+   "damage": 28,
+   "radius": 27,
+   "gold": 40,
+   "shootsEvery": 0,
+   "guard": {
+    "arm": 26,
+    "mag": 12,
+    "earth": 50,
+    "dark": 30,
+    "light": -40,
+    "water": -25,
+    "cut": -15
+   },
+   "boss": true
+  },
+  "arms": {
+   "hp": 76000,
+   "speed": 24,
+   "damage": 26,
+   "radius": 24,
+   "gold": 40,
+   "shootsEvery": 0,
+   "guard": {
+    "arm": 24,
+    "mag": 16,
+    "poison": 30,
+    "crush": 20,
+    "cut": -25,
+    "thunder": -25
+   },
+   "boss": true
+  },
+  "puppet": {
+   "hp": 75500,
+   "speed": 26,
+   "damage": 26,
+   "radius": 19,
+   "gold": 40,
+   "shootsEvery": 0,
+   "guard": {
+    "arm": 22,
+    "mag": 8,
+    "poison": 60,
+    "bleed": 60,
+    "fire": -45,
+    "cut": -20
+   },
+   "boss": true
+  },
+  "paper": {
+   "hp": 84000,
+   "speed": 32,
+   "damage": 27,
+   "radius": 24,
+   "gold": 40,
+   "shootsEvery": 0,
+   "guard": {
+    "arm": 6,
+    "mag": 4,
+    "poison": 55,
+    "bleed": 55,
+    "fire": -60,
+    "water": -35,
+    "cut": -20,
+    "crush": 35
+   },
+   "boss": true
+  },
+  "mask": {
+   "hp": 62500,
+   "speed": 26,
+   "damage": 22,
+   "radius": 17,
+   "gold": 40,
+   "shootsEvery": 0,
+   "guard": {
+    "arm": 8,
+    "mag": 14,
+    "dark": 35,
+    "light": -35,
+    "bleed": -20,
+    "stab": -15
+   },
+   "boss": true
+  },
+  "second": {
+   "hp": 72500,
+   "speed": 38,
+   "damage": 24,
+   "radius": 17,
+   "gold": 40,
+   "shootsEvery": 0,
+   "guard": {
+    "arm": 12,
+    "mag": 14,
+    "dark": 45,
+    "poison": 25,
+    "light": -35,
+    "thunder": -20
+   },
+   "boss": true
+  },
+  "lone": {
+   "hp": 67000,
+   "speed": 22,
+   "damage": 30,
+   "radius": 28,
+   "gold": 40,
+   "shootsEvery": 0,
+   "guard": {
+    "arm": 20,
+    "mag": 6,
+    "crush": 30,
+    "poison": -20,
+    "bleed": -30,
+    "stab": -20,
+    "fire": -20
+   },
+   "boss": true
+  },
+  "masters": {
+   "hp": 58000,
+   "speed": 28,
+   "damage": 26,
+   "radius": 18,
+   "gold": 40,
+   "shootsEvery": 0,
+   "guard": {
+    "arm": 18,
+    "mag": 18,
+    "dark": 45,
+    "light": -35
+   },
+   "boss": true
+  },
+  "fists": {
+   "hp": 54000,
+   "speed": 34,
+   "damage": 26,
+   "radius": 18,
+   "gold": 40,
+   "shootsEvery": 0,
+   "guard": {
+    "arm": 16,
+    "mag": 16,
+    "crush": 20,
+    "bleed": -25,
+    "thunder": -20
+   },
+   "boss": true
+  },
+  "client": {
+   "hp": 53000,
+   "speed": 31,
+   "damage": 26,
+   "radius": 20,
+   "gold": 40,
+   "shootsEvery": 0,
+   "guard": {
+    "arm": 20,
+    "mag": 20,
+    "fire": 25,
+    "ice": 25,
+    "dark": -20,
+    "water": -20
+   },
+   "boss": true
+  },
+  "daughter": {
+   "hp": 47000,
+   "speed": 27,
+   "damage": 24,
+   "radius": 18,
+   "gold": 40,
+   "shootsEvery": 0,
+   "guard": {
+    "arm": 12,
+    "mag": 14,
+    "fire": 75,
+    "light": 20,
+    "ice": -30,
+    "water": -45,
+    "dark": -15
+   },
+   "boss": true
+  },
+  "jars": {
+   "hp": 43000,
+   "speed": 19,
+   "damage": 22,
+   "radius": 20,
+   "gold": 40,
+   "shootsEvery": 0,
+   "guard": {
+    "arm": 14,
+    "mag": 16,
+    "poison": 25,
+    "crush": -30,
+    "thunder": -20
+   },
+   "boss": true
+  },
+  "unpaid": {
+   "hp": 58000,
+   "speed": 29,
+   "damage": 25,
+   "radius": 20,
+   "gold": 40,
+   "shootsEvery": 0,
+   "guard": {
+    "arm": 16,
+    "mag": 16,
+    "dark": 45,
+    "poison": 20,
+    "bleed": 40,
+    "light": -40,
+    "fire": -20
+   },
+   "boss": true
+  },
+  "tribe": {
+   "hp": 81500,
+   "speed": 22,
+   "damage": 28,
+   "radius": 24,
+   "gold": 40,
+   "shootsEvery": 0,
+   "guard": {
+    "arm": 24,
+    "mag": 12,
+    "ice": 70,
+    "poison": 30,
+    "bleed": 30,
+    "fire": -40,
+    "crush": -25
+   },
+   "boss": true
+  },
+  "winter": {
+   "hp": 96000,
+   "speed": 19,
+   "damage": 24,
+   "radius": 26,
+   "gold": 40,
+   "shootsEvery": 0,
+   "guard": {
+    "arm": 18,
+    "mag": 14,
+    "ice": 80,
+    "water": 30,
+    "fire": -45,
+    "cut": -10
+   },
+   "boss": true
+  },
+  "redself": {
+   "hp": 82000,
+   "speed": 38,
+   "damage": 27,
+   "radius": 22,
+   "gold": 40,
+   "shootsEvery": 0,
+   "guard": {
+    "arm": 12,
+    "mag": 12,
+    "fire": 35,
+    "bleed": -20,
+    "ice": -30,
+    "water": -20
+   },
+   "boss": true
+  },
+  "hangman": {
+   "hp": 80000,
+   "speed": 25,
+   "damage": 29,
+   "radius": 24,
+   "gold": 40,
+   "shootsEvery": 0,
+   "guard": {
+    "arm": 26,
+    "mag": 10,
+    "bleed": 25,
+    "light": -30,
+    "stab": -15
+   },
+   "boss": true
+  },
+  "oathless": {
+   "hp": 96000,
+   "speed": 25,
+   "damage": 27,
+   "radius": 20,
+   "gold": 40,
+   "shootsEvery": 0,
+   "guard": {
+    "arm": 30,
+    "mag": 16,
+    "dark": 45,
+    "light": -40,
+    "crush": -20
+   },
+   "boss": true
+  },
+  "blind": {
+   "hp": 62000,
+   "speed": 23,
+   "damage": 26,
+   "radius": 20,
+   "gold": 40,
+   "shootsEvery": 0,
+   "guard": {
+    "arm": 22,
+    "mag": 18,
+    "light": 35,
+    "crush": -30,
+    "dark": -20,
+    "thunder": -15
+   },
+   "boss": true
+  },
+  "waiter": {
+   "hp": 19000,
+   "speed": 1,
+   "damage": 20,
+   "radius": 26,
+   "gold": 40,
+   "shootsEvery": 0,
+   "guard": {
+    "arm": 14,
+    "mag": 22,
+    "light": 60,
+    "dark": -35,
+    "crush": -20
+   },
+   "boss": true
+  },
+  "flood": {
+   "hp": 60000,
+   "speed": 1,
+   "damage": 22,
+   "radius": 28,
+   "gold": 40,
+   "shootsEvery": 0,
+   "guard": {
+    "arm": 16,
+    "mag": 14,
+    "water": 75,
+    "fire": 30,
+    "thunder": -45,
+    "ice": -20
+   },
+   "boss": true
+  },
+  "lampless": {
+   "hp": 46000,
+   "speed": 22,
+   "damage": 24,
+   "radius": 20,
+   "gold": 40,
+   "shootsEvery": 0,
+   "guard": {
+    "arm": 18,
+    "mag": 16,
+    "dark": 55,
+    "light": -40,
+    "fire": -35
+   },
+   "boss": true
+  },
+  "sewn": {
+   "hp": 64000,
+   "speed": 31,
+   "damage": 28,
+   "radius": 25,
+   "gold": 40,
+   "shootsEvery": 0,
+   "guard": {
+    "arm": 20,
+    "mag": 10,
+    "bleed": -25,
+    "cut": -25,
+    "poison": 20,
+    "fire": -15
+   },
+   "boss": true
+  },
+  "cleaner": {
+   "hp": 38000,
+   "speed": 27,
+   "damage": 25,
+   "radius": 19,
+   "gold": 40,
+   "shootsEvery": 0,
+   "guard": {
+    "arm": 12,
+    "mag": 16,
+    "light": 30,
+    "water": 20,
+    "poison": -45,
+    "bleed": -20
+   },
+   "boss": true
+  },
+  "evergreen": {
+   "hp": 37000,
+   "speed": 17,
+   "damage": 27,
+   "radius": 25,
+   "gold": 40,
+   "shootsEvery": 0,
+   "guard": {
+    "arm": 26,
+    "mag": 8,
+    "earth": 45,
+    "water": 30,
+    "fire": -45,
+    "reap": -20
+   },
+   "boss": true
+  },
+  "guest": {
+   "hp": 7,
+   "speed": 20,
+   "damage": 9,
+   "radius": 14,
+   "gold": 0,
+   "shootsEvery": 0,
+   "guard": {
+    "light": -30
+   }
+  },
+  "crumb": {
+   "hp": 11,
+   "speed": 42,
+   "damage": 8,
+   "radius": 8,
+   "gold": 0,
+   "shootsEvery": 0,
+   "guard": {
+    "fire": -20
+   }
+  },
+  "elder": {
+   "hp": 900000,
+   "speed": 18,
+   "damage": 16,
+   "radius": 18,
+   "gold": 0,
+   "shootsEvery": 0,
+   "guard": {
+    "dark": 45,
+    "light": -35
+   }
+  },
+  "teddy": {
+   "hp": 30,
+   "speed": 46,
+   "damage": 11,
+   "radius": 11,
+   "gold": 0,
+   "shootsEvery": 0,
+   "guard": {
+    "fire": -40,
+    "crush": 25,
+    "cut": -20
+   }
+  },
+  "jar": {
+   "hp": 18,
+   "speed": 0,
+   "damage": 0,
+   "radius": 12,
+   "gold": 0,
+   "shootsEvery": 0,
+   "guard": {
+    "crush": -40
+   }
+  },
+  "recall": {
+   "hp": 17,
+   "speed": 44,
+   "damage": 10,
+   "radius": 8,
+   "gold": 0,
+   "shootsEvery": 0,
+   "guard": {
+    "arm": 20,
+    "light": -30,
+    "dark": 20
+   }
+  },
+  "scrap": {
+   "hp": 24,
+   "speed": 52,
+   "damage": 11,
+   "radius": 10,
+   "gold": 0,
+   "shootsEvery": 0,
+   "guard": {
+    "cut": -20,
+    "fire": -20
+   }
+  },
+  "peg": {
+   "hp": 24,
+   "speed": 0,
+   "damage": 0,
+   "radius": 11,
+   "gold": 0,
+   "shootsEvery": 0,
+   "guard": {
+    "crush": -40
+   }
   }
  },
  "crowd": [
@@ -9002,6 +9667,84 @@
    }
   ]
  },
+ "notes": {
+  "weakspot": {
+   "en": "Its weak spot is open! Hits land 60% harder",
+   "tr": "Zayıf noktası açık! %60 fazla işler"
+  },
+  "hushed": {
+   "en": "It hushed you! Your skill is delayed",
+   "tr": "Susturdu! Yeteneğin gecikti"
+  },
+  "disarmed": {
+   "en": "It took your weapon!",
+   "tr": "Silahını elinden aldı!"
+  },
+  "awed": {
+   "en": "Its voice stopped you",
+   "tr": "Sesi seni durdurdu"
+  },
+  "thawed": {
+   "en": "Your kin has thawed and stands beside you!",
+   "tr": "Akraban çözüldü, yanında!"
+  },
+  "frozen": {
+   "en": "You are frozen! Don't stop hitting",
+   "tr": "Dondun! Vurmayı bırakma"
+  },
+  "executed": {
+   "en": "He executed, he grew stronger",
+   "tr": "İnfaz etti, güçlendi"
+  },
+  "doomed": {
+   "en": "He is going to execute: kill the marked one before he does",
+   "tr": "İnfaz edecek: damgalıyı ondan önce öldür"
+  },
+  "scales": {
+   "en": "The scales have tipped, move!",
+   "tr": "Terazi ağır bastı, kıpırda!"
+  },
+  "light": {
+   "en": "The light came down on you, his shield fell",
+   "tr": "Işık sana indi, kalkanı düştü"
+  },
+  "flooded": {
+   "en": "The waters rose!",
+   "tr": "Sular bastı!"
+  },
+  "saved": {
+   "en": "Aboard the boat",
+   "tr": "Kayığa bindi"
+  },
+  "drowned": {
+   "en": "The water took one of them",
+   "tr": "Birini su aldı"
+  },
+  "jar": {
+   "en": "A memory came back: you hit 30% harder for 4 seconds",
+   "tr": "Bir anın geri geldi: 4 saniye %30 sert vur"
+  },
+  "torn": {
+   "en": "A part came apart, kill it before it is sewn back",
+   "tr": "Bir parçası söküldü, dikilmeden öldür"
+  },
+  "joins": {
+   "en": "Its two hands are joining, get away!",
+   "tr": "İki eli birleşiyor, uzaklaş!"
+  },
+  "rages": {
+   "en": "Your Red Self went into a frenzy!",
+   "tr": "Kızıl Hâlin çılgına döndü!"
+  },
+  "father": {
+   "en": "Father!",
+   "tr": "Baba!"
+  },
+  "paid": {
+   "en": "PAID",
+   "tr": "ÖDENDİ"
+  }
+ },
  "gateBosses": [
   "troll",
   "weaver",
@@ -9012,6 +9755,61 @@
    "lancer",
    "bell",
    "sentry"
+  ],
+  "mage": [
+   "mirror",
+   "hush",
+   "glass"
+  ],
+  "ranger": [
+   "quiver",
+   "stag",
+   "undertow"
+  ],
+  "dwarf": [
+   "tax",
+   "gilt",
+   "mole"
+  ],
+  "samurai": [
+   "arms",
+   "puppet",
+   "paper"
+  ],
+  "assassin": [
+   "mask",
+   "second",
+   "lone"
+  ],
+  "battlemage": [
+   "masters",
+   "fists",
+   "client"
+  ],
+  "warlock": [
+   "daughter",
+   "jars",
+   "unpaid"
+  ],
+  "barbarian": [
+   "tribe",
+   "winter",
+   "redself"
+  ],
+  "paladin": [
+   "hangman",
+   "oathless",
+   "blind"
+  ],
+  "priest": [
+   "waiter",
+   "flood",
+   "lampless"
+  ],
+  "druid": [
+   "sewn",
+   "cleaner",
+   "evergreen"
   ]
  },
  "bosses": [
@@ -9034,6 +9832,13 @@
     "tr": "Geçidin ortasında bir tepe var. Tepe nefes alıyor."
    },
    "epitaph": null,
+   "rage": [
+    {
+     "en": "The Troll has gone mad: every blow tears out rock",
+     "tr": "Trol kudurdu: her vuruşu kaya koparıyor"
+    }
+   ],
+   "beaten": null,
    "arena": {
     "name": {
      "en": "Troll pass",
@@ -9137,6 +9942,13 @@
     "tr": "Geçit bembeyaz, ama kar değil. İpler, sen yaklaştıkça titriyor."
    },
    "epitaph": null,
+   "rage": [
+    {
+     "en": "The Weaver is closing the edges with webs",
+     "tr": "Dokumacı kenarları ağla kapatıyor"
+    }
+   ],
+   "beaten": null,
    "arena": {
     "name": {
      "en": "Webbed pass",
@@ -9240,6 +10052,13 @@
     "tr": "Cüceler kapıya bir bekçi yapmış, sonra gitmiş. Bekçiye kimse gittiklerini söylememiş."
    },
    "epitaph": null,
+   "rage": [
+    {
+     "en": "Its furnace overflowed: the ground is splitting",
+     "tr": "Ocağı taştı: zemin yarılıyor"
+    }
+   ],
+   "beaten": null,
    "arena": {
     "name": {
      "en": "Dwarven gate",
@@ -9346,6 +10165,17 @@
     "en": "The gate toppled. There really was nothing behind it, only a long view down.",
     "tr": "Kapı devrildi. Arkasında gerçekten hiçbir şey yokmuş, yalnız aşağıya bakan uzun bir manzara."
    },
+   "rage": [
+    {
+     "en": "The wall surrounds you: spears come from the edges",
+     "tr": "Sur seni çevreliyor: kenarlardan mızrak geliyor"
+    },
+    {
+     "en": "Spears come out of every side of the wall",
+     "tr": "Duvarın her yanından mızrak çıkıyor"
+    }
+   ],
+   "beaten": null,
    "arena": {
     "name": {
      "en": "Castle gate",
@@ -9394,6 +10224,17 @@
     "en": "The bell rang one last time and fell silent. In the village everyone woke at once, to a warning that came too late.",
     "tr": "Çan son kez çaldı ve sustu. Köyde herkes aynı anda uyandı, geç kalmış bir uyarıyla."
    },
+   "rage": [
+    {
+     "en": "The bell's echo returns from the walls",
+     "tr": "Çanın yankısı duvarlardan dönüyor"
+    },
+    {
+     "en": "The bell cracked, the sound comes from everywhere",
+     "tr": "Çan çatladı, ses her yerden geliyor"
+    }
+   ],
+   "beaten": null,
    "arena": {
     "name": {
      "en": "Toppled bell tower",
@@ -9442,6 +10283,17 @@
     "en": "The Black Sentry let go of its sword and sat down. A tired breath came out of the helm, and then not even that.",
     "tr": "Kara Nöbetçi kılıcını bıraktı ve oturdu. Miğferin içinden yorgun bir nefes çıktı, sonra o da çıkmadı."
    },
+   "rage": [
+    {
+     "en": "Its oath has quickened: push it out of its circle",
+     "tr": "Yemini hızlandı: çemberinden çıkar"
+    },
+    {
+     "en": "The Black Sentry renewed its oath in blood",
+     "tr": "Kara Nöbetçi yeminini kanıyla yeniledi"
+    }
+   ],
+   "beaten": null,
    "arena": {
     "name": {
      "en": "Last outpost",
@@ -9466,6 +10318,2120 @@
     "ring": null,
     "leafColors": [],
     "leaves": 0
+   }
+  },
+  {
+   "id": "mirror",
+   "name": {
+    "en": "The Mirror Monk",
+    "tr": "Ayna Keşiş"
+   },
+   "tip": {
+    "en": "Hit its back, not its mirror. When its prayer ends the mirror cracks",
+    "tr": "Aynasına değil sırtına vur, duası bitince ayna çatlar"
+   },
+   "place": {
+    "en": "Mirror temple",
+    "tr": "Ayna tapınağı"
+   },
+   "story": {
+    "en": "A monk waits on the summit with his back to you. When he turns you see yourself in his face, a little older.",
+    "tr": "Zirvede bir keşiş sırtı dönük bekliyor. Dönünce yüzünde kendini görüyorsun, biraz daha yaşlı."
+   },
+   "epitaph": {
+    "en": "The mirror broke. You saw yourself in one of the pieces, and this time you both moved at once.",
+    "tr": "Ayna kırıldı. Parçaların birinde kendini gördün, bu kez aynı anda kıpırdadınız."
+   },
+   "rage": [
+    {
+     "en": "The light now bounces twice",
+     "tr": "Işık artık iki kez sekiyor"
+    },
+    {
+     "en": "His mirror sees blood",
+     "tr": "Aynası kan görüyor"
+    }
+   ],
+   "beaten": null,
+   "arena": {
+    "name": {
+     "en": "Hall of mirrors",
+     "tr": "Ayna salonu"
+    },
+    "tip": {
+     "en": "",
+     "tr": ""
+    },
+    "solids": [],
+    "props": [],
+    "pad": [
+     10,
+     42,
+     10,
+     10
+    ],
+    "path": null,
+    "wet": null,
+    "hot": null,
+    "den": null,
+    "ring": null,
+    "leafColors": [],
+    "leaves": 0
+   }
+  },
+  {
+   "id": "hush",
+   "name": {
+    "en": "The Husher",
+    "tr": "Susturan"
+   },
+   "tip": {
+    "en": "Hold your spell a little, let go when it lunges",
+    "tr": "Büyüyü biraz tut, üstüne atılınca bırak"
+   },
+   "place": {
+    "en": "Silent summit",
+    "tr": "Sessiz zirve"
+   },
+   "story": {
+    "en": "There is wind but it makes no sound. Something white is threading its needle.",
+    "tr": "Rüzgâr var ama sesi yok. Beyaz bir şey iğnesine iplik geçiriyor."
+   },
+   "epitaph": {
+    "en": "The threads came undone. From all over the mountain rose a scream held back for years, and then it turned into a song.",
+    "tr": "İplikler çözüldü. Dağın her yerinden yıllardır tutulan bir çığlık yükseldi, sonra bir şarkıya döndü."
+   },
+   "rage": [
+    {
+     "en": "The Husher has lengthened its thread",
+     "tr": "Susturan ipliğini uzattı"
+    },
+    {
+     "en": "Every mouth has closed",
+     "tr": "Bütün ağızlar kapandı"
+    }
+   ],
+   "beaten": {
+    "en": "You fooled it!",
+    "tr": "Kandırdın!"
+   },
+   "arena": {
+    "name": {
+     "en": "Sewn silence",
+     "tr": "Dikilmiş sessizlik"
+    },
+    "tip": {
+     "en": "",
+     "tr": ""
+    },
+    "solids": [],
+    "props": [],
+    "pad": [
+     10,
+     42,
+     10,
+     10
+    ],
+    "path": null,
+    "wet": null,
+    "hot": null,
+    "den": null,
+    "ring": null,
+    "leafColors": [
+     "#ffffff",
+     "#e0e4ea"
+    ],
+    "leaves": 14
+   }
+  },
+  {
+   "id": "glass",
+   "name": {
+    "en": "Glass Giant",
+    "tr": "Cam Dev"
+   },
+   "tip": {
+    "en": "Only a fully charged spell can crack it",
+    "tr": "Yalnız tam dolu büyü onu çatlatır"
+   },
+   "place": {
+    "en": "Glass summit",
+    "tr": "Cam zirve"
+   },
+   "story": {
+    "en": "A great spell once went off here and turned the sand to glass. The glass has stood up.",
+    "tr": "Bir zamanlar burada büyük bir büyü patlamış ve kum cama dönmüş. Cam ayağa kalkmış."
+   },
+   "epitaph": {
+    "en": "The Glass Giant broke into a thousand pieces. When the sun struck, for a moment the whole summit looked as if it were made of light.",
+    "tr": "Cam Dev bin parça oldu. Güneş vurunca bütün zirve bir an ışıktan yapılmış gibi durdu."
+   },
+   "rage": [
+    {
+     "en": "The light breaks more and more inside it",
+     "tr": "Işık onun içinde daha çok kırılıyor"
+    },
+    {
+     "en": "The Glass Giant grows out of its own shards",
+     "tr": "Cam Dev kendi kırıklarından büyüyor"
+    }
+   ],
+   "beaten": {
+    "en": "The glass cracked!",
+    "tr": "Cam çatladı!"
+   },
+   "arena": {
+    "name": {
+     "en": "Sand turned to glass",
+     "tr": "Camlaşmış kum"
+    },
+    "tip": {
+     "en": "",
+     "tr": ""
+    },
+    "solids": [],
+    "props": [],
+    "pad": [
+     10,
+     42,
+     10,
+     10
+    ],
+    "path": null,
+    "wet": null,
+    "hot": null,
+    "den": null,
+    "ring": null,
+    "leafColors": [],
+    "leaves": 0
+   }
+  },
+  {
+   "id": "quiver",
+   "name": {
+    "en": "Arrow Eater",
+    "tr": "Ok Yiyen"
+   },
+   "tip": {
+    "en": "When it shakes off its arrows its back is bare",
+    "tr": "Oklarını silkeleyince sırtı çıplak kalır"
+   },
+   "place": {
+    "en": "Field of arrows",
+    "tr": "Ok tarlası"
+   },
+   "story": {
+    "en": "The summit is full of arrows, each from a different hunter. The hill in the middle is moving.",
+    "tr": "Zirve oklarla dolu, hepsi başka bir avcının. Ortadaki tepe kıpırdıyor."
+   },
+   "epitaph": {
+    "en": "The last arrow on its back fell to the ground. An old name was carved on it. It was not your sister's, but someone must still be looking for them.",
+    "tr": "Sırtındaki son ok yere düştü. Üstünde eski bir isim kazılıydı. Kardeşinin değildi, ama biri onu hâlâ arıyor olmalıydı."
+   },
+   "rage": [
+    {
+     "en": "The Arrow Eater has gone mad, now it never stops rolling",
+     "tr": "Ok Yiyen kudurdu, artık durmadan yuvarlanıyor"
+    },
+    {
+     "en": "There is no room left on its back",
+     "tr": "Sırtında yer kalmadı"
+    }
+   ],
+   "beaten": null,
+   "arena": {
+    "name": {
+     "en": "Field of arrows",
+     "tr": "Ok tarlası"
+    },
+    "tip": {
+     "en": "",
+     "tr": ""
+    },
+    "solids": [],
+    "props": [],
+    "pad": [
+     10,
+     42,
+     10,
+     10
+    ],
+    "path": null,
+    "wet": null,
+    "hot": null,
+    "den": null,
+    "ring": null,
+    "leafColors": [
+     "#c8b060",
+     "#9a8c5a"
+    ],
+    "leaves": 8
+   }
+  },
+  {
+   "id": "stag",
+   "name": {
+    "en": "The Mist Stag",
+    "tr": "Sis Geyiği"
+   },
+   "tip": {
+    "en": "Watch its tracks. After the charge it falls",
+    "tr": "İzlerini izle, hücumdan sonra düşer"
+   },
+   "place": {
+    "en": "Misty summit",
+    "tr": "Sisli zirve"
+   },
+   "story": {
+    "en": "There are fresh tracks in the snow. They stop right in front of you, and that is where they end. The mist is breathing.",
+    "tr": "Karda taze izler var, önünde duruyor ve bitiyorlar. Sis soluk alıyor."
+   },
+   "epitaph": {
+    "en": "The mist lifted. A single track was left in the snow, and it was yours.",
+    "tr": "Sis dağıldı. Karda tek bir iz kaldı, o da senindi."
+   },
+   "rage": [
+    {
+     "en": "A second set of tracks appeared. One is false",
+     "tr": "İkinci bir iz belirdi. Biri sahte"
+    },
+    {
+     "en": "The mist is thicker, it attacks again and again",
+     "tr": "Sis kalınlaştı, art arda saldırıyor"
+    }
+   ],
+   "beaten": null,
+   "arena": {
+    "name": {
+     "en": "Misty clearing",
+     "tr": "Sisli açıklık"
+    },
+    "tip": {
+     "en": "",
+     "tr": ""
+    },
+    "solids": [],
+    "props": [],
+    "pad": [
+     10,
+     42,
+     10,
+     10
+    ],
+    "path": null,
+    "wet": null,
+    "hot": null,
+    "den": null,
+    "ring": null,
+    "leafColors": [
+     "#ffffff",
+     "#d8e8f4",
+     "#b8d0e4"
+    ],
+    "leaves": 24
+   }
+  },
+  {
+   "id": "undertow",
+   "name": {
+    "en": "The Undertow",
+    "tr": "Dibe Çeken"
+   },
+   "tip": {
+    "en": "When it tries to swallow you and misses, its belly stays open",
+    "tr": "Seni yutmaya çalışıp kaçırınca karnı açık kalır"
+   },
+   "place": {
+    "en": "Mouth of the wind",
+    "tr": "Rüzgâr ağzı"
+   },
+   "story": {
+    "en": "On the summit the wind blows not upward but inward. All of it goes into the same belly.",
+    "tr": "Zirvede rüzgâr yukarı değil, içeri doğru esiyor. Hepsi aynı karna gidiyor."
+   },
+   "epitaph": {
+    "en": "The wind stopped. Everything it had swallowed came back at once: leaves, helms, a child's whistle.",
+    "tr": "Rüzgâr durdu. Yuttuğu her şey bir anda geri döndü: yapraklar, miğferler, bir çocuk ıslığı."
+   },
+   "rage": [
+    {
+     "en": "The wind has grown harsh",
+     "tr": "Rüzgâr sertleşti"
+    },
+    {
+     "en": "Its belly is pulling the whole mountain",
+     "tr": "Karnı bütün dağı çekiyor"
+    }
+   ],
+   "beaten": null,
+   "arena": {
+    "name": {
+     "en": "The room that drains away",
+     "tr": "Dibe akan oda"
+    },
+    "tip": {
+     "en": "",
+     "tr": ""
+    },
+    "solids": [],
+    "props": [
+     {
+      "sheetX": 0,
+      "sheetY": 0,
+      "width": 28,
+      "height": 43,
+      "x": 46,
+      "y": 24,
+      "ground": 66
+     },
+     {
+      "sheetX": 29,
+      "sheetY": 0,
+      "width": 28,
+      "height": 43,
+      "x": 96,
+      "y": 24,
+      "ground": 66
+     },
+     {
+      "sheetX": 58,
+      "sheetY": 0,
+      "width": 28,
+      "height": 43,
+      "x": 216,
+      "y": 24,
+      "ground": 66
+     },
+     {
+      "sheetX": 87,
+      "sheetY": 0,
+      "width": 28,
+      "height": 43,
+      "x": 386,
+      "y": 24,
+      "ground": 66
+     },
+     {
+      "sheetX": 116,
+      "sheetY": 0,
+      "width": 28,
+      "height": 43,
+      "x": 526,
+      "y": 24,
+      "ground": 66
+     },
+     {
+      "sheetX": 145,
+      "sheetY": 0,
+      "width": 28,
+      "height": 43,
+      "x": 586,
+      "y": 24,
+      "ground": 66
+     }
+    ],
+    "pad": [
+     10,
+     42,
+     10,
+     10
+    ],
+    "path": null,
+    "wet": null,
+    "hot": null,
+    "den": null,
+    "ring": null,
+    "leafColors": [],
+    "leaves": 0
+   }
+  },
+  {
+   "id": "tax",
+   "name": {
+    "en": "The Taxman",
+    "tr": "Vergici"
+   },
+   "tip": {
+    "en": "Pick up the gold before he does, strike while he counts",
+    "tr": "Altını o toplamadan topla, para sayarken vur"
+   },
+   "place": {
+    "en": "Customs gate",
+    "tr": "Gümrük kapısı"
+   },
+   "story": {
+    "en": "At the top of the mountain: a table, a ledger, a toad. Your name is in the ledger, and so is your debt.",
+    "tr": "Dağın tepesinde bir masa, bir defter, bir kurbağa. Defterde adın var, borcun da."
+   },
+   "epitaph": {
+    "en": "On the last page of the ledger your name had been crossed out. Beneath it a new line began, empty.",
+    "tr": "Defterin son sayfasında adının üstü çizilmişti. Altında yeni bir satır başlıyordu, boş."
+   },
+   "rage": [
+    {
+     "en": "The interest has begun to run",
+     "tr": "Faiz işlemeye başladı"
+    },
+    {
+     "en": "The final bill: he wants everything you have",
+     "tr": "Son hesap: her şeyini istiyor"
+    }
+   ],
+   "beaten": null,
+   "arena": {
+    "name": {
+     "en": "Customs room",
+     "tr": "Gümrük odası"
+    },
+    "tip": {
+     "en": "",
+     "tr": ""
+    },
+    "solids": [],
+    "props": [],
+    "pad": [
+     10,
+     42,
+     10,
+     10
+    ],
+    "path": null,
+    "wet": null,
+    "hot": null,
+    "den": null,
+    "ring": null,
+    "leafColors": [],
+    "leaves": 0
+   }
+  },
+  {
+   "id": "gilt",
+   "name": {
+    "en": "The Gilded Giant",
+    "tr": "Altın Dev"
+   },
+   "tip": {
+    "en": "Don't fall for its gold: if you get heavy you can't escape its pull",
+    "tr": "Altınına kanma: ağırlaşırsan çekiminden kaçamazsın"
+   },
+   "place": {
+    "en": "Golden summit",
+    "tr": "Altın zirve"
+   },
+   "story": {
+    "en": "There is a fortune bigger than the mountain on the summit. The fortune is opening its eyes.",
+    "tr": "Zirvede dağdan büyük bir servet var. Servet gözlerini açıyor."
+   },
+   "epitaph": {
+    "en": "The gold cooled. There was a dwarf inside, his hand still on the handle of his pickaxe.",
+    "tr": "Altın soğudu. İçinde bir cüce vardı, eli hâlâ kazmasının sapında."
+   },
+   "rage": [
+    {
+     "en": "The sound of the gold pulls harder",
+     "tr": "Altının sesi daha çok çekiyor"
+    },
+    {
+     "en": "The gold is melting",
+     "tr": "Altın eriyor"
+    }
+   ],
+   "beaten": null,
+   "arena": {
+    "name": {
+     "en": "Mother lode",
+     "tr": "Ana damar"
+    },
+    "tip": {
+     "en": "",
+     "tr": ""
+    },
+    "solids": [],
+    "props": [],
+    "pad": [
+     10,
+     42,
+     10,
+     10
+    ],
+    "path": null,
+    "wet": null,
+    "hot": null,
+    "den": null,
+    "ring": null,
+    "leafColors": [],
+    "leaves": 0
+   }
+  },
+  {
+   "id": "mole",
+   "name": {
+    "en": "The Mole King",
+    "tr": "Köstebek Kral"
+   },
+   "tip": {
+    "en": "Close its holes, keep it on the surface",
+    "tr": "Deliklerini kapat, yüzeyde kalsın"
+   },
+   "place": {
+    "en": "Hill full of holes",
+    "tr": "Delik deşik tepe"
+   },
+   "story": {
+    "en": "The summit has been hollowed out from within. The same candlelight leaks from every hole.",
+    "tr": "Zirve içten oyulmuş. Her delikten aynı mum ışığı sızıyor."
+   },
+   "epitaph": {
+    "en": "The crown rolled and fell into a hole. You listened for a long time and never heard it hit the ground.",
+    "tr": "Taç yuvarlandı ve bir deliğe düştü. Uzun süre sesini dinledin, yere çarptığını duymadın."
+   },
+   "rage": [
+    {
+     "en": "The King has dug new tunnels",
+     "tr": "Kral yeni tüneller kazdı"
+    },
+    {
+     "en": "Under the mountain it is all tunnel",
+     "tr": "Dağın altı bütünüyle tünel"
+    }
+   ],
+   "beaten": {
+    "en": "You closed every hole!",
+    "tr": "Bütün delikleri kapattın!"
+   },
+   "arena": {
+    "name": {
+     "en": "The buried throne",
+     "tr": "Toprak altı taht"
+    },
+    "tip": {
+     "en": "",
+     "tr": ""
+    },
+    "solids": [],
+    "props": [],
+    "pad": [
+     10,
+     42,
+     10,
+     10
+    ],
+    "path": null,
+    "wet": null,
+    "hot": null,
+    "den": null,
+    "ring": null,
+    "leafColors": [],
+    "leaves": 0
+   }
+  },
+  {
+   "id": "arms",
+   "name": {
+    "en": "Thousand Arms",
+    "tr": "Bin Kollu"
+   },
+   "tip": {
+    "en": "Cut its arms off one by one. When none are left it opens",
+    "tr": "Kollarını tek tek kes, kolsuz kalınca açılır"
+   },
+   "place": {
+    "en": "Eight-armed temple",
+    "tr": "Sekiz kollu tapınak"
+   },
+   "story": {
+    "en": "The last statue of the temple has left its place. In every hand it holds the sword of another defeat.",
+    "tr": "Tapınağın son heykeli yerinden kalkmış. Her elinde başka bir yenilginin kılıcı var."
+   },
+   "epitaph": {
+    "en": "The last sword fell too. The statue opened all eight palms at once. They were all empty, and for the first time it looked at ease.",
+    "tr": "Son kılıç da düştü. Heykel sekiz avucunu birden açtı, hepsi boştu ve ilk kez rahat görünüyordu."
+   },
+   "rage": [
+    {
+     "en": "It counted its arms again and found none missing",
+     "tr": "Kollarını yeniden saydı, eksik bulmadı"
+    },
+    {
+     "en": "Every hand is rising at once",
+     "tr": "Bütün eller aynı anda kalkıyor"
+    }
+   ],
+   "beaten": {
+    "en": "It has no arms left!",
+    "tr": "Kolsuz kaldı!"
+   },
+   "arena": {
+    "name": {
+     "en": "Eight-armed temple",
+     "tr": "Sekiz kollu tapınak"
+    },
+    "tip": {
+     "en": "",
+     "tr": ""
+    },
+    "solids": [],
+    "props": [],
+    "pad": [
+     10,
+     42,
+     10,
+     10
+    ],
+    "path": null,
+    "wet": null,
+    "hot": null,
+    "den": null,
+    "ring": null,
+    "leafColors": [],
+    "leaves": 0
+   }
+  },
+  {
+   "id": "puppet",
+   "name": {
+    "en": "The Master's Puppet",
+    "tr": "Usta'nın Kuklası"
+   },
+   "tip": {
+    "en": "It does five moves, always in the same order. Strike in between",
+    "tr": "Beş hareketi hep aynı sırada yapar, arada vur"
+   },
+   "place": {
+    "en": "Empty training yard",
+    "tr": "Boş talim yeri"
+   },
+   "story": {
+    "en": "The master died years ago. No one asks where the strings go.",
+    "tr": "Usta yıllar önce ölmüş. İplerin nereye çıktığını kimse sormuyor."
+   },
+   "epitaph": {
+    "en": "You cut the strings. The puppet did not fall. It bowed, and then, because no one was holding it, it sat down.",
+    "tr": "İpleri kestin. Kukla düşmedi, eğilip selam verdi, sonra kimse tutmadığı için oturdu."
+   },
+   "rage": [
+    {
+     "en": "The strings are taut, the tempo is faster",
+     "tr": "İpler gerildi, tempo hızlandı"
+    },
+    {
+     "en": "The lesson is over, the exam has begun",
+     "tr": "Ders bitti, sınav başladı"
+    }
+   ],
+   "beaten": null,
+   "arena": {
+    "name": {
+     "en": "Empty training yard",
+     "tr": "Boş talim yeri"
+    },
+    "tip": {
+     "en": "",
+     "tr": ""
+    },
+    "solids": [],
+    "props": [],
+    "pad": [
+     10,
+     42,
+     10,
+     10
+    ],
+    "path": null,
+    "wet": null,
+    "hot": null,
+    "den": null,
+    "ring": null,
+    "leafColors": [],
+    "leaves": 0
+   }
+  },
+  {
+   "id": "paper",
+   "name": {
+    "en": "Paper Dragon",
+    "tr": "Kâğıt Ejder"
+   },
+   "tip": {
+    "en": "Cut along the red fold",
+    "tr": "Kırmızı kat çizgisi boyunca kes"
+   },
+   "place": {
+    "en": "Windy ridge",
+    "tr": "Rüzgârlı sırt"
+   },
+   "story": {
+    "en": "Someone hung a wish here. The wish was folded a thousand times, and then it learned to fly.",
+    "tr": "Biri buraya bir dilek asmış. Dilek bin kez katlanmış, sonra uçmayı öğrenmiş."
+   },
+   "epitaph": {
+    "en": "The paper turned back into a flat page. There was a single line on it, and the rain had taken the ink.",
+    "tr": "Kâğıt düz bir sayfaya döndü. Üstünde tek satır vardı, yağmur mürekkebini almıştı."
+   },
+   "rage": [
+    {
+     "en": "The Paper Dragon folded itself sharper",
+     "tr": "Kâğıt Ejder daha keskin katlandı"
+    },
+    {
+     "en": "The last page: the whole arena is folding",
+     "tr": "Son sayfa: bütün arena katlanıyor"
+    }
+   ],
+   "beaten": {
+    "en": "It came open at the fold!",
+    "tr": "Kat yerinden açıldı!"
+   },
+   "arena": {
+    "name": {
+     "en": "Wishing ridge",
+     "tr": "Dilek sırtı"
+    },
+    "tip": {
+     "en": "",
+     "tr": ""
+    },
+    "solids": [],
+    "props": [],
+    "pad": [
+     10,
+     42,
+     10,
+     10
+    ],
+    "path": null,
+    "wet": null,
+    "hot": null,
+    "den": null,
+    "ring": null,
+    "leafColors": [
+     "#fff8e8",
+     "#efe6d0",
+     "#d8ceb0"
+    ],
+    "leaves": 34
+   }
+  },
+  {
+   "id": "mask",
+   "name": {
+    "en": "Masked Ball",
+    "tr": "Maskeli Balo"
+   },
+   "tip": {
+    "en": "Strike the one without a shadow",
+    "tr": "Gölgesi olmayanı vur"
+   },
+   "place": {
+    "en": "Ballroom without a roof",
+    "tr": "Çatısız balo salonu"
+   },
+   "story": {
+    "en": "There is no music, yet everyone is dancing. They all wear the same mask, and your name is on the invitation.",
+    "tr": "Müzik yok ama herkes dönüyor. Hepsi aynı maskeyi takmış, davetiyede senin adın var."
+   },
+   "epitaph": {
+    "en": "It was not the mask that fell from the face, but the face from the mask. The guests applauded, then no one was left in the hall.",
+    "tr": "Maske yüzünden değil, yüz maskeden düştü. Konuklar alkışladı, sonra salonda kimse kalmadı."
+   },
+   "rage": [
+    {
+     "en": "The music is faster",
+     "tr": "Müzik hızlandı"
+    },
+    {
+     "en": "The last dance: everyone drew a knife",
+     "tr": "Son dans: herkes bıçak çekti"
+    }
+   ],
+   "beaten": {
+    "en": "You found the real one!",
+    "tr": "Gerçeğini buldun!"
+   },
+   "arena": {
+    "name": {
+     "en": "Ballroom without a roof",
+     "tr": "Çatısız balo salonu"
+    },
+    "tip": {
+     "en": "",
+     "tr": ""
+    },
+    "solids": [],
+    "props": [],
+    "pad": [
+     10,
+     42,
+     10,
+     10
+    ],
+    "path": null,
+    "wet": null,
+    "hot": null,
+    "den": null,
+    "ring": null,
+    "leafColors": [],
+    "leaves": 0
+   }
+  },
+  {
+   "id": "second",
+   "name": {
+    "en": "The Second Knife",
+    "tr": "İkinci Bıçak"
+   },
+   "tip": {
+    "en": "When it vanishes, look behind you",
+    "tr": "Kaybolunca arkana dön"
+   },
+   "place": {
+    "en": "Blind spot",
+    "tr": "Kör nokta"
+   },
+   "story": {
+    "en": "You are following a trail. The footprints are the size of yours, and always one step behind you.",
+    "tr": "Bir iz sürüyorsun. İz seninkiyle aynı boyda ve hep bir adım arkanda."
+   },
+   "epitaph": {
+    "en": "You uncovered its face. It was not familiar. You were supposed to be glad of that.",
+    "tr": "Yüzünü açtın. Tanıdık değildi. Buna sevinmen gerekiyordu."
+   },
+   "rage": [
+    {
+     "en": "You can hear its breath on your neck",
+     "tr": "Nefesini ensende duyuyorsun"
+    },
+    {
+     "en": "Now it is only behind you, always behind you",
+     "tr": "Artık yalnız arkanda, hep arkanda"
+    }
+   ],
+   "beaten": {
+    "en": "You met the blow!",
+    "tr": "Karşıladın!"
+   },
+   "arena": {
+    "name": {
+     "en": "Back alley",
+     "tr": "Arka sokak"
+    },
+    "tip": {
+     "en": "",
+     "tr": ""
+    },
+    "solids": [],
+    "props": [],
+    "pad": [
+     10,
+     42,
+     10,
+     10
+    ],
+    "path": null,
+    "wet": null,
+    "hot": null,
+    "den": null,
+    "ring": null,
+    "leafColors": [],
+    "leaves": 0
+   }
+  },
+  {
+   "id": "lone",
+   "name": {
+    "en": "The Lonely Giant",
+    "tr": "Yalnız Dev"
+   },
+   "tip": {
+    "en": "Kill the pieces that break off, don't let them go back",
+    "tr": "Kopan parçalarını öldür, geri dönmesinler"
+   },
+   "place": {
+    "en": "The peak no one comes to",
+    "tr": "Kimsenin gelmediği doruk"
+   },
+   "story": {
+    "en": "So as not to be alone it added everyone it found to itself. It is still alone.",
+    "tr": "Yalnız kalmamak için bulduğu herkesi kendine katmış. Hâlâ yalnız."
+   },
+   "epitaph": {
+    "en": "As it fell apart each piece made a different sound. It was like a crowded farewell.",
+    "tr": "Dağılırken her parça ayrı bir ses çıkardı. Kalabalık bir vedaya benziyordu."
+   },
+   "rage": [
+    {
+     "en": "Those inside it have begun to stir",
+     "tr": "İçindekiler kıpırdamaya başladı"
+    },
+    {
+     "en": "The Giant is falling apart: no one wants to stay with it",
+     "tr": "Dev dağılıyor: kimse onunla kalmak istemiyor"
+    }
+   ],
+   "beaten": {
+    "en": "It lost its pieces, its inside is open!",
+    "tr": "Parçaları eksildi, içi açıldı!"
+   },
+   "arena": {
+    "name": {
+     "en": "The crowded room",
+     "tr": "Kalabalık oda"
+    },
+    "tip": {
+     "en": "",
+     "tr": ""
+    },
+    "solids": [],
+    "props": [],
+    "pad": [
+     10,
+     42,
+     10,
+     10
+    ],
+    "path": null,
+    "wet": null,
+    "hot": null,
+    "den": null,
+    "ring": null,
+    "leafColors": [],
+    "leaves": 0
+   }
+  },
+  {
+   "id": "masters",
+   "name": {
+    "en": "The Two Masters",
+    "tr": "İki Usta"
+   },
+   "tip": {
+    "en": "Hit the sword master from afar and the magic master up close",
+    "tr": "Kılıç hocasına uzaktan, büyü hocasına yakından vur"
+   },
+   "place": {
+    "en": "Old training ground",
+    "tr": "Eski talim meydanı"
+   },
+   "story": {
+    "en": "Your two teachers, who died on the same night, stand before you. There are black hands on their shoulders. Their eyes apologize, their hands do not listen.",
+    "tr": "Aynı gece ölen iki hocan karşında. Omuzlarında kara eller var. Gözleri özür diliyor, elleri dinlemiyor."
+   },
+   "epitaph": {
+    "en": "The hands on their shoulders drew back. \"Your elbow is still too low,\" said the sword master. The magic master laughed. Then they sat down side by side and did not get up again.",
+    "tr": "Omuzlarındaki eller çekildi. Kılıç hocası, \"Dirseğin hâlâ düşük,\" dedi. Büyü hocası güldü. Sonra yan yana oturdular ve bir daha kalkmadılar."
+   },
+   "rage": [
+    {
+     "en": "The sword master stepped back, the magic master stepped forward",
+     "tr": "Kılıç hocası çekildi, büyü hocası öne çıktı"
+    },
+    {
+     "en": "Both at once: \"Forgive us\"",
+     "tr": "İkisi birden: \"Affet bizi\""
+    }
+   ],
+   "beaten": null,
+   "arena": {
+    "name": {
+     "en": "Old training ground",
+     "tr": "Eski talim meydanı"
+    },
+    "tip": {
+     "en": "",
+     "tr": ""
+    },
+    "solids": [],
+    "props": [],
+    "pad": [
+     10,
+     42,
+     10,
+     10
+    ],
+    "path": null,
+    "wet": null,
+    "hot": null,
+    "den": null,
+    "ring": null,
+    "leafColors": [],
+    "leaves": 0
+   }
+  },
+  {
+   "id": "fists",
+   "name": {
+    "en": "Empty Hands",
+    "tr": "Boş Eller"
+   },
+   "tip": {
+    "en": "When one of its hands goes up, strike with the other form",
+    "tr": "Bir eli kalkınca öbür biçimde vur"
+   },
+   "place": {
+    "en": "The end of choosing",
+    "tr": "Seçimin sonu"
+   },
+   "story": {
+    "en": "You are standing in front of you. The sheath is empty, the book is burned. Waiting to choose one, you lost both.",
+    "tr": "Karşında sen varsın. Kını boş, kitabı yanmış. Birini seçmeyi beklerken ikisini de kaybetmiş."
+   },
+   "epitaph": {
+    "en": "It sat down on the ground and opened its palms. There were old calluses in them, half from a hilt, half from a book.",
+    "tr": "Yere oturdu ve avuçlarını açtı. İçlerinde eski nasır vardı, yarısı kabzadan, yarısı kitaptan."
+   },
+   "rage": [
+    {
+     "en": "Its hands tremble as it looks at yours",
+     "tr": "Elleri titriyor, seninkilere bakıyor"
+    },
+    {
+     "en": "\"Give. Give me both.\"",
+     "tr": "\"Ver. İkisini de ver.\""
+    }
+   ],
+   "beaten": {
+    "en": "It raised the wrong hand!",
+    "tr": "Yanlış elini kaldırdı!"
+   },
+   "arena": {
+    "name": {
+     "en": "Empty armory",
+     "tr": "Boş silahlık"
+    },
+    "tip": {
+     "en": "",
+     "tr": ""
+    },
+    "solids": [],
+    "props": [],
+    "pad": [
+     10,
+     42,
+     10,
+     10
+    ],
+    "path": null,
+    "wet": null,
+    "hot": null,
+    "den": null,
+    "ring": null,
+    "leafColors": [],
+    "leaves": 0
+   }
+  },
+  {
+   "id": "client",
+   "name": {
+    "en": "The Old Client",
+    "tr": "Eski Müşteri"
+   },
+   "tip": {
+    "en": "When both its bars are full, get away, or break it with your own union",
+    "tr": "İki çubuğu dolunca uzaklaş, ya da kendi birleşmenle onu boz"
+   },
+   "place": {
+    "en": "Where they used to sign",
+    "tr": "Eski imza yeri"
+   },
+   "story": {
+    "en": "The one Twin Mouth had before you. He did not let go of either. What is left is a blade, a fire, and a thin line in between.",
+    "tr": "İkiz Ağız'ın senden önceki müşterisi. O da ikisini bırakmamış. Geriye bir bıçak, bir ateş ve ortada ince bir çizgi kalmış."
+   },
+   "epitaph": {
+    "en": "It split in two and the halves fell to either side. In the middle, where the line had been, a human face could be seen for a moment.",
+    "tr": "İkiye ayrıldı ve iki yarısı ayrı yana düştü. Ortada, çizginin olduğu yerde, bir an bir insan yüzü göründü."
+   },
+   "rage": [
+    {
+     "en": "The line in the middle is widening",
+     "tr": "Ortasındaki çizgi genişliyor"
+    },
+    {
+     "en": "\"Don't let go of either. Look what I became.\"",
+     "tr": "\"İkisini de bırakma. Bak ne oldum.\""
+    }
+   ],
+   "beaten": {
+    "en": "You broke its balance!",
+    "tr": "Dengesini bozdun!"
+   },
+   "arena": {
+    "name": {
+     "en": "Where they used to sign",
+     "tr": "Eski imza yeri"
+    },
+    "tip": {
+     "en": "",
+     "tr": ""
+    },
+    "solids": [],
+    "props": [],
+    "pad": [
+     10,
+     42,
+     10,
+     10
+    ],
+    "path": null,
+    "wet": null,
+    "hot": null,
+    "den": null,
+    "ring": null,
+    "leafColors": [],
+    "leaves": 0
+   }
+  },
+  {
+   "id": "daughter",
+   "name": {
+    "en": "The Ash Girl",
+    "tr": "Kül Kızı"
+   },
+   "tip": {
+    "en": "Lay her bear down. When she calls, get right next to her or get away",
+    "tr": "Ayısını yere ser, seslenince ya dibine gir ya uzaklaş"
+   },
+   "place": {
+    "en": "Burned playground",
+    "tr": "Yanmış oyun bahçesi"
+   },
+   "story": {
+    "en": "A little girl sits on the summit with her bear. She calls you father. You don't know her, but you know who braided her hair: you did.",
+    "tr": "Zirvede bir kız çocuğu ayısıyla oturuyor. Sana baba diyor. Onu tanımıyorsun ama saçını kimin ördüğünü biliyorsun: sen."
+   },
+   "epitaph": {
+    "en": "When the fire went out only the teddy bear was left. You did not remember whose it was. You took it with you anyway.",
+    "tr": "Ateş sönünce geriye yalnız oyuncak ayı kaldı. Kimin olduğunu hatırlamadın. Yine de yanına aldın."
+   },
+   "rage": [
+    {
+     "en": "\"My bear wants to play with you, father\"",
+     "tr": "\"Ayım seninle oynamak istiyor, baba\""
+    },
+    {
+     "en": "The disguise burned. There was never a girl beneath it",
+     "tr": "Kılık yandı. Altında hiç kız yokmuş"
+    }
+   ],
+   "beaten": {
+    "en": "Her bear is down, her disguise is slipping!",
+    "tr": "Ayısı düştü, kılığı kayıyor!"
+   },
+   "arena": {
+    "name": {
+     "en": "Burned playground",
+     "tr": "Yanmış oyun bahçesi"
+    },
+    "tip": {
+     "en": "",
+     "tr": ""
+    },
+    "solids": [],
+    "props": [],
+    "pad": [
+     10,
+     42,
+     10,
+     10
+    ],
+    "path": null,
+    "wet": null,
+    "hot": null,
+    "den": null,
+    "ring": null,
+    "leafColors": [
+     "#8a8284",
+     "#ff7a2e",
+     "#b8b2b0"
+    ],
+    "leaves": 26
+   }
+  },
+  {
+   "id": "jars",
+   "name": {
+    "en": "The Jar Keeper",
+    "tr": "Kavanozcu"
+   },
+   "tip": {
+    "en": "Break the jars, let your memories come back",
+    "tr": "Kavanozları kır, anıların geri gelsin"
+   },
+   "place": {
+    "en": "Shelves in the open air",
+    "tr": "Açık hava rafları"
+   },
+   "story": {
+    "en": "Evenings stand on the shelves: a first snow, a wedding, a lullaby. One of the jars has your name on it.",
+    "tr": "Raflarda akşamlar duruyor: ilk kar, bir düğün, bir ninni. Kavanozlardan birinin üstünde senin adın var."
+   },
+   "epitaph": {
+    "en": "The jars went out one after another. In one of them a door opened, someone came in and said \"I'm home\". The voice was yours.",
+    "tr": "Kavanozlar sırayla söndü. Birinin içinde bir kapı açıldı, biri içeri girdi ve \"geldim\" dedi. Sesin seninkiydi."
+   },
+   "rage": [
+    {
+     "en": "The lids of the jars are trembling",
+     "tr": "Kavanozların kapakları titriyor"
+    },
+    {
+     "en": "He took down the top shelf: your oldest evenings",
+     "tr": "En üst rafı indirdi: en eski akşamların"
+    }
+   ],
+   "beaten": {
+    "en": "His shelves are empty!",
+    "tr": "Rafları boşaldı!"
+   },
+   "arena": {
+    "name": {
+     "en": "Storehouse of memories",
+     "tr": "Anı deposu"
+    },
+    "tip": {
+     "en": "",
+     "tr": ""
+    },
+    "solids": [],
+    "props": [],
+    "pad": [
+     10,
+     42,
+     10,
+     10
+    ],
+    "path": null,
+    "wet": null,
+    "hot": null,
+    "den": null,
+    "ring": null,
+    "leafColors": [],
+    "leaves": 0
+   }
+  },
+  {
+   "id": "unpaid",
+   "name": {
+    "en": "The Unpaid Shade",
+    "tr": "Ödenmemiş Gölge"
+   },
+   "tip": {
+    "en": "It is as big as your debt. Clear your debt and it shrinks",
+    "tr": "Borcun kadar büyük. Borcunu sil, küçülsün"
+   },
+   "place": {
+    "en": "The day it falls due",
+    "tr": "Vade günü"
+   },
+   "story": {
+    "en": "Everything you left for tomorrow has piled up here. It stands up, and it is taller than you.",
+    "tr": "Yarına bıraktığın her şey burada birikmiş. Ayağa kalkıyor ve boyu seninkini geçiyor."
+   },
+   "epitaph": {
+    "en": "The shade lay down at your feet and mingled with your own. For the first time it was the same height as you.",
+    "tr": "Gölge ayaklarının dibine yattı ve seninkine karıştı. İlk kez boyu seninle aynıydı."
+   },
+   "rage": [
+    {
+     "en": "The interest is in",
+     "tr": "Faiz işledi"
+    },
+    {
+     "en": "Final notice",
+     "tr": "Son ihtar"
+    }
+   ],
+   "beaten": {
+    "en": "The account is closed, it shrank!",
+    "tr": "Hesap kapandı, küçüldü!"
+   },
+   "arena": {
+    "name": {
+     "en": "The account that never closes",
+     "tr": "Kapanmayan hesap"
+    },
+    "tip": {
+     "en": "",
+     "tr": ""
+    },
+    "solids": [],
+    "props": [],
+    "pad": [
+     10,
+     42,
+     10,
+     10
+    ],
+    "path": null,
+    "wet": null,
+    "hot": null,
+    "den": null,
+    "ring": null,
+    "leafColors": [],
+    "leaves": 0
+   }
+  },
+  {
+   "id": "tribe",
+   "name": {
+    "en": "The Frozen Tribe",
+    "tr": "Donmuş Kabile"
+   },
+   "tip": {
+    "en": "Warm your frozen kin with your rage, let them join you",
+    "tr": "Donmuş akrabalarını öfkenle ısıt, sana katılsınlar"
+   },
+   "place": {
+    "en": "Frozen village",
+    "tr": "Donmuş köy"
+   },
+   "story": {
+    "en": "The village stands just as it did that night. The chief looks at you. His eyes are open, inside it is still winter.",
+    "tr": "Köyün o gece nasılsa öyle duruyor. Reis sana bakıyor. Gözleri açık, içi hâlâ kış."
+   },
+   "epitaph": {
+    "en": "The ice thawed, and after all those years the village sat down. No one spoke. The chief pointed to the empty place beside him.",
+    "tr": "Buz çözüldü ve köy yıllar sonra oturdu. Kimse konuşmadı. Reis yanındaki boş yeri gösterdi."
+   },
+   "rage": [
+    {
+     "en": "The ice is thickening, your kin are waiting",
+     "tr": "Buz kalınlaşıyor, akrabaların bekliyor"
+    },
+    {
+     "en": "The chief has gathered the cold of the whole village",
+     "tr": "Reis bütün köyün soğuğunu topladı"
+    }
+   ],
+   "beaten": {
+    "en": "The chief knew you!",
+    "tr": "Reis seni tanıdı!"
+   },
+   "arena": {
+    "name": {
+     "en": "Frozen village",
+     "tr": "Donmuş köy"
+    },
+    "tip": {
+     "en": "",
+     "tr": ""
+    },
+    "solids": [],
+    "props": [],
+    "pad": [
+     10,
+     42,
+     10,
+     10
+    ],
+    "path": null,
+    "wet": null,
+    "hot": null,
+    "den": null,
+    "ring": null,
+    "leafColors": [
+     "#ffffff",
+     "#d8ecf8"
+    ],
+    "leaves": 20
+   }
+  },
+  {
+   "id": "winter",
+   "name": {
+    "en": "The Last Winter",
+    "tr": "Son Kış"
+   },
+   "tip": {
+    "en": "Don't stop hitting. If you stop, you freeze",
+    "tr": "Vurmayı bırakma, bırakırsan donarsın"
+   },
+   "place": {
+    "en": "House of the wind",
+    "tr": "Rüzgârın evi"
+   },
+   "story": {
+    "en": "This is what visited your tribe that night. It has forests on its back and villages in its beard. It has not forgotten you.",
+    "tr": "O gece kabilene uğrayan buydu. Sırtında orman, sakalında köyler var. Seni unutmamış."
+   },
+   "epitaph": {
+    "en": "The snow stopped. For the first time there was another sound under the wind, the sound of water.",
+    "tr": "Kar durdu. İlk kez rüzgârın altında başka bir ses vardı, su sesi."
+   },
+   "rage": [
+    {
+     "en": "The wind has turned",
+     "tr": "Rüzgâr döndü"
+    },
+    {
+     "en": "The longest night",
+     "tr": "En uzun gece"
+    }
+   ],
+   "beaten": {
+    "en": "The heart of winter melted!",
+    "tr": "Kışın içi eridi!"
+   },
+   "arena": {
+    "name": {
+     "en": "House of the wind",
+     "tr": "Rüzgârın evi"
+    },
+    "tip": {
+     "en": "",
+     "tr": ""
+    },
+    "solids": [],
+    "props": [],
+    "pad": [
+     10,
+     42,
+     10,
+     10
+    ],
+    "path": null,
+    "wet": null,
+    "hot": null,
+    "den": null,
+    "ring": null,
+    "leafColors": [
+     "#ffffff",
+     "#e0f0fa",
+     "#c0dcf0"
+    ],
+    "leaves": 60
+   }
+  },
+  {
+   "id": "redself",
+   "name": {
+    "en": "Your Red Self",
+    "tr": "Kızıl Hâlin"
+   },
+   "tip": {
+    "en": "Hold out while it rages, strike when it tires",
+    "tr": "O kudurunca dayan, yorulunca vur"
+   },
+   "place": {
+    "en": "The bottom of rage",
+    "tr": "Öfkenin dibi"
+   },
+   "story": {
+    "en": "After every frenzy something was missing inside you. What was missing has gathered here.",
+    "tr": "Her çılgınlıktan sonra içinden bir şey eksiliyordu. Eksilenler burada toplanmış."
+   },
+   "epitaph": {
+    "en": "It fell to its knees and shrank. In the end it was as small as a child, and it was cold.",
+    "tr": "Dizlerinin üstüne çöktü ve küçüldü. Sonunda bir çocuk kadar kaldı, üşüyordu."
+   },
+   "rage": [
+    {
+     "en": "\"It was you who called me\"",
+     "tr": "\"Beni sen çağırdın\""
+    },
+    {
+     "en": "No one is left to stop it",
+     "tr": "Artık durduracak kimse yok"
+    }
+   ],
+   "beaten": {
+    "en": "Its rage is spent, it is out of breath!",
+    "tr": "Öfkesi bitti, nefes nefese!"
+   },
+   "arena": {
+    "name": {
+     "en": "The bottom of rage",
+     "tr": "Öfkenin dibi"
+    },
+    "tip": {
+     "en": "",
+     "tr": ""
+    },
+    "solids": [],
+    "props": [],
+    "pad": [
+     10,
+     42,
+     10,
+     10
+    ],
+    "path": null,
+    "wet": null,
+    "hot": null,
+    "den": null,
+    "ring": null,
+    "leafColors": [
+     "#c84a3a",
+     "#7a2a26"
+    ],
+    "leaves": 16
+   }
+  },
+  {
+   "id": "hangman",
+   "name": {
+    "en": "The Hangman",
+    "tr": "Cellat"
+   },
+   "tip": {
+    "en": "Kill the one you marked before he executes it",
+    "tr": "Damgaladığını o infaz etmeden sen öldür"
+   },
+   "place": {
+    "en": "The execution stone",
+    "tr": "İdam taşı"
+   },
+   "story": {
+    "en": "The temple judged, he brought it down. He never asked who was guilty. The line is long.",
+    "tr": "Tapınak yargıladı, o indirdi. Kimin suçlu olduğunu hiç sormadı. Sıra uzun."
+   },
+   "epitaph": {
+    "en": "He took off his hood. Beneath it was a face so ordinary that no one could have blamed it.",
+    "tr": "Başlığını çıkardı. Altında kimsenin suçlayamayacağı kadar sıradan bir yüz vardı."
+   },
+   "rage": [
+    {
+     "en": "He sped up the line",
+     "tr": "Sırayı hızlandırdı"
+    },
+    {
+     "en": "You are next",
+     "tr": "Sıra sende"
+    }
+   ],
+   "beaten": {
+    "en": "His axe is stuck in the stone!",
+    "tr": "Baltası taşa saplandı!"
+   },
+   "arena": {
+    "name": {
+     "en": "Execution square",
+     "tr": "İdam meydanı"
+    },
+    "tip": {
+     "en": "",
+     "tr": ""
+    },
+    "solids": [],
+    "props": [],
+    "pad": [
+     10,
+     42,
+     10,
+     10
+    ],
+    "path": null,
+    "wet": null,
+    "hot": null,
+    "den": null,
+    "ring": null,
+    "leafColors": [],
+    "leaves": 0
+   }
+  },
+  {
+   "id": "oathless",
+   "name": {
+    "en": "Broken Oath",
+    "tr": "Bozuk Yemin"
+   },
+   "tip": {
+    "en": "Break the seals of the black grounds",
+    "tr": "Kara zeminlerin mührünü kır"
+   },
+   "place": {
+    "en": "Ruined temple",
+    "tr": "Yıkık tapınak"
+   },
+   "story": {
+    "en": "His oath was the same as yours, down to the last word. He changed that last word, and the light listened to him.",
+    "tr": "Yemini seninkiyle aynıydı, son kelimesine kadar. O son kelimeyi değiştirdi ve ışık onu dinledi."
+   },
+   "epitaph": {
+    "en": "He read the oath one last time, this time correctly. The light hesitated for a moment, then took him.",
+    "tr": "Yemini son bir kez, bu kez doğru okudu. Işık bir an tereddüt etti, sonra onu aldı."
+   },
+   "rage": [
+    {
+     "en": "The light still listens to him",
+     "tr": "Işık onu hâlâ dinliyor"
+    },
+    {
+     "en": "The last word of the oath: mine",
+     "tr": "Yeminin son kelimesi: benim"
+    }
+   ],
+   "beaten": {
+    "en": "All the black grounds are broken!",
+    "tr": "Bütün kara zeminler kırıldı!"
+   },
+   "arena": {
+    "name": {
+     "en": "Ruined chapel",
+     "tr": "Yıkık şapel"
+    },
+    "tip": {
+     "en": "",
+     "tr": ""
+    },
+    "solids": [],
+    "props": [],
+    "pad": [
+     10,
+     42,
+     10,
+     10
+    ],
+    "path": null,
+    "wet": null,
+    "hot": null,
+    "den": null,
+    "ring": null,
+    "leafColors": [],
+    "leaves": 0
+   }
+  },
+  {
+   "id": "blind",
+   "name": {
+    "en": "Blind Justice",
+    "tr": "Kör Adalet"
+   },
+   "tip": {
+    "en": "If you walk it hears you, if you stand still it weighs you. Balance the two",
+    "tr": "Yürürsen duyar, durursan tartar. İkisini dengele"
+   },
+   "place": {
+    "en": "The last hearing",
+    "tr": "Son duruşma"
+   },
+   "story": {
+    "en": "Its eyes are covered, because one day it knew the guilty one. Since then it only listens.",
+    "tr": "Gözleri bağlı, çünkü bir gün suçluyu tanımış. O günden beri yalnız dinliyor."
+   },
+   "epitaph": {
+    "en": "The blindfold fell. Its eyes were open, they had always been open. It held out its sword to you by the hilt.",
+    "tr": "Göz bağı düştü. Gözleri açıktı, hep açıkmış. Kılıcını kabzasından sana uzattı."
+   },
+   "rage": [
+    {
+     "en": "It turned its ear to you",
+     "tr": "Kulağını sana çevirdi"
+    },
+    {
+     "en": "The blindfold slipped, but it did not look",
+     "tr": "Göz bağı kaydı, ama bakmadı"
+    }
+   ],
+   "beaten": {
+    "en": "Its sword came down on nothing!",
+    "tr": "Kılıcı boşa indi!"
+   },
+   "arena": {
+    "name": {
+     "en": "The last hearing",
+     "tr": "Son duruşma"
+    },
+    "tip": {
+     "en": "",
+     "tr": ""
+    },
+    "solids": [],
+    "props": [],
+    "pad": [
+     10,
+     42,
+     10,
+     10
+    ],
+    "path": null,
+    "wet": null,
+    "hot": null,
+    "den": null,
+    "ring": null,
+    "leafColors": [],
+    "leaves": 0
+   }
+  },
+  {
+   "id": "waiter",
+   "name": {
+    "en": "The Waiter",
+    "tr": "Bekleyen"
+   },
+   "tip": {
+    "en": "Get under the light from the sky before he does",
+    "tr": "Gökten inen ışığın altına ondan önce geç"
+   },
+   "place": {
+    "en": "The summit seat",
+    "tr": "Oturulan zirve"
+   },
+   "story": {
+    "en": "Someone sits at the top of the mountain. He looks as if he never climbed, as if he was born here. \"He brought me here,\" he says.",
+    "tr": "Dağın tepesinde biri oturuyor. Tırmanmamış, burada doğmuş gibi. \"Beni buraya O getirdi,\" diyor."
+   },
+   "epitaph": {
+    "en": "The light did not come down again. He stood up for the first time, his knees shaking. \"So I could walk after all,\" he said.",
+    "tr": "Işık bir daha inmedi. İlk kez ayağa kalktı, dizleri titriyordu. \"Demek yürüyebiliyormuşum,\" dedi."
+   },
+   "rage": [
+    {
+     "en": "The light has quickened for him",
+     "tr": "Işık onun için hızlandı"
+    },
+    {
+     "en": "\"But I am not doing anything\"",
+     "tr": "\"Ben bir şey yapmıyorum ki\""
+    }
+   ],
+   "beaten": {
+    "en": "The light has turned away from him!",
+    "tr": "Işık ondan yüz çevirdi!"
+   },
+   "arena": {
+    "name": {
+     "en": "The summit seat",
+     "tr": "Oturulan zirve"
+    },
+    "tip": {
+     "en": "",
+     "tr": ""
+    },
+    "solids": [],
+    "props": [],
+    "pad": [
+     10,
+     42,
+     10,
+     10
+    ],
+    "path": null,
+    "wet": null,
+    "hot": null,
+    "den": null,
+    "ring": null,
+    "leafColors": [],
+    "leaves": 0
+   }
+  },
+  {
+   "id": "flood",
+   "name": {
+    "en": "Keeper of the Flood",
+    "tr": "Sel Bekçisi"
+   },
+   "tip": {
+    "en": "Get the souls to the boat yourself",
+    "tr": "Ruhları kayığa sen yetiştir"
+   },
+   "place": {
+    "en": "The last roof",
+    "tr": "Son çatı"
+   },
+   "story": {
+    "en": "The water has reached the roof. The third boat passes too. \"I won't get on,\" says the man, \"I will be saved.\"",
+    "tr": "Su çatıya kadar çıkmış. Üçüncü kayık da geçiyor. \"Binmem,\" diyor adam, \"kurtarılacağım.\""
+   },
+   "epitaph": {
+    "en": "The water fell back. He came down from the roof and began to knock on the doors one by one in the mud.",
+    "tr": "Su çekildi. Çatıdan indi ve çamurun içinde kapıları tek tek çalmaya başladı."
+   },
+   "rage": [
+    {
+     "en": "The water rose another floor",
+     "tr": "Su bir kat daha yükseldi"
+    },
+    {
+     "en": "The last boat is passing too",
+     "tr": "Son kayık da geçiyor"
+    }
+   ],
+   "beaten": {
+    "en": "You saved three, the waters fell back!",
+    "tr": "Üçünü kurtardın, sular çekildi!"
+   },
+   "arena": {
+    "name": {
+     "en": "The last roof",
+     "tr": "Son çatı"
+    },
+    "tip": {
+     "en": "",
+     "tr": ""
+    },
+    "solids": [],
+    "props": [],
+    "pad": [
+     10,
+     42,
+     10,
+     10
+    ],
+    "path": null,
+    "wet": null,
+    "hot": null,
+    "den": null,
+    "ring": null,
+    "leafColors": [
+     "#a8d0e0",
+     "#7fb0c8"
+    ],
+    "leaves": 40
+   }
+  },
+  {
+   "id": "lampless",
+   "name": {
+    "en": "The Dead Lamp",
+    "tr": "Sönmüş Kandil"
+   },
+   "tip": {
+    "en": "Light the lamps yourself, one by one",
+    "tr": "Kandilleri tek tek sen yak"
+   },
+   "place": {
+    "en": "Dark temple",
+    "tr": "Karanlık tapınak"
+   },
+   "story": {
+    "en": "There are four lamps, all four without oil. Someone waits over them: \"If it is meant to burn, it will burn.\"",
+    "tr": "Dört kandil var, dördü de yağsız. Biri başlarında bekliyor: \"Yanması gerekiyorsa yanar.\""
+   },
+   "epitaph": {
+    "en": "The lamp fell over and a drop of oil came out. It had been there from the start.",
+    "tr": "Kandil devrildi, içinden bir damla yağ çıktı. Başından beri oradaymış."
+   },
+   "rage": [
+    {
+     "en": "The lamp sighed",
+     "tr": "Kandil içini çekti"
+    },
+    {
+     "en": "\"So it was not meant to burn\"",
+     "tr": "\"Demek yanmayacakmış\""
+    }
+   ],
+   "beaten": {
+    "en": "All the lamps are lit!",
+    "tr": "Bütün kandiller yandı!"
+   },
+   "arena": {
+    "name": {
+     "en": "Extinguished temple",
+     "tr": "Sönmüş tapınak"
+    },
+    "tip": {
+     "en": "",
+     "tr": ""
+    },
+    "solids": [],
+    "props": [],
+    "pad": [
+     10,
+     42,
+     10,
+     10
+    ],
+    "path": null,
+    "wet": null,
+    "hot": null,
+    "den": null,
+    "ring": null,
+    "leafColors": [],
+    "leaves": 0
+   }
+  },
+  {
+   "id": "sewn",
+   "name": {
+    "en": "The Sewn Forest",
+    "tr": "Dikiş Ormanı"
+   },
+   "tip": {
+    "en": "Unpick whichever part is striking at that moment",
+    "tr": "Hangi parçasıyla vuruyorsa o an onu sök"
+   },
+   "place": {
+    "en": "End of the fold",
+    "tr": "Ağılın sonu"
+   },
+   "story": {
+    "en": "Nothing that died in this forest went back to the earth. Someone gathered it all, found thread, and took great care.",
+    "tr": "Ormanda ölen hiçbir şey toprağa karışmamış. Biri onları toplamış, iplik bulmuş ve özenmiş."
+   },
+   "epitaph": {
+    "en": "The stitches came undone. The wolf, the bear and the owl lay down side by side, then the earth took them back one by one.",
+    "tr": "Dikişler çözüldü. Kurt, ayı ve baykuş yan yana yattı, sonra toprak onları tek tek geri aldı."
+   },
+   "rage": [
+    {
+     "en": "Its stitches are stretched",
+     "tr": "Dikişleri gerildi"
+    },
+    {
+     "en": "Three animals are screaming apart",
+     "tr": "Üç hayvan ayrı ayrı bağırıyor"
+    }
+   ],
+   "beaten": {
+    "en": "All its parts came apart!",
+    "tr": "Bütün parçaları söküldü!"
+   },
+   "arena": {
+    "name": {
+     "en": "End of the fold",
+     "tr": "Ağılın sonu"
+    },
+    "tip": {
+     "en": "",
+     "tr": ""
+    },
+    "solids": [],
+    "props": [],
+    "pad": [
+     10,
+     42,
+     10,
+     10
+    ],
+    "path": null,
+    "wet": null,
+    "hot": null,
+    "den": null,
+    "ring": null,
+    "leafColors": [
+     "#726f42",
+     "#8a6a3a"
+    ],
+    "leaves": 10
+   }
+  },
+  {
+   "id": "cleaner",
+   "name": {
+    "en": "The Enemy of Rot",
+    "tr": "Çürümenin Düşmanı"
+   },
+   "tip": {
+    "en": "Throw the rotten bud at it",
+    "tr": "Çürüyen filizi ona fırlat"
+   },
+   "place": {
+    "en": "Flawless garden",
+    "tr": "Kusursuz bahçe"
+   },
+   "story": {
+    "en": "Not one dry leaf. The air smells of soap. The gardener looks at you, then at the mud on your feet.",
+    "tr": "Tek bir kuru yaprak yok. Hava sabun kokuyor. Bahçıvan sana bakıyor, sonra ayağındaki çamura."
+   },
+   "epitaph": {
+    "en": "A small mushroom had grown on his collar. At first he meant to pluck it, then he looked at it for a long time.",
+    "tr": "Yakasına küçük bir mantar çıkmıştı. Önce koparacak oldu, sonra ona uzun uzun baktı."
+   },
+   "rage": [
+    {
+     "en": "It sharpened its shears",
+     "tr": "Makasını biledi"
+    },
+    {
+     "en": "Now it wants to clean you as well",
+     "tr": "Artık seni de temizlemek istiyor"
+    }
+   ],
+   "beaten": {
+    "en": "Rot got on it!",
+    "tr": "Üstüne çürük bulaştı!"
+   },
+   "arena": {
+    "name": {
+     "en": "Flawless garden",
+     "tr": "Kusursuz bahçe"
+    },
+    "tip": {
+     "en": "",
+     "tr": ""
+    },
+    "solids": [],
+    "props": [],
+    "pad": [
+     10,
+     42,
+     10,
+     10
+    ],
+    "path": null,
+    "wet": null,
+    "hot": null,
+    "den": null,
+    "ring": null,
+    "leafColors": [],
+    "leaves": 0
+   }
+  },
+  {
+   "id": "evergreen",
+   "name": {
+    "en": "Chained Autumn",
+    "tr": "Zincirli Sonbahar"
+   },
+   "tip": {
+    "en": "Break the stakes, set autumn free",
+    "tr": "Kazıkları kır, sonbahar serbest kalsın"
+   },
+   "place": {
+    "en": "Endless spring",
+    "tr": "Bitmeyen bahar"
+   },
+   "story": {
+    "en": "It has been spring for a hundred years. Something red is thrashing in the cage on its back. The trees are tired, but they are not allowed to drop their leaves.",
+    "tr": "Yüz yıldır bahar. Sırtındaki kafeste kızıl bir şey çırpınıyor. Ağaçlar yorgun, ama yaprak dökmelerine izin yok."
+   },
+   "epitaph": {
+    "en": "The first leaf fell. The whole forest took a deep breath and slept at last.",
+    "tr": "İlk yaprak düştü. Bütün orman derin bir nefes aldı ve sonunda uyudu."
+   },
+   "rage": [
+    {
+     "en": "It squeezed the spring a little tighter",
+     "tr": "Baharı biraz daha sıktı"
+    },
+    {
+     "en": "The trees are begging to sleep",
+     "tr": "Ağaçlar uyumak için yalvarıyor"
+    }
+   ],
+   "beaten": {
+    "en": "Autumn is free! The leaves are falling",
+    "tr": "Sonbahar serbest! Yapraklar düşüyor"
+   },
+   "arena": {
+    "name": {
+     "en": "Chained spring",
+     "tr": "Zincirli bahar"
+    },
+    "tip": {
+     "en": "",
+     "tr": ""
+    },
+    "solids": [],
+    "props": [],
+    "pad": [
+     10,
+     42,
+     10,
+     10
+    ],
+    "path": null,
+    "wet": null,
+    "hot": null,
+    "den": null,
+    "ring": null,
+    "leafColors": [
+     "#a0dc84",
+     "#ffd0e4"
+    ],
+    "leaves": 12
    }
   }
  ],

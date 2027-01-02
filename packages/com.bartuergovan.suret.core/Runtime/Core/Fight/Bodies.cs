@@ -116,6 +116,22 @@ namespace Suret.Core
         public bool? Close;
         internal double ActAngle;
         internal double Brewed;
+        /// <summary>When the last held spell was let go, and how full it was.</summary>
+        internal double BigSpellAt = -9, BigSpell;
+        /// <summary>0 to 1: dust of false gold. It makes his feet heavy.</summary>
+        public double Gilded;
+        /// <summary>0 to 1: how deep he stands in the water of the Flood.</summary>
+        public double Wading;
+        /// <summary>0 to 1: the Last Winter freezes him when it is full.</summary>
+        public double Chill;
+        internal double RubsAgainAt;
+        /// <summary>He cannot move, and for a while after it he hears no second call.</summary>
+        public double AwedFor;
+        internal double DeafFor;
+        /// <summary>Somebody took his weapon away.</summary>
+        public double DisarmedFor;
+        /// <summary>When the samurai last drew, and how full the sheath was.</summary>
+        internal double DrawnAt = -9, Drawn;
         internal double BeatsLeft = 4.5, BeatAt;
         internal double SkillSaved;
         internal double DripIn, PulseIn;
@@ -191,7 +207,7 @@ namespace Suret.Core
         }
     }
 
-    public sealed class FoeBody
+    public sealed partial class FoeBody
     {
         internal FoeBody(string kind, FoeDef def)
         {
@@ -286,7 +302,8 @@ namespace Suret.Core
         public double OpenFor;
         internal BossMove? Move;
         internal double NextMoveIn = 1.6;
-        internal int Turn;
+        /// <summary>How many moves it has made.</summary>
+        public int Turn;
         internal double ClubIn;
         internal bool Flies;
         /// <summary>The Black Sentry swears to a spot, as the knight does. Pushed out of it, he has nothing left to hold.</summary>
@@ -340,6 +357,10 @@ namespace Suret.Core
     {
         public double X, Y;
         public int Value;
+        /// <summary>Thrown down by a keeper: it weighs, and it buys nothing.</summary>
+        public bool IsFalse;
+        /// <summary>Nobody can take it yet.</summary>
+        public double HeldFor;
         internal bool InsideArena;
         internal bool Taken;
     }
@@ -372,6 +393,9 @@ namespace Suret.Core
     }
 
     /// <summary>Something thrown. By the hero: goes through foes. By a foe: stops at the hero.</summary>
+    /// <summary>What a shot of a boss is made of.</summary>
+    public enum ShotLook { Plain, Sound, Quill, Cold, Grit, Violet, Pin, Coin, Sword, Scrap, Knife, Ember, Cotton, Night, Petal, Hatchet }
+
     public sealed class Shot
     {
         public double X, Y;
@@ -379,7 +403,10 @@ namespace Suret.Core
         public double TimeLeft;
         public double Damage;
         /// <summary>A piece of a ring of sound, from the Bell.</summary>
-        public bool IsSound;
+        public bool IsSound => Look == ShotLook.Sound;
+        public ShotLook Look;
+        /// <summary>How fast it curves, in radians a second.</summary>
+        internal double Curve;
         public ShotKind Kind;
         /// <summary>The way of its blow. Null: the way of the weapon.</summary>
         public string? Blow;
@@ -416,7 +443,9 @@ namespace Suret.Core
     /// <summary>What a boss is in the middle of.</summary>
     internal sealed class BossMove
     {
-        public string Name = "";
+        internal BossMove(Fight.BossAct act) => Do = act;
+
+        internal readonly Fight.BossAct Do;
         public double Time;
         public bool Begun, Repeated;
         public double X, Y, Angle, Length, DropIn;
@@ -425,6 +454,20 @@ namespace Suret.Core
         public double NextIn, LastAt = -1;
         public int Side;
         public bool Heavy;
+        /// <summary>It came because the hero lured it.</summary>
+        public bool Lured;
+        /// <summary>Did it touch the hero?</summary>
+        public bool Hit;
+        /// <summary>When the second half began. Below zero: not yet.</summary>
+        public double HalfAt = -1;
+        /// <summary>A lesson that is over waits for the other master.</summary>
+        internal bool IsOver;
+        internal BossMove? Beside;
+        internal Hole? Hole;
+        internal FoeBody? Foe;
+        internal Rot? Rot;
+        internal List<WickLamp>? Lamps;
+        internal readonly List<(double X, double Y, double At)> Marks = new List<(double X, double Y, double At)>();
     }
 
     public enum PatchKind { Web, Fire, Spores }
@@ -434,6 +477,8 @@ namespace Suret.Core
     {
         public PatchKind Kind;
         public double X, Y, Radius, TimeLeft;
+        /// <summary>A fire that is molten gold.</summary>
+        public bool IsGold;
     }
 
     public enum ZoneKind
@@ -460,7 +505,13 @@ namespace Suret.Core
         public double X, Y, Radius;
     }
 
-    public enum FallKind { Rock, Club, Web, Leap, Ember, Dig, Pikes, Bell, Verdict }
+    public enum FallKind
+    {
+        Rock, Club, Web, Leap, Ember, Dig, Pikes, Bell, Verdict,
+        // what the keepers of the other heroes throw
+        Quill, Icicle, Maw, Rubble, Mirror, Glass, GlassFoot, Stamp, Gold, GoldFist, Burst,
+        Foot, FootOfFire, FootOfIce, FootOfNight, Palm, Smoke, IceShard, Chalk, Call, RuneOfFire, RuneOfIce, Union, Shears, Root, Sky, Swirl, Sentence,
+    }
 
     /// <summary>A circle on the ground where something will fall.</summary>
     public sealed class FallingRock
@@ -470,6 +521,10 @@ namespace Suret.Core
         public double Lasts = Falls;
         public FallKind Kind;
         internal bool HitsFoes, BreaksStone, LeavesWeb, Burns;
+        /// <summary>Whoever stands this close to the middle is not touched.</summary>
+        public double Hollow;
+        /// <summary>It does not hurt much, but nobody moves for a moment after it.</summary>
+        internal bool Awes;
         /// <summary>The boss whose weapon gets stuck here.</summary>
         internal FoeBody? By;
     }
@@ -490,6 +545,8 @@ namespace Suret.Core
         Blast, Bolt, LineFired, RockLanded, Healed, Fed, Enraged, StoneLit, GoalDone, FireWentOut,
         SecondUsed, LineThrown, CameBack,
         SkillUsed, Dodged, SinFull, SinLost, SinSpent, Joined, PreyChosen, Judged, Verdict, PleaHeard, PleaLost, PleaCame, Bloomed, Cut, Vanished, Howl, LandsHere,
+        KeeperBeaten, MirrorHeld, HoleShut, Hushed, Vanishes, PartLost, Disarmed, KinThawed, Frozen, Executed, SealBroken, ScalesTipped,
+        LightTaken, Flooded, SoulSaved, LampLit, LampOut, Awed, Tossed,
         BossCalled, BossEnraged, WeakSpotOpen, WallHit, BellRang, OathBroken, CircleCloses, HealedFoes,
     }
 
@@ -506,6 +563,8 @@ namespace Suret.Core
         public double Angle;
         /// <summary>Damage for a hit, reach for a swing, radius for a blast.</summary>
         public double Value;
+        /// <summary>How wide a line is.</summary>
+        public double Width;
         /// <summary>Half the width of a swing, in radians.</summary>
         public double HalfArc;
         public bool Critical;

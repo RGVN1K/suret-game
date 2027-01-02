@@ -236,12 +236,18 @@ namespace Suret.Core
         private void HitFoe(FoeBody foe, double damage, double push = 0, double angle = 0, string? blow = null)
         {
             if (!foe.Alive || foe.IsUnder) return;   // nobody reaches a digger under the ground
+            if (foe.Kind == "elder")
+            {
+                StrikeElder(foe, damage, push, angle, blow);
+                return;
+            }
             var mods = _loadout.Mods;
             blow ??= _loadout.Blow;
             var stopped = Armor.Stops(foe, blow, mods);
             damage *= 1 - stopped;
             var struck = push != 0;
             if (blow == "crush" && struck) foe.Dent = Math.Min(30, foe.Dent + 6);
+            if (struck && foe.Kind == "winter") RubTheColdOff();
             if (struck && mods.Has("shred")) foe.Dent = Math.Min(40, foe.Dent + 4);
             if (foe.Kind == "shield" && struck && foe.StunFor <= 0 && Math.Cos(angle - foe.LooksAt) < -.35)
             {
@@ -253,6 +259,8 @@ namespace Suret.Core
                 damage *= .4;
                 push *= .01;
             }
+            var held = false;
+            if (foe.IsBoss && foe.OpenFor <= 0) damage = MeetTheKeeper(foe, damage, struck, angle, ref held);
             if (foe.MarkFor > 0) damage *= 1.2;
             if (foe.OpenFor > 0) damage *= OpenBonus;
             else damage *= 1 - .35 * foe.Oath;
@@ -287,13 +295,15 @@ namespace Suret.Core
                 }
                 if (mods.Has("hitSlow") && _rng.Next() < mods["hitSlow"]) foe.SlowFor = 1.5;
             }
+            if (struck && foe.Kind == "tax") ShakeTheBag(foe);
             if (struck && foe.HasPost) ShoveFromPost(foe, push, angle);
+            if (struck && foe.Kind == "quiver" && foe.OpenFor <= 0) foe.Stuck = Math.Min(MostStuck, foe.Stuck + 1);
             if (struck && !foe.IsTotem && !foe.IsBoss)
             {
                 foe.PushX += Math.Cos(angle) * push / (foe.Radius / 6);
                 foe.PushY += Math.Sin(angle) * push / (foe.Radius / 6);
             }
-            _happenings.Add(new Happening { Kind = HappeningKind.FoeHit, X = foe.X, Y = foe.Y, Value = damage, Angle = angle, Critical = critical, Held = stopped > .3, Foe = foe, Blow = blow });
+            _happenings.Add(new Happening { Kind = HappeningKind.FoeHit, X = foe.X, Y = foe.Y, Value = damage, Angle = angle, Critical = critical, Held = held || stopped > .3, Foe = foe, Blow = blow });
             if (!foe.Alive) Bury(foe);
         }
 
@@ -302,6 +312,7 @@ namespace Suret.Core
             var mods = _loadout.Mods;
             if (!foe.IsTotem && !foe.IsBoss) TellTheGhouls(foe);
             _climb.Kills++;
+            MissTheHelper(foe);
             if (foe.IsBoss) _climb.Fell(foe.Kind);
             _happenings.Add(new Happening { Kind = HappeningKind.FoeDied, X = foe.X, Y = foe.Y, Foe = foe });
             if (foe.Splits)

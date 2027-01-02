@@ -30,7 +30,7 @@ namespace Suret.Core
                     continue;
                 }
                 if ((line.TimeLeft -= dt) > 0 || line.Damage == 0) continue;
-                _happenings.Add(new Happening { Kind = HappeningKind.LineFired, X = line.X, Y = line.Y, Angle = line.Angle, Value = line.Length, Blow = line.What });
+                _happenings.Add(new Happening { Kind = HappeningKind.LineFired, X = line.X, Y = line.Y, Angle = line.Angle, Value = line.Length, Width = line.Width, Blow = line.What });
                 var cos = Math.Cos(line.Angle);
                 var sin = Math.Sin(line.Angle);
                 var ahead = (Hero.X - line.X) * cos + (Hero.Y - line.Y) * sin;
@@ -53,7 +53,15 @@ namespace Suret.Core
                 foreach (var foe in _foes)   // a rock from the roof does not take sides
                     if (rock.HitsFoes && !foe.IsBoss && !foe.IsUnder && Geometry.Distance(foe.X, foe.Y, rock.X, rock.Y) < rock.Radius + foe.Radius)
                         HitFoe(foe, 12 + 8 * Round, 60, Geometry.Angle(rock.X, rock.Y, foe.X, foe.Y));
-                if (AwayFromHero(rock.X, rock.Y) < rock.Radius + 4) HurtHero(rock.Damage, null);
+                var away = AwayFromHero(rock.X, rock.Y);
+                if (away >= rock.Radius + 4 || rock.Hollow > 0 && away < rock.Hollow) continue;
+                if (rock.Awes && Hero.SafeFor <= 0 && Hero.Dash == null && Hero.DeafFor <= 0)
+                {
+                    Hero.AwedFor = 1;
+                    Hero.DeafFor = 4;
+                    Say(HappeningKind.Awed, Hero.X, Hero.Y);
+                }
+                HurtHero(rock.Damage, null);
             }
             _rocks.RemoveAll(rock => rock.TimeLeft <= 0);
         }
@@ -83,6 +91,7 @@ namespace Suret.Core
 
             foreach (var shot in _foeShots)
             {
+                if (shot.Curve != 0) Bend(shot, dt);
                 Fly(shot, dt);
                 if (shot.TimeLeft <= 0 || AwayFromHero(shot.X, shot.Y) >= 8 || Hero.Dash != null) continue;
                 HurtHero(shot.Damage, null);
@@ -142,6 +151,13 @@ namespace Suret.Core
             var turn = Math.Min(1, dt * 9);
             shot.SpeedX += (Math.Cos(angle) * 210 - shot.SpeedX) * turn;
             shot.SpeedY += (Math.Sin(angle) * 210 - shot.SpeedY) * turn;
+        }
+
+        private static void Bend(Shot shot, double dt)
+        {
+            var cos = Math.Cos(shot.Curve * dt);
+            var sin = Math.Sin(shot.Curve * dt);
+            (shot.SpeedX, shot.SpeedY) = (shot.SpeedX * cos - shot.SpeedY * sin, shot.SpeedX * sin + shot.SpeedY * cos);
         }
 
         private static void Fly(Shot shot, double dt)

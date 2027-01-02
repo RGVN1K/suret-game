@@ -8,6 +8,7 @@ namespace Suret.Game
     {
         private readonly Sprite[,] _frames;
         private readonly Sprite[,] _white;
+        private System.Action _drawRings;
         private readonly Dictionary<Sprite, (Sprite Thin, Sprite Thick)> _rings = new Dictionary<Sprite, (Sprite, Sprite)>();
 
         /// <param name="feetX">Feet inside a frame, in pixels from the left.</param>
@@ -19,14 +20,22 @@ namespace Suret.Game
             var columns = picture.width / frameWidth;
             _frames = Cut(picture, frameWidth, frameHeight, feetX, feetY, rows, columns);
             _white = Cut(Whiten(picture), frameWidth, frameHeight, feetX, feetY, rows, columns);
-            var thin = Cut(Ring(picture, 1), frameWidth, frameHeight, feetX, feetY, rows, columns);
-            var thick = Cut(Ring(picture, 2), frameWidth, frameHeight, feetX, feetY, rows, columns);
-            for (var row = 0; row < rows; row++)
-                for (var column = 0; column < columns; column++) _rings[_frames[row, column]] = _rings[_white[row, column]] = (thin[row, column], thick[row, column]);
+            _drawRings = () =>
+            {
+                var thin = Cut(Ring(picture, 1), frameWidth, frameHeight, feetX, feetY, rows, columns);
+                var thick = Cut(Ring(picture, 2), frameWidth, frameHeight, feetX, feetY, rows, columns);
+                for (var row = 0; row < rows; row++)
+                    for (var column = 0; column < columns; column++) _rings[_frames[row, column]] = _rings[_white[row, column]] = (thin[row, column], thick[row, column]);
+            };
         }
 
         /// <summary>A white line around the body of a frame, to be tinted. Null: this frame is not from here.</summary>
-        public Sprite RingOf(Sprite frame, bool thick) => _rings.TryGetValue(frame, out var ring) ? thick ? ring.Thick : ring.Thin : null;
+        public Sprite RingOf(Sprite frame, bool thick)
+        {
+            _drawRings?.Invoke();   // only when somebody asks: a boss never does, and its sheets are big
+            _drawRings = null;
+            return _rings.TryGetValue(frame, out var ring) ? thick ? ring.Thick : ring.Thin : null;
+        }
 
         public Sprite Frame(int row, int column, bool white = false) => (white ? _white : _frames)[row, column];
 

@@ -170,6 +170,8 @@ namespace Suret.Core
             {
                 hero.Brewed = Math.Min(1, hero.Brew);
                 hero.Brew = 0;
+                hero.BigSpellAt = Time;
+                hero.BigSpell = hero.Brewed;
                 UseSkill(stats);
                 hero.Brewed = 0;
                 return;
@@ -259,6 +261,7 @@ namespace Suret.Core
             hero.FlowFor = 4;
             var whole = Stats.MaxHpOf(_loadout);
             hero.Shell = Math.Min(whole * .3, hero.Shell + whole * .12);
+            BreakHisBalance();
             Say(HappeningKind.Joined, hero.X, hero.Y);
             var now = CurrentStats();
             Blast(hero.X, hero.Y, 112 * now.Area, Math.Max((34 + 13 * Round) * (1 + _loadout.Mods["dmg"]), now.Damage * 2.6) * SkillScale, InnateBlow, 150);
@@ -413,6 +416,11 @@ namespace Suret.Core
                 if (bud.Age > Bud.Turns) Rotting = true;
                 if (bud.Age <= Bud.Rots) continue;
                 bud.Gone = true;
+                if (Boss?.Kind == "cleaner" && Boss.Alive)   // here rot is of use
+                {
+                    Soil(Boss, bud.X, bud.Y, .34);
+                    continue;
+                }
                 hero.Hp = Math.Max(1, hero.Hp - stats.MaxHp * .04);
                 hero.HurtFor = .2;
                 _patches.Add(new Patch { Kind = PatchKind.Spores, X = bud.X, Y = bud.Y, Radius = 24, TimeLeft = 3 });

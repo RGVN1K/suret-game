@@ -67,6 +67,27 @@ namespace Suret.Tests
         }
 
         [Test]
+        public void Every_hero_meets_his_own_keepers_as_in_the_web_game()
+        {
+            var wrong = new System.Collections.Generic.List<string>();
+            foreach (var expected in Golden.Read<KeeperCase>("keepers.json"))
+            {
+                var saves = new Saves();
+                saves.Of(expected.Hero).Ranks = expected.Tree;
+                var loadout = saves.Equip(_rules, expected.Hero);
+                loadout.WeaponId = expected.Weapon;
+                loadout.Blessings.Add("hp", expected.Health);
+                loadout.Blessings.Add("dmg", expected.Damage);
+                loadout.Rebuild();
+                var climb = new Climb(_rules, loadout, expected.Seed, Array.Empty<int>(), "troll", expected.Boss);
+                climb.Climbs(new RoadChoice { Place = "summit", Variant = 0 }, Climb.LastStop);
+                try { Fight(climb, expected.Round, expected.Boss + " " + expected.Seed + ": ", HeroTolerance); }
+                catch (AssertionException first) { wrong.Add(first.Message.Trim()); }
+            }
+            Assert.That(wrong, Is.Empty, wrong.Count + " fights went another way");
+        }
+
+        [Test]
         public void Every_boss_at_the_gate_fights_as_in_the_web_game()
         {
             foreach (var expected in Golden.Read<GateCase>("gates.json"))
