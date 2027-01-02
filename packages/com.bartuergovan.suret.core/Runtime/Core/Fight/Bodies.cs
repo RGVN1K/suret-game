@@ -391,7 +391,9 @@ namespace Suret.Core
         public bool IsSkull;
         internal FoeBody? Hunts;
         internal double TurnsIn;
-        internal bool Slows, Loose;
+        /// <summary>Made of ice.</summary>
+        public bool Slows;
+        internal bool Loose;
         internal double FromX, FromY;
         internal double FoesLeft;
         internal readonly List<FoeBody> Seen = new List<FoeBody>();
