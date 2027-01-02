@@ -94,7 +94,6 @@ namespace Suret.Game
                     case "warlock" when sin > .03f: DrawDebt(x, y, sin, hot, time); break;
                 }
                 if (fight.Hero.Petals > 0) DrawPetals(fight.Hero, x, y, time);
-                DrawAct(fight.Hero, x, y, time);
             }
             _behind.End();
             _before.End();
@@ -268,41 +267,6 @@ namespace Suret.Game
                 _before.Box(petalX - 3, petalY - 1, 7, 3, Brush.Hex(color));
                 _before.Box(petalX - 1, petalY - 3, 3, 7, Brush.Hex(color));
                 _before.Box(petalX, petalY, 1, 1, Brush.Hex(color == 0xffd25e ? 0xff9ac0 : 0xffd25e));
-            }
-        }
-
-        /// <summary>A second skill that lasts a while.</summary>
-        private void DrawAct(HeroBody hero, float x, float y, float time)
-        {
-            switch (hero.Act)
-            {
-                case Act.Wall: _before.Ring(x, y, 30, 30, Brush.Hex(0xc9d2d8, .6f + .3f * Mathf.Sin(time * 12))); break;
-                case Act.Parry:
-                    _before.Ring(x, y - 4, 24, 24, Color.white);
-                    _behind.Ring(x, y, 82, 82, Brush.Hex(0x8fe0ff, .35f));
-                    break;
-                case Act.Dome:
-                    _behind.Disc(x, y, 62, 62, Brush.Hex(0x5aa0ff, .13f));
-                    _before.Ring(x, y, 62, 62, Brush.Hex(0x9fd0ff, .8f));
-                    for (var i = 0; i < 6; i++) _before.Bar(x + Math.Cos(time + i * Math.PI / 3) * 62, y + Math.Sin(time + i * Math.PI / 3) * 62, 6, 6, Brush.Hex(0xe0f0ff), time * 2 + i);
-                    break;
-                case Act.Drain: _behind.Ring(x, y, 92, 92, Brush.Hex(0xe5484d, .4f)); break;
-                case Act.Sleep:
-                    _before.Ring(x, y, 28, 28, Brush.Hex(0x8fdc5a, .7f));
-                    for (var i = 0; i < 3; i++)
-                    {
-                        var rises = Mathf.Repeat(time * .7f + i / 3f, 1);
-                        _before.Bar(x + 12 + rises * 8, y - 24 - rises * 16, 5, 5, Brush.Hex(0xe6ffe0, 1 - rises), Math.PI / 4);
-                    }
-                    break;
-                case Act.Gust:
-                    for (var i = 0; i < 5; i++)
-                    {
-                        var blows = Mathf.Repeat(time * 2.4f + i * .2f, 1);
-                        _before.Box(x - 26 + blows * 52, y - 18 + i * 8, 12, 1.5, Brush.Hex(0xd8f6e0, Mathf.Sin(blows * Mathf.PI)));
-                    }
-                    break;
-                case Act.Draw: _before.Bar(x, y - 6, 40 * (1 - hero.ActFor / .45) + 2, 2, Color.white); break;
             }
         }
     }

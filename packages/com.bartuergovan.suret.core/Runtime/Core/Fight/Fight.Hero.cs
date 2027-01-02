@@ -12,6 +12,9 @@ namespace Suret.Core
 
         private int _dashes;
         private double? _aim;
+
+        /// <summary>Where the player points, as an angle from the hero. Null: nobody points.</summary>
+        public double? Aim => _aim;
         private double _aimAt = 120;
 
         private void MoveHero(FightInput input, double dt)

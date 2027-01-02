@@ -10,7 +10,25 @@ namespace Suret.Core
 
         private double Stronger => 1 + _loadout.Mods["dmg"];
 
-        private void UseSkill(Stats stats)
+        private void UseSkill(Stats stats) => Signed(Who, () => DoTheSkill(stats));
+
+        /// <summary>Everything that happens, lies or flies because of this carries the name of the skill, so the screen can give it a picture of its own.</summary>
+        private void Signed(string? skill, Action act)
+        {
+            var (happened, laid, thrown) = (_happenings.Count, _zones.Count, _shots.Count);
+            act();
+            if (skill == null) return;
+            for (; happened < _happenings.Count; happened++)
+            {
+                var what = _happenings[happened];
+                what.Skill ??= skill;
+                _happenings[happened] = what;
+            }
+            for (; laid < _zones.Count; laid++) _zones[laid].Skill ??= skill;
+            for (; thrown < _shots.Count; thrown++) _shots[thrown].Skill ??= skill;
+        }
+
+        private void DoTheSkill(Stats stats)
         {
             var hero = Hero;
             var mods = _loadout.Mods;
@@ -111,7 +129,7 @@ namespace Suret.Core
             var radius = 78 * (1 + .4 * stun) * Math.Sqrt(CurrentStats().Area);
             foreach (var hole in _holes)
                 if (!hole.IsShut && AwayFromHero(hole.X, hole.Y) < radius + 8) Shut(hole);
-            Say(HappeningKind.Blast, hero.X, hero.Y, radius, 0, "crush");
+            Signed("quake", () => Say(HappeningKind.Blast, hero.X, hero.Y, radius, 0, "crush"));
             hero.SafeFor = Math.Max(hero.SafeFor, .3);
             foreach (var foe in _foes)
             {

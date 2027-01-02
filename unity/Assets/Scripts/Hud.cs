@@ -132,7 +132,7 @@ namespace Suret.Game
             _healthBar.sizeDelta = new Vector2(BarWidth * Mathf.Clamp01((float)hero.Hp / whole), 15);
             _shellBar.sizeDelta = new Vector2(BarWidth * Mathf.Clamp01((float)hero.Shell / whole), 4);
             _health.text = Mathf.Min(Mathf.CeilToInt((float)hero.Hp), Mathf.RoundToInt(whole)) + " / " + Mathf.RoundToInt(whole);
-            _watchBar.sizeDelta = new Vector2(BarWidth * (float)fight.SinNow, 13);
+            _watchBar.sizeDelta = new Vector2(BarWidth * Mathf.Clamp01((float)fight.SinNow), 13);
             _watchText.text = SinView.Say(fight, out var hot);
             _watchText.color = hot && Mathf.Sin(time * 12) > 0 ? Ui.Gold : Color.white;
             _time.text = Mathf.Max(0, Mathf.CeilToInt((float)(fight.Length - fight.Time))).ToString();

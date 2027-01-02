@@ -1881,5 +1881,331 @@
     }
    ]
   }
+ ],
+ "bloods": [
+  {
+   "kind": "archer",
+   "color": "7f9a4c"
+  },
+  {
+   "kind": "arms",
+   "color": "5f8a7c"
+  },
+  {
+   "kind": "bat",
+   "color": "7a525a"
+  },
+  {
+   "kind": "bell",
+   "color": "e0b468"
+  },
+  {
+   "kind": "blind",
+   "color": "d0c8b8"
+  },
+  {
+   "kind": "bomber",
+   "color": "7f9a4c"
+  },
+  {
+   "kind": "bull",
+   "color": "ffb02e"
+  },
+  {
+   "kind": "cleaner",
+   "color": "e4ece0"
+  },
+  {
+   "kind": "client",
+   "color": "7fb4ff"
+  },
+  {
+   "kind": "coldlight",
+   "color": "dbe8f4"
+  },
+  {
+   "kind": "crumb",
+   "color": "9a7a72"
+  },
+  {
+   "kind": "daughter",
+   "color": "ff8a3d"
+  },
+  {
+   "kind": "demon",
+   "color": "ff9a3c"
+  },
+  {
+   "kind": "digger",
+   "color": "a33a2e"
+  },
+  {
+   "kind": "dragon",
+   "color": "9fe3ff"
+  },
+  {
+   "kind": "echo",
+   "color": "9a6cf0"
+  },
+  {
+   "kind": "elder",
+   "color": "9a6cf0"
+  },
+  {
+   "kind": "evergreen",
+   "color": "e8a030"
+  },
+  {
+   "kind": "eye",
+   "color": "ffcf4a"
+  },
+  {
+   "kind": "fists",
+   "color": "c8906c"
+  },
+  {
+   "kind": "flood",
+   "color": "5fc4d6"
+  },
+  {
+   "kind": "gargoyle",
+   "color": "8b867a"
+  },
+  {
+   "kind": "ghoul",
+   "color": "6f7a5a"
+  },
+  {
+   "kind": "gilt",
+   "color": "ffd868"
+  },
+  {
+   "kind": "glass",
+   "color": "d9c8ff"
+  },
+  {
+   "kind": "goblin",
+   "color": "7f9a4c"
+  },
+  {
+   "kind": "golem",
+   "color": "8ffbe6"
+  },
+  {
+   "kind": "guest",
+   "color": "a8406a"
+  },
+  {
+   "kind": "hangman",
+   "color": "8a3a48"
+  },
+  {
+   "kind": "hunter",
+   "color": "8b9a76"
+  },
+  {
+   "kind": "hush",
+   "color": "ff6ab8"
+  },
+  {
+   "kind": "jar",
+   "color": "7fb8c8"
+  },
+  {
+   "kind": "jars",
+   "color": "3fae7a"
+  },
+  {
+   "kind": "lady",
+   "color": "9a6cf0"
+  },
+  {
+   "kind": "lampless",
+   "color": "c9a25c"
+  },
+  {
+   "kind": "lancer",
+   "color": "aa9f8c"
+  },
+  {
+   "kind": "lastsheath",
+   "color": "c03a42"
+  },
+  {
+   "kind": "lone",
+   "color": "c4a498"
+  },
+  {
+   "kind": "mask",
+   "color": "a8406a"
+  },
+  {
+   "kind": "masters",
+   "color": "9a6cf0"
+  },
+  {
+   "kind": "mirror",
+   "color": "c8f0ff"
+  },
+  {
+   "kind": "mole",
+   "color": "7d6a6c"
+  },
+  {
+   "kind": "nameless",
+   "color": "d6cfc0"
+  },
+  {
+   "kind": "oathless",
+   "color": "6e6878"
+  },
+  {
+   "kind": "orc",
+   "color": "7f9a4c"
+  },
+  {
+   "kind": "owedshade",
+   "color": "a48ad8"
+  },
+  {
+   "kind": "paper",
+   "color": "fffaf0"
+  },
+  {
+   "kind": "peg",
+   "color": "e8a030"
+  },
+  {
+   "kind": "peltless",
+   "color": "a2503e"
+  },
+  {
+   "kind": "puppet",
+   "color": "dcb888"
+  },
+  {
+   "kind": "quiver",
+   "color": "96806a"
+  },
+  {
+   "kind": "ram",
+   "color": "a33a2e"
+  },
+  {
+   "kind": "recall",
+   "color": "9bf2b0"
+  },
+  {
+   "kind": "redself",
+   "color": "c8322a"
+  },
+  {
+   "kind": "rotspring",
+   "color": "ff9ec0"
+  },
+  {
+   "kind": "scrap",
+   "color": "d8404a"
+  },
+  {
+   "kind": "second",
+   "color": "b3303f"
+  },
+  {
+   "kind": "sentry",
+   "color": "ff5a6a"
+  },
+  {
+   "kind": "sewn",
+   "color": "d8404a"
+  },
+  {
+   "kind": "shaman",
+   "color": "a33a2e"
+  },
+  {
+   "kind": "shield",
+   "color": "7f9a4c"
+  },
+  {
+   "kind": "shroom",
+   "color": "9bf27a"
+  },
+  {
+   "kind": "spider",
+   "color": "7b6284"
+  },
+  {
+   "kind": "stag",
+   "color": "bff4ff"
+  },
+  {
+   "kind": "surety",
+   "color": "c08a3a"
+  },
+  {
+   "kind": "tax",
+   "color": "ffc93a"
+  },
+  {
+   "kind": "teddy",
+   "color": "d0a878"
+  },
+  {
+   "kind": "tongue",
+   "color": "ffb02e"
+  },
+  {
+   "kind": "tribe",
+   "color": "8fc4dc"
+  },
+  {
+   "kind": "troll",
+   "color": "8b867a"
+  },
+  {
+   "kind": "twinmouth",
+   "color": "b488c4"
+  },
+  {
+   "kind": "undertow",
+   "color": "7fe6d6"
+  },
+  {
+   "kind": "unpaid",
+   "color": "3a2c50"
+  },
+  {
+   "kind": "vein",
+   "color": "f2b63c"
+  },
+  {
+   "kind": "waiter",
+   "color": "efe0ba"
+  },
+  {
+   "kind": "warden",
+   "color": "8fa0b0"
+  },
+  {
+   "kind": "watch",
+   "color": "8a90a8"
+  },
+  {
+   "kind": "weaver",
+   "color": "7b6284"
+  },
+  {
+   "kind": "winter",
+   "color": "f4faff"
+  },
+  {
+   "kind": "wolf",
+   "color": "a33a2e"
+  },
+  {
+   "kind": "wraith",
+   "color": "7fd6c8"
+  }
  ]
 }

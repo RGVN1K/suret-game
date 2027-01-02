@@ -9,7 +9,7 @@ namespace Suret.Game
         public readonly string Name;
         public readonly int Deep, Plain, Bright;
 
-        private Theme(string name, int deep, int plain, int bright) => (Name, Deep, Plain, Bright) = (name, deep, plain, bright);
+        public Theme(string name, int deep, int plain, int bright) => (Name, Deep, Plain, Bright) = (name, deep, plain, bright);
 
         private static readonly Dictionary<string, Theme> All = new Dictionary<string, Theme>();
 

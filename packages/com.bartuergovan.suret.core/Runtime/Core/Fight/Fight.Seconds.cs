@@ -10,6 +10,18 @@ namespace Suret.Core
 
         private void UseSecond()
         {
+            var falls = _later.Count;
+            Signed(_second!.Id, DoTheSecond);
+            for (; falls < _later.Count; falls++)
+            {
+                var later = _later[falls];
+                later.Skill = _second.Id;
+                if (later.Kind == LaterKind.Blast) _happenings.Add(new Happening { Kind = HappeningKind.FallsSoon, X = later.X, Y = later.Y, Value = later.Radius, Width = later.TimeLeft, Skill = later.Skill });
+            }
+        }
+
+        private void DoTheSecond()
+        {
             var hero = Hero;
             var scale = SkillScale * Stronger;
             double Grows(double from, double each) => (from + each * Round) * scale;
@@ -214,7 +226,7 @@ namespace Suret.Core
             if (hero.ActFor > 0) return;
             var ended = hero.Act;
             hero.Act = Act.None;
-            if (ended == Act.Draw) ThrowLine(_aim ?? hero.ActAngle, 250, 13, hero.ActDamage, "cut", 60, foe => Bleed(foe, hero.ActDamage * .05));
+            if (ended == Act.Draw) Signed("draw", () => ThrowLine(_aim ?? hero.ActAngle, 250, 13, hero.ActDamage, "cut", 60, foe => Bleed(foe, hero.ActDamage * .05)));
         }
 
         /// <summary>He waited for this blow.</summary>

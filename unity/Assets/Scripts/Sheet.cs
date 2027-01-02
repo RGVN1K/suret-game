@@ -87,6 +87,9 @@ namespace Suret.Game
     public sealed class SheetShelf
     {
         private readonly Dictionary<string, Sheet> _sheets = new Dictionary<string, Sheet>();
+        private LookBook _book;
+
+        public LookBook Book => _book ??= LookBook.Read();
 
         public Sheet Take(string file, int frameWidth, int frameHeight, int feetX, int feetY, int rows)
         {

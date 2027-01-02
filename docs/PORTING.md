@@ -8,7 +8,7 @@ Ranked by what the game needs most. After every step the game can still be playe
 | 2 | The upper half of the mountain: stops 6 to 10, the remaining foes and places, the knight's three keepers on the summit, victory | done |
 | 3 | The knight's gaps: items with a power of their own, worn gear visible on him | done |
 | 4 | Sound and music | done |
-| 5 | The other eleven heroes: weapons, sins, steps, skills, second skills and their own three keepers on the summit are in, with every warning drawn as in the web game. The big drawings of the skills are still to come | in progress |
+| 5 | The other eleven heroes: weapons, sins, steps, skills and second skills, their own three keepers on the summit, and the big drawings of every skill | done |
 | 6 | The underground and the twelve aspects | |
 | 7 | Sacrifice, story pages, the opening book | |
 | 8 | The Chosen One, the Void, the last scene | |

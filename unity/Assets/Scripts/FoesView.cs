@@ -79,7 +79,7 @@ namespace Suret.Game
         /// <summary>The pictures of a boss are big, so only the one who stands here is loaded, and those who belong to it.</summary>
         private void LoadBoss(SheetShelf shelf, string boss)
         {
-            _book ??= LookBook.Read();
+            _book = shelf.Book;
             foreach (var kind in new[] { boss }.Concat(HelpersOf(boss)))
             {
                 var page = _book.Of(kind);

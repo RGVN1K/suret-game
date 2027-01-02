@@ -25,18 +25,32 @@ namespace Suret.Game
             public float speed;
         }
 
+        /// <summary>What flies off somebody who is hit.</summary>
+        [Serializable]
+        public sealed class BloodPage
+        {
+            public string kind, color;
+        }
+
+        private const int UsualBlood = 0xa33a2e;
+
         public Page[] looks;
+        public BloodPage[] bloods;
 
         private Dictionary<string, Page> _byKind;
+        private Dictionary<string, int> _blood;
 
         public static LookBook Read()
         {
             var book = JsonUtility.FromJson<LookBook>(Resources.Load<TextAsset>("Art/looks").text);
             book._byKind = new Dictionary<string, Page>();
             foreach (var page in book.looks) book._byKind.Add(page.kind, page);
+            book._blood = new Dictionary<string, int>();
+            foreach (var page in book.bloods) book._blood.Add(page.kind, Convert.ToInt32(page.color, 16));
             return book;
         }
 
         public Page Of(string kind) => _byKind[kind];
+        public int BloodOf(string kind) => _blood.TryGetValue(kind, out var color) ? color : UsualBlood;
     }
 }

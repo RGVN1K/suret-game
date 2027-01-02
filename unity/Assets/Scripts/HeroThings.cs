@@ -31,8 +31,10 @@ namespace Suret.Game
             _pillars.Begin();
             _icons.Begin();
             _bait.Begin();
-            foreach (var zone in fight.Zones) DrawZone(zone, fight.Hero, time);
-            foreach (var shot in fight.Shots) DrawShot(shot, time);
+            foreach (var zone in fight.Zones)
+                if (!SkillView.Draws(zone)) DrawZone(zone, time);
+            foreach (var shot in fight.Shots)
+                if (!SkillView.Draws(shot)) DrawShot(shot, time);
             foreach (var plea in fight.Pleas) DrawPlea(plea, time);
             foreach (var bud in fight.Hero.Buds) DrawBud(bud, time);
             foreach (var foe in fight.Foes)
@@ -47,7 +49,7 @@ namespace Suret.Game
 
         // ---------------------------------------------------------------- on the ground
 
-        private void DrawZone(Zone zone, HeroBody hero, float time)
+        private void DrawZone(Zone zone, float time)
         {
             var fades = Mathf.Clamp01((float)zone.TimeLeft * 2);
             switch (zone.Kind)

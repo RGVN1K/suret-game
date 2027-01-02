@@ -114,7 +114,7 @@ namespace Suret.Core
         public bool Riposte;
         /// <summary>The last blow was struck with the blade and not with the spell. Only for weapons with two ways.</summary>
         public bool? Close;
-        internal double ActAngle;
+        public double ActAngle;
         internal double Brewed;
         /// <summary>When the last held spell was let go, and how full it was.</summary>
         internal double BigSpellAt = -9, BigSpell;
@@ -420,6 +420,8 @@ namespace Suret.Core
         internal double TurnsIn;
         /// <summary>Made of ice.</summary>
         public bool Slows;
+        /// <summary>The skill that threw it, as in <see cref="Happening.Skill"/>.</summary>
+        public string? Skill;
         internal bool Loose;
         internal double FromX, FromY;
         internal double FoesLeft;
@@ -495,6 +497,8 @@ namespace Suret.Core
         public ZoneKind Kind;
         public double X, Y, Radius, TimeLeft, Damage;
         public double Lasts;
+        /// <summary>The skill that laid it, as in <see cref="Happening.Skill"/>.</summary>
+        public string? Skill;
         /// <summary>From a skill and not from a weapon. It carries no elements.</summary>
         internal bool Big;
         internal double ActsIn;
@@ -543,7 +547,7 @@ namespace Suret.Core
         Swing, FoeHit, FoeDied, Blocked, HeroHurt, HeroDied, DashStarted, WatchFull, WatchLost,
         AttackPlanned, ChestAppeared, ChestGold, ChestHealing, ChestLightning, CoinTaken,
         Blast, Bolt, LineFired, RockLanded, Healed, Fed, Enraged, StoneLit, GoalDone, FireWentOut,
-        SecondUsed, LineThrown, CameBack,
+        SecondUsed, LineThrown, CameBack, FallsSoon,
         SkillUsed, Dodged, SinFull, SinLost, SinSpent, Joined, PreyChosen, Judged, Verdict, PleaHeard, PleaLost, PleaCame, Bloomed, Cut, Vanished, Howl, LandsHere,
         KeeperBeaten, MirrorHeld, HoleShut, Hushed, Vanishes, PartLost, Disarmed, KinThawed, Frozen, Executed, SealBroken, ScalesTipped,
         LightTaken, Flooded, SoulSaved, LampLit, LampOut, Awed, Tossed,
@@ -570,6 +574,8 @@ namespace Suret.Core
         public bool Critical;
         /// <summary>Much of the blow was stopped by armor.</summary>
         public bool Held;
+        /// <summary>A true blow of the hero, and not a fire that goes on burning.</summary>
+        public bool ByHand;
         /// <summary>The element or the way of the blow, for its color.</summary>
         public string? Blow;
         /// <summary>For a planned attack: ring, flank or side. The kind of foe is in <see cref="Blow"/>.</summary>
@@ -577,5 +583,7 @@ namespace Suret.Core
         public FoeBody? Foe;
         /// <summary>What landed.</summary>
         public FallKind Fall;
+        /// <summary>The skill it comes from: the id of a second skill, or the hero for his first one. Null: from something else.</summary>
+        public string? Skill;
     }
 }

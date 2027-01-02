@@ -58,7 +58,9 @@ def write_looks(page):
     looks = [{"kind": kind, "width": m["w"], "height": m["h"], "feetX": m["fx"], "feetY": m["fy"],
               "clips": [{"name": name, "first": a[0], "count": a[1], "speed": a[2]} for name, a in m["anim"].items()]}
              for kind, m in ((kind, models[kind]) for kind in BOSSES + HELPERS)]
-    write("looks.json", (json.dumps({"looks": looks}, indent=1) + "\n").encode())
+    blood = dict(re.findall(r'(\w+):"#([0-9a-f]{6})"', re.search(r"const BLOOD=\{([^}]*)\}", page).group(1)))
+    bloods = [{"kind": kind, "color": color} for kind, color in sorted(blood.items())]
+    write("looks.json", (json.dumps({"looks": looks, "bloods": bloods}, indent=1) + "\n").encode())
 
 
 def main():

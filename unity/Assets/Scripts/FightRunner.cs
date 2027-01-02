@@ -45,6 +45,7 @@ namespace Suret.Game
         private FoesView _foes;
         private EffectsView _effects;
         private HeroThings _things;
+        private SkillView _skills;
         private SinView _sin;
         private WaterView _water;
         private Texture2D _cursor;
@@ -151,6 +152,7 @@ namespace Suret.Game
             _foes = View<FoesView>("Foes");
             _effects = View<EffectsView>("Effects");
             _things = View<HeroThings>("Things of the hero");
+            _skills = View<SkillView>("Skills");
             _sin = View<SinView>("Sin");
             _water = View<WaterView>("Water");
             _arena.Show(_fight);
@@ -158,7 +160,7 @@ namespace Suret.Game
             _keepers.Show(_shelf, _fight);
             _hero.Show(_fight, new HeroDrawings(_wardrobe.Dress(_rules, _climb.Loadout.HeroId, _climb.Loadout.WeaponId, _climb.Loadout.Gear.ToDictionary(worn => worn.Key, worn => worn.Value))));
             _foes.Show(_shelf, _fight);
-            _effects.Show(_climb.Loadout);
+            _effects.Show(_climb.Loadout, _shelf.Book);
             _things.Show(_fight);
             _sin.Show();
             _water.Show(_fight);
@@ -207,10 +209,10 @@ namespace Suret.Game
                     if (_input.PausePressed) Pause(!_paused);
                     if (_paused) break;
                     _clock += seconds;
-                    RunTheRules(seconds);
+                    if (!_effects.StandsStill(seconds)) RunTheRules(seconds);
                     break;
             }
-            if (_fight != null) DrawTheArena();
+            if (_fight != null) DrawTheArena(seconds);
             MakeMusic();
         }
 
@@ -233,7 +235,7 @@ namespace Suret.Game
             _music.Wanted = !fights ? "camp" : _fight.Boss != null && _fight.Boss.Alive ? _fight.IsSummit ? "guard" : "boss" : _fight.IsSummit ? null : _climb.Round > 5 ? "high" : "peak";
         }
 
-        private void DrawTheArena()
+        private void DrawTheArena(float seconds)
         {
             _arena.Draw(_fight, _clock);
             _ground.Draw(_fight, _clock);
@@ -246,7 +248,8 @@ namespace Suret.Game
             _things.Draw(_fight, _clock);
             _sin.Draw(_fight, _hero, _clock);
             _water.Draw(_fight, _clock);
-            _effects.Draw(_clock);
+            _skills.Draw(_fight, _hero.Place, _clock);
+            _effects.Draw(_fight, _screen == Screen.Fight && !_paused, _clock, seconds);
             _hud.Draw(_fight, _clock);
             _camera.Update(_screen == Screen.Fight && !_paused ? _effects.Shake : 0);
         }
@@ -330,8 +333,10 @@ namespace Suret.Game
 
         private void Tell(Happening what)
         {
-            _effects.Tell(what, _fight, _clock);
+            var isShown = _skills.Tell(what, _fight, _clock);
+            _effects.Tell(what, _fight, _clock, isShown);
             _warnings.Show(what, _clock);
+            if (!isShown && EffectsView.ThrowsEarth(what)) _warnings.Show(new Happening { Kind = HappeningKind.RockLanded, Fall = FallKind.Rock, X = what.X, Y = what.Y, Value = what.Value }, _clock);
             _sounds.Hear(what, _climb.Loadout.HeroId, _climb.Loadout.WeaponId);
             switch (what.Kind)
             {

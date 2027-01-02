@@ -20,6 +20,8 @@ namespace Suret.Core
             public string Blow = "";
             public bool Slows, Glows;
             public double Numbs;
+            /// <summary>The second skill it belongs to.</summary>
+            public string? Skill;
             /// <summary>Whom an axe from the sky was thrown at.</summary>
             public FoeBody? Foe;
         }
@@ -170,28 +172,32 @@ namespace Suret.Core
             for (var i = 0; i < _later.Count; i++)
             {
                 var later = _later[i];
-                if ((later.TimeLeft -= dt) > 0) continue;
-                switch (later.Kind)
-                {
-                    case LaterKind.SecondCut when !Hero.Dead:
-                        Cut(later.Damage, later.Area, later.Angle);
-                        break;
-                    case LaterKind.Twin: Blast(Hero.X, Hero.Y, 64, later.Damage, _loadout.Blow, 110, slows: true); break;
-                    case LaterKind.Blast: Blast(later.X, later.Y, later.Radius, later.Damage, later.Blow, slows: later.Slows, numbs: later.Numbs, glows: later.Glows); break;
-                    case LaterKind.Quake: Quake(later.Damage); break;
-                    case LaterKind.Spell: ThrowBall(later.Angle, 170, 1.1, 22, later.Damage, InnateBlow); break;
-                    case LaterKind.Rain:
-                        Say(HappeningKind.LandsHere, later.X, later.Y, 17, 0, "pierce");
-                        foreach (var foe in FoesNear(later.X, later.Y, 17)) HitFoe(foe, later.Damage, 15, 1.4, "pierce");
-                        break;
-                    case LaterKind.Dive when later.Foe!.Alive:
-                        Say(HappeningKind.LandsHere, later.Foe.X, later.Foe.Y, 20, 0, "stab");
-                        HitFoe(later.Foe, later.Damage, 50, 1.2, "stab");
-                        later.Foe.MarkFor = 3;
-                        break;
-                }
+                if ((later.TimeLeft -= dt) <= 0) Signed(later.Skill, () => Strike(later));
             }
             _later.RemoveAll(later => later.TimeLeft <= 0);
+        }
+
+        private void Strike(Later later)
+        {
+            switch (later.Kind)
+            {
+                case LaterKind.SecondCut when !Hero.Dead:
+                    Cut(later.Damage, later.Area, later.Angle);
+                    break;
+                case LaterKind.Twin: Blast(Hero.X, Hero.Y, 64, later.Damage, _loadout.Blow, 110, slows: true); break;
+                case LaterKind.Blast: Blast(later.X, later.Y, later.Radius, later.Damage, later.Blow, slows: later.Slows, numbs: later.Numbs, glows: later.Glows); break;
+                case LaterKind.Quake: Quake(later.Damage); break;
+                case LaterKind.Spell: ThrowBall(later.Angle, 170, 1.1, 22, later.Damage, InnateBlow); break;
+                case LaterKind.Rain:
+                    Say(HappeningKind.LandsHere, later.X, later.Y, 17, 0, "pierce");
+                    foreach (var foe in FoesNear(later.X, later.Y, 17)) HitFoe(foe, later.Damage, 15, 1.4, "pierce");
+                    break;
+                case LaterKind.Dive when later.Foe!.Alive:
+                    Say(HappeningKind.LandsHere, later.Foe.X, later.Foe.Y, 20, 0, "stab");
+                    HitFoe(later.Foe, later.Damage, 50, 1.2, "stab");
+                    later.Foe.MarkFor = 3;
+                    break;
+            }
         }
 
         private void Blast(double x, double y, double radius, double damage, string blow, double push = 40, bool slows = false, double numbs = 0, bool glows = false)
@@ -303,7 +309,7 @@ namespace Suret.Core
                 foe.PushX += Math.Cos(angle) * push / (foe.Radius / 6);
                 foe.PushY += Math.Sin(angle) * push / (foe.Radius / 6);
             }
-            _happenings.Add(new Happening { Kind = HappeningKind.FoeHit, X = foe.X, Y = foe.Y, Value = damage, Angle = angle, Critical = critical, Held = held || stopped > .3, Foe = foe, Blow = blow });
+            _happenings.Add(new Happening { Kind = HappeningKind.FoeHit, X = foe.X, Y = foe.Y, Value = damage, Angle = angle, Critical = critical, Held = held || stopped > .3, ByHand = struck, Foe = foe, Blow = blow });
             if (!foe.Alive) Bury(foe);
         }
 

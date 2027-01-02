@@ -18,7 +18,7 @@ namespace Suret.Core
                     case ZoneKind.Omen: break;   // only a sign of what will fall here
                     case ZoneKind.Decoy:
                     case ZoneKind.Keg:
-                        if (zone.TimeLeft <= 0) Blast(zone.X, zone.Y, zone.Radius, zone.Damage, _loadout.Blow, 140);
+                        if (zone.TimeLeft <= 0) Signed(zone.Kind == ZoneKind.Keg ? "keg" : null, () => Blast(zone.X, zone.Y, zone.Radius, zone.Damage, _loadout.Blow, 140));
                         break;
                     case ZoneKind.Smoke:
                     case ZoneKind.Mud:
